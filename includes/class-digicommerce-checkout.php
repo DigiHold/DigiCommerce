@@ -1646,7 +1646,8 @@ class DigiCommerce_Checkout {
 							$order_id,
 							isset( $_POST['paypal_order_id'] )
 								? sanitize_text_field( wp_unslash( $_POST['paypal_order_id'] ) )
-								: sanitize_text_field( wp_unslash( $_POST['paypal_subscription_id'] ) )
+								: sanitize_text_field( wp_unslash( $_POST['paypal_subscription_id'] ) ),
+							sanitize_text_field( wp_unslash( $_POST['paypal_subscription_id'] ) )
 						);
 					} else {
 						// Regular one-time payment
