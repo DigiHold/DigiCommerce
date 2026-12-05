@@ -30,6 +30,7 @@ class DigiCommerce_PayPal_Webhook {
 	private function __construct() {
 		// Add webhook endpoint
 		add_action( 'rest_api_init', array( $this, 'register_webhook_endpoint' ) );
+		add_action( 'admin_notices', array( $this, 'rejection_notice' ) );
 	}
 
 	/**
@@ -106,6 +107,19 @@ class DigiCommerce_PayPal_Webhook {
 				);
 			}
 
+			// Only act on events that PayPal signed for this webhook.
+			$verified = $this->verify_signature( $request, $payload );
+			if ( is_wp_error( $verified ) ) {
+				$error_data = $verified->get_error_data();
+				return new WP_REST_Response(
+					array(
+						'status'  => 'error',
+						'message' => $verified->get_error_message(),
+					),
+					isset( $error_data['status'] ) ? (int) $error_data['status'] : 401
+				);
+			}
+
 			// Extract event ID and type for verification and logging
 			$event_id   = $event->id ?? 'unknown';
 			$event_type = $event->event_type ?? 'unknown';
@@ -165,6 +179,263 @@ class DigiCommerce_PayPal_Webhook {
 				200
 			);
 		}
+	}
+
+	/**
+	 * Check with PayPal that it signed this event for one of this site's webhooks.
+	 *
+	 * Webhook IDs are tried in order: the PayPal Webhook ID setting, the last ID that
+	 * worked, then the webhooks PayPal lists for this site's webhook URL.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @param string          $payload Raw request body, already validated as JSON.
+	 * @return true|WP_Error True when PayPal confirms the signature.
+	 */
+	private function verify_signature( $request, $payload ) {
+		$headers = array(
+			'auth_algo'         => (string) $request->get_header( 'paypal-auth-algo' ),
+			'cert_url'          => (string) $request->get_header( 'paypal-cert-url' ),
+			'transmission_id'   => (string) $request->get_header( 'paypal-transmission-id' ),
+			'transmission_sig'  => (string) $request->get_header( 'paypal-transmission-sig' ),
+			'transmission_time' => (string) $request->get_header( 'paypal-transmission-time' ),
+		);
+
+		// Cheap checks first, so forged requests never reach the PayPal API.
+		$cert      = wp_parse_url( $headers['cert_url'] );
+		$cert_host = strtolower( $cert['host'] ?? '' );
+		if ( in_array( '', $headers, true )
+			|| 'SHA256withRSA' !== $headers['auth_algo']
+			|| 'https' !== ( $cert['scheme'] ?? '' )
+			|| ! preg_match( '/(^|\.)paypal\.com$/', $cert_host ) ) {
+			return new WP_Error( 'paypal_unsigned', 'Missing or invalid PayPal signature headers', array( 'status' => 401 ) );
+		}
+
+		$access_token = $this->get_access_token();
+		if ( is_wp_error( $access_token ) ) {
+			return $this->reject( $access_token, $headers );
+		}
+
+		$paypal    = DigiCommerce_PayPal::instance();
+		$cache_key = 'digicommerce_paypal_webhook_id_' . md5( $paypal->get_api_url() );
+		$tried     = array();
+		$ids       = array(
+			trim( (string) DigiCommerce()->get_option( 'paypal_webhook_id', '' ) ),
+			(string) get_option( $cache_key, '' ),
+		);
+
+		for ( $pass = 0; $pass < 2; $pass++ ) {
+			if ( 1 === $pass ) {
+				$ids = $this->find_webhook_ids( $access_token );
+				if ( is_wp_error( $ids ) ) {
+					return $this->reject( $ids, $headers );
+				}
+			}
+
+			foreach ( $ids as $webhook_id ) {
+				if ( '' === $webhook_id || in_array( $webhook_id, $tried, true ) ) {
+					continue;
+				}
+				$tried[] = $webhook_id;
+
+				$result = $this->request_signature_check( $access_token, $headers, $webhook_id, $payload );
+				if ( is_wp_error( $result ) ) {
+					return $this->reject( $result, $headers );
+				}
+				if ( true === $result ) {
+					if ( get_option( $cache_key, '' ) !== $webhook_id ) {
+						update_option( $cache_key, $webhook_id, false );
+					}
+					return true;
+				}
+			}
+		}
+
+		$error = empty( $tried )
+			? new WP_Error( 'paypal_no_webhook_id', 'No PayPal webhook found for this site', array( 'status' => 401 ) )
+			: new WP_Error( 'paypal_bad_signature', 'Invalid PayPal signature', array( 'status' => 401 ) );
+
+		return $this->reject( $error, $headers );
+	}
+
+	/**
+	 * Remember a rejected event so the admin notice can report it, then return the error.
+	 *
+	 * @param WP_Error $error   Error to return.
+	 * @param array    $headers PayPal transmission headers.
+	 * @return WP_Error
+	 */
+	private function reject( $error, $headers ) {
+		update_option(
+			'digicommerce_paypal_webhook_last_error',
+			array(
+				'time'            => time(),
+				'code'            => $error->get_error_code(),
+				'transmission_id' => $headers['transmission_id'],
+			),
+			false
+		);
+
+		return $error;
+	}
+
+	/**
+	 * PayPal access token, cached for a few minutes.
+	 *
+	 * @return string|WP_Error
+	 */
+	private function get_access_token() {
+		$paypal = DigiCommerce_PayPal::instance();
+		$key    = 'digicommerce_paypal_token_' . md5( $paypal->get_api_url() . DigiCommerce()->get_option( 'paypal_client_id', '' ) );
+		$token  = get_transient( $key );
+		if ( is_string( $token ) && '' !== $token ) {
+			return $token;
+		}
+
+		try {
+			$token = $paypal->get_access_token();
+		} catch ( Exception $e ) {
+			return new WP_Error( 'paypal_unavailable', 'Could not reach PayPal to verify the webhook', array( 'status' => 503 ) );
+		}
+
+		set_transient( $key, $token, 15 * MINUTE_IN_SECONDS );
+		return $token;
+	}
+
+	/**
+	 * Ask PayPal to verify the signature of an event.
+	 *
+	 * The raw body goes in unchanged: decoding and encoding it again can alter it
+	 * and PayPal would then reject a genuine signature.
+	 *
+	 * @param string $access_token PayPal access token.
+	 * @param array  $headers      PayPal transmission headers.
+	 * @param string $webhook_id   PayPal webhook ID.
+	 * @param string $payload      Raw request body.
+	 * @return bool|WP_Error True if verified, false if PayPal rejects it, WP_Error if PayPal could not be reached.
+	 */
+	private function request_signature_check( $access_token, $headers, $webhook_id, $payload ) {
+		$body = '{';
+		foreach ( $headers as $key => $value ) {
+			$body .= wp_json_encode( $key ) . ':' . wp_json_encode( $value ) . ',';
+		}
+		$body .= '"webhook_id":' . wp_json_encode( $webhook_id ) . ',"webhook_event":' . $payload . '}';
+
+		$response = wp_remote_post(
+			DigiCommerce_PayPal::instance()->get_api_url() . '/v1/notifications/verify-webhook-signature',
+			array(
+				'timeout' => 20,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $access_token,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => $body,
+			)
+		);
+
+		$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+
+		// An unknown webhook ID is a wrong candidate, not an outage.
+		if ( 400 === $code || 404 === $code ) {
+			return false;
+		}
+
+		if ( 200 !== $code ) {
+			return new WP_Error( 'paypal_unavailable', 'Could not reach PayPal to verify the webhook', array( 'status' => 503 ) );
+		}
+
+		$result = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		return isset( $result['verification_status'] ) && 'SUCCESS' === $result['verification_status'];
+	}
+
+	/**
+	 * Webhook IDs that PayPal lists for this site's webhook URL, same host first.
+	 *
+	 * The list is cached for ten minutes, which also caps how often PayPal is asked.
+	 *
+	 * @param string $access_token PayPal access token.
+	 * @return array|WP_Error
+	 */
+	private function find_webhook_ids( $access_token ) {
+		$paypal = DigiCommerce_PayPal::instance();
+		$key    = 'digicommerce_paypal_webhook_ids_' . md5( $paypal->get_api_url() );
+		$cached = get_transient( $key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+
+		$response = wp_remote_get(
+			$paypal->get_api_url() . '/v1/notifications/webhooks',
+			array(
+				'timeout' => 20,
+				'headers' => array( 'Authorization' => 'Bearer ' . $access_token ),
+			)
+		);
+
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return new WP_Error( 'paypal_unavailable', 'Could not reach PayPal to verify the webhook', array( 'status' => 503 ) );
+		}
+
+		$data     = json_decode( wp_remote_retrieve_body( $response ), true );
+		$endpoint = wp_parse_url( rest_url( 'digicommerce/v2/paypal-webhook' ) );
+		$host     = $this->bare_host( $endpoint['host'] ?? '' );
+		$route    = '/digicommerce/v2/paypal-webhook';
+		$same     = array();
+		$other    = array();
+
+		foreach ( (array) ( $data['webhooks'] ?? array() ) as $webhook ) {
+			if ( empty( $webhook['id'] ) || empty( $webhook['url'] ) || false === strpos( $webhook['url'], $route ) ) {
+				continue;
+			}
+			$url = wp_parse_url( $webhook['url'] );
+			if ( $this->bare_host( $url['host'] ?? '' ) === $host ) {
+				$same[] = $webhook['id'];
+			} else {
+				$other[] = $webhook['id'];
+			}
+		}
+
+		$ids = array_merge( $same, $other );
+		set_transient( $key, $ids, 10 * MINUTE_IN_SECONDS );
+
+		return $ids;
+	}
+
+	/**
+	 * Host name without www, lowercased.
+	 *
+	 * @param string $host Host.
+	 * @return string
+	 */
+	private function bare_host( $host ) {
+		return preg_replace( '/^www\./', '', strtolower( $host ) );
+	}
+
+	/**
+	 * Warn admins when a PayPal event that looked genuine was rejected in the last three days.
+	 */
+	public function rejection_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$last = get_option( 'digicommerce_paypal_webhook_last_error' );
+		if ( empty( $last['time'] ) || empty( $last['code'] ) || 'paypal_bad_signature' !== $last['code'] || ( time() - (int) $last['time'] ) > 3 * DAY_IN_SECONDS ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning"><p>%s</p></div>',
+			wp_kses(
+				sprintf(
+					/* translators: 1: date and time, 2: settings URL */
+					__( 'DigiCommerce rejected a PayPal webhook event on %1$s because PayPal did not confirm its signature. If a payment or subscription change is missing, check the PayPal Webhook ID in <a href="%2$s">DigiCommerce payment settings</a>.', 'digicommerce' ),
+					esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ) ),
+					esc_url( admin_url( 'admin.php?page=digicommerce-settings&tab=payment' ) )
+				),
+				array( 'a' => array( 'href' => array() ) )
+			)
+		);
 	}
 
 	/**

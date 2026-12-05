@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -282,6 +282,10 @@ Yes, DigiCommerce is optimized for performance even with large product catalogs.
 11. **Order Details**: Detailed view of individual order information and status.
 
 == Changelog ==
+
+= 1.0.8 - December 5, 2026 =
+* Security: DigiCommerce now asks PayPal to confirm every webhook event before acting on it. It uses the PayPal Webhook ID setting first, then finds the webhook in PayPal by this site's address.
+* Added: An admin notice when a PayPal event is rejected because PayPal did not confirm its signature.
 
 = 1.0.7 - December 5, 2026 =
 * Updated: Links to the docs, pricing and support pages now point to digihold.me.
