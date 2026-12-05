@@ -1,14 +1,14 @@
 <?php
 /**
  * Plugin Name: DigiCommerce
- * Plugin URI: https://digicommerce.me/
+ * Plugin URI: https://digihold.me/wordpress-ecommerce-plugin/
  * Description: Powerful ecommerce plugin to sell digital products, services and online courses.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: DigiHold
  * Author URI: https://digihold.me?utm_source=wordpress.org&utm_medium=referral&utm_campaign=plugin_directory&utm_content=digicommerce
  * Text Domain: digicommerce
  * Requires at least: 6.0
- * Tested up to: 6.9
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  * Network: false
  * License: GPL v2 or later
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants first.
 if ( ! defined( 'DIGICOMMERCE_VERSION' ) ) {
-	define( 'DIGICOMMERCE_VERSION', '1.0.6' );
+	define( 'DIGICOMMERCE_VERSION', '1.0.7' );
 }
 if ( ! defined( 'DIGICOMMERCE_PLUGIN_DIR' ) ) {
 	define( 'DIGICOMMERCE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

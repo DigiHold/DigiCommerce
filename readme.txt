@@ -2,9 +2,9 @@
 Contributors: digihold
 Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 5.8
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,17 +18,16 @@ https://www.youtube.com/watch?v=R-IaSkiG6Zk
 
 DigiCommerce transforms your WordPress site into a high-performance ecommerce platform, designed to convert visitors into customers. With an optimized checkout page, perfect user flows, and revenue-focused features, DigiCommerce gives you the competitive edge to scale your digital business.
 
-Unlock all premium features with [DigiCommerce Pro](https://digicommerce.me/pricing?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
+Unlock all premium features with [DigiCommerce Pro](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
 
-Need examples of what you can build? Check out our [live demos](https://digicommerce.me/demos?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) below!
 
 ### 💎 Create Professional Digital Stores
 
-- **[Lightning-Fast Checkout](https://digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Minimize cart abandonment with our streamlined, optimized checkout process designed for maximum conversions.
-- **[Secure Digital Delivery](https://digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Automatically deliver digital products with secure, time-limited download links that protect your intellectual property.
-- **[Professional Payment Options](https://digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Accept payments globally with Stripe and PayPal integration, supporting credit cards and alternative payment methods.
-- **[Customer Dashboard](https://digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Give your customers a professional account area to manage purchases, downloads, and personal information.
-- **[Detailed Analytics](https://digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Track sales, revenue trends, and customer behavior with comprehensive reporting tools.
+- **[Lightning-Fast Checkout](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Minimize cart abandonment with our streamlined, optimized checkout process designed for maximum conversions.
+- **[Secure Digital Delivery](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Automatically deliver digital products with secure, time-limited download links that protect your intellectual property.
+- **[Professional Payment Options](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Accept payments globally with Stripe and PayPal integration, supporting credit cards and alternative payment methods.
+- **[Customer Dashboard](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Give your customers a professional account area to manage purchases, downloads, and personal information.
+- **[Detailed Analytics](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Track sales, revenue trends, and customer behavior with comprehensive reporting tools.
 
 = 🏆 Why Choose DigiCommerce? =
 
@@ -52,20 +51,20 @@ DigiCommerce has been engineered from the ground up with one mission: to help yo
 
 ### 📊 Powerful Business Tools
 
-* **[Subscriptions](https://digicommerce.me/subscriptions/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create recurring revenue streams with flexible subscription options.
-* **[Booking System](https://digicommerce.me/booking/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Schedule appointments, consultations, and service bookings with integrated calendar management.
-* **[E-Learning Platform](https://digicommerce.me/programs/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build and sell online courses with lessons, quizzes, and certificates.
-* **[License Management](https://digicommerce.me/license/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Generate and manage software license keys with verification capabilities.
-* **[Affiliate System](https://digicommerce.me/affiliation/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Grow your sales through partner marketing with built-in affiliate tracking.
+* **[Subscriptions](https://digihold.me/docs/digicommerce/subscriptions/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create recurring revenue streams with flexible subscription options.
+* **[Booking System](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Schedule appointments, consultations, and service bookings with integrated calendar management.
+* **[E-Learning Platform](https://digihold.me/docs/digicommerce/programs/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build and sell online courses with lessons, quizzes, and certificates.
+* **[License Management](https://digihold.me/docs/digicommerce/license/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Generate and manage software license keys with verification capabilities.
+* **[Affiliate System](https://digihold.me/docs/digicommerce/affiliation/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Grow your sales through partner marketing with built-in affiliate tracking.
 
 ### 🛒 Enhanced Shopping Experience
 
-* **[Abandoned Cart Recovery](https://digicommerce.me/abandonned-cart/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Recapture lost sales with automated abandoned cart emails.
-* **[Side Cart](https://digicommerce.me/side-cart/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Improve the shopping experience with a persistent, easy-access cart.
-* **[Discount Coupons](https://digicommerce.me/coupon/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create promotional offers with flexible coupon options.
-* **[Customer Reviews](https://digicommerce.me/reviews/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build trust with verified customer reviews and ratings.
-* **[Amazon S3 Integration](https://digicommerce.me/amazon-s3/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Securely deliver large files with Amazon S3 cloud storage.
-* **[Email Marketing Integration](https://digicommerce.me/mailing-lists/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Connect with popular email services to grow your customer list.
+* **[Abandoned Cart Recovery](https://digihold.me/docs/digicommerce/abandoned-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Recapture lost sales with automated abandoned cart emails.
+* **[Side Cart](https://digihold.me/docs/digicommerce/side-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Improve the shopping experience with a persistent, easy-access cart.
+* **[Discount Coupons](https://digihold.me/docs/digicommerce/coupon/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create promotional offers with flexible coupon options.
+* **[Customer Reviews](https://digihold.me/docs/digicommerce/reviews/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build trust with verified customer reviews and ratings.
+* **[Amazon S3 Integration](https://digihold.me/docs/digicommerce/amazon-s3/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Securely deliver large files with Amazon S3 cloud storage.
+* **[Email Marketing Integration](https://digihold.me/docs/digicommerce/mailing-lists/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Connect with popular email services to grow your customer list.
 
 = 🌟 Services You Can Sell (Pro) =
 
@@ -97,18 +96,6 @@ DigiCommerce is built with developers in mind:
 * **RESTful API**: Integrate with external systems and applications.
 * **Public GitHub Repository**: Access source code for JavaScript and CSS files.
 
-= 🌐 Live Demos =
-
-See DigiCommerce in action with our industry-specific demos:
-
-- **[Hotel Booking](https://hotel.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Room reservations and accommodation services.
-- **[Coaching Services](https://coach.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Professional training and coaching platform.
-- **[Beauty Spa](https://spa.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Spa treatment and wellness booking system.
-- **[Restaurant](https://resto.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Table reservations and dining experiences.
-- **[eBook Store](https://ebook.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Digital publication sales platform.
-- **[Digital Images](https://images.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Stock photography and digital art marketplace.
-- **[Online Programs](https://programs.digidemo.me/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Complete e-learning platform with courses and lessons.
-
 = 🔒 Security & Compliance =
 
 DigiCommerce takes security seriously, implementing industry best practices:
@@ -130,14 +117,14 @@ DigiCommerce takes security seriously, implementing industry best practices:
 
 Connect with fellow DigiCommerce users and stay updated:
 
-* [Documentation](https://docs.digicommerce.me?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) - Comprehensive guides and tutorials
+* [Documentation](https://digihold.me/docs/digicommerce/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) - Comprehensive guides and tutorials
 * [Support Forum](https://wordpress.org/support/plugin/digicommerce/) - Get help from our team and community
 * [Feature Requests](https://github.com/DigiHold/DigiCommerce/pulls) - Suggest new features and improvements
 * [GitHub Repository](https://github.com/DigiHold/DigiCommerce) - Access source code and contribute
 
 = 🚀 Ready to Transform Your Digital Business? =
 
-Get Started with DigiCommerce FREE or [Upgrade to PRO](https://digicommerce.me/pricing?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) for advanced features!
+Get Started with DigiCommerce FREE or [Upgrade to PRO](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) for advanced features!
 
 == Installation ==
 
@@ -295,6 +282,11 @@ Yes, DigiCommerce is optimized for performance even with large product catalogs.
 11. **Order Details**: Detailed view of individual order information and status.
 
 == Changelog ==
+
+= 1.0.7 - December 5, 2026 =
+* Updated: Links to the docs, pricing and support pages now point to digihold.me.
+* Removed: The live demo links, because the demo sites are offline.
+* Updated: Tested with WordPress 7.1 and marked as compatible.
 
 = 1.0.6 - December 4, 2026 =
 * Fixed: PayPal subscription renewals did not extend the license expiration date.

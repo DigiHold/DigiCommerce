@@ -324,7 +324,7 @@ class DigiCommerce_Setup_Wizard {
 			<div class="addons-footer">
 				<p><?php esc_html_e( 'Get all these features and more with DigiCommerce Pro !', 'digicommerce' ); ?></p>
 				<p class="digicommerce-setup-actions">
-					<a href="https://digicommerce.me/pricing" target="_blank" class="gold"><?php esc_html_e( 'Get Pro Version !', 'digicommerce' ); ?></a>
+					<a href="https://digihold.me/pricing/" target="_blank" class="gold"><?php esc_html_e( 'Get Pro Version !', 'digicommerce' ); ?></a>
 					<a href="#" class="continue normal"><?php esc_html_e( 'No thanks', 'digicommerce' ); ?></a>
 				</p>
 			</div>
@@ -350,7 +350,7 @@ class DigiCommerce_Setup_Wizard {
 					<a class="outline-gold" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=digi_product' ) ); ?>">
 						<?php esc_html_e( 'Create Your First Product', 'digicommerce' ); ?>
 					</a>
-					<a class="outline-dark" href="https://docs.digicommerce.me/" target="_blank">
+					<a class="outline-dark" href="https://digihold.me/docs/digicommerce/" target="_blank">
 						<?php esc_html_e( 'Read The Documentation', 'digicommerce' ); ?>
 					</a>
 				</div>
