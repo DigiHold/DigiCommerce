@@ -102,99 +102,19 @@ class DigiCommerce_Stripe {
 				'vat_number' => sanitize_text_field( $_POST['vat_number'] ?? '' ), // phpcs:ignore
 			);
 
-			// Calculate initial payment amount
-			$initial_payment         = 0;
-			$has_subscription        = false;
-			$has_free_trial          = false;
-			$has_signup_fee          = false;
-			$charge_subscription_upfront = false;
-
-			// Track products and their details
-			$one_time_products_total     = 0;
-			$subscription_products_total = 0;
-			$subscription_items          = array();
-
-			foreach ( $cart_items as $item ) {
-				if ( ! empty( $item['subscription_enabled'] ) ) {
-					$has_subscription = true;
-					$subscription_items[] = $item;
-
-					// Check for signup fee
-					if ( ! empty( $item['subscription_signup_fee'] ) && floatval( $item['subscription_signup_fee'] ) > 0 ) {
-						$has_signup_fee = true;
-						$initial_payment += floatval( $item['subscription_signup_fee'] );
-					}
-					
-					// Check for free trial
-					if ( ! empty( $item['subscription_free_trial'] ) &&
-						intval( $item['subscription_free_trial']['duration'] ) > 0 ) {
-						$has_free_trial = true;
-					} else {
-						// No free trial - charge subscription upfront
-						$subscription_products_total += floatval( $item['price'] );
-						$charge_subscription_upfront = true;
-					}
-				} else {
-					// One-time product
-					$one_time_products_total += floatval( $item['price'] );
-				}
-			}
-
-			// Calculate initial payment
-			$initial_payment += $one_time_products_total;
-
-			// For subscriptions without free trial, charge upfront
-			if ( $charge_subscription_upfront ) {
-				$initial_payment += $subscription_products_total;
-			}
-
-			// Apply VAT and discount calculations to initial payment
-			$subtotal         = $initial_payment;
-			$business_country = DigiCommerce()->get_option( 'business_country' );
-			$buyer_country    = $billing_data['country'];
-			$vat_number       = $billing_data['vat_number'];
-
-			// Initialize VAT amount
-			$vat_amount = 0;
-			$tax_rate   = 0;
-			$apply_vat  = false;
-
-			// Only calculate VAT if taxes are not disabled
-			if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
-				$countries = DigiCommerce()->get_countries();
-
-				if ( $buyer_country === $business_country ) {
-					// Domestic sale: Always charge seller's country VAT
-					$tax_rate   = $countries[ $business_country ]['tax_rate'] ?? 0;
-					$vat_amount = round( $subtotal * $tax_rate, 2 );
-					$apply_vat  = true;
-				} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
-					// EU cross-border sale
-					if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
-						// No valid VAT number - charge buyer's country rate
-						$tax_rate   = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-						$vat_amount = round( $subtotal * $tax_rate, 2 );
-						$apply_vat  = true;
-					}
-					// With valid VAT number - no VAT (vat_amount remains 0)
-				}
-				// Non-EU sale - no VAT (vat_amount remains 0)
-			}
-
-			$total_with_vat = $subtotal + $vat_amount;
-
-			// Apply discount if exists
-			$discount_amount = 0;
-			if ( ! empty( $session_data['discount'] ) ) {
-				$discount_data = $session_data['discount'];
-				if ( 'percentage' === $discount_data['type'] ) {
-					$discount_amount = round( ( $total_with_vat * $discount_data['amount'] ) / 100, 2 );
-				} else {
-					$discount_amount = min( $discount_data['amount'], $total_with_vat );
-				}
-			}
-
-			$total = $total_with_vat - $discount_amount;
+			$amounts                     = $this->calculate_initial_payment( $cart_items, $billing_data['country'], $billing_data['vat_number'], $session_data );
+			$has_subscription            = $amounts['has_subscription'];
+			$has_free_trial              = $amounts['has_free_trial'];
+			$has_signup_fee              = $amounts['has_signup_fee'];
+			$charge_subscription_upfront = $amounts['charge_subscription_upfront'];
+			$one_time_products_total     = $amounts['one_time_products_total'];
+			$subscription_items          = $amounts['subscription_items'];
+			$subtotal                    = $amounts['subtotal'];
+			$vat_amount                  = $amounts['vat_amount'];
+			$tax_rate                    = $amounts['tax_rate'];
+			$apply_vat                   = $amounts['apply_vat'];
+			$discount_amount             = $amounts['discount_amount'];
+			$total                       = $amounts['total'];
 
 			// Create or retrieve customer
 			$customer = null;
@@ -313,6 +233,15 @@ class DigiCommerce_Stripe {
 
 						// Create subscription
 						$subscription = \Stripe\Subscription::create( $subscription_params );
+
+						// The checkout only accepts this subscription, for this same cart.
+						$session_data                        = $cart->get_session( $session_key );
+						$session_data                        = is_array( $session_data ) ? $session_data : array();
+						$session_data['stripe_subscription'] = array(
+							'id'   => $subscription->id,
+							'cart' => $cart->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $billing_data['country'], $billing_data['vat_number'] ),
+						);
+						$cart->save_session( $session_key, $session_data );
 
 						// Handle subscription payment scenarios
 						if ( ! empty( $subscription_params['trial_period_days'] ) ||
@@ -434,6 +363,174 @@ class DigiCommerce_Stripe {
 		} catch ( Exception $e ) {
 			wp_send_json_error( array( 'message' => $e->getMessage() ) );
 		}
+	}
+
+	/**
+	 * Amount the checkout charges now: one time products, subscriptions without a trial and signup fees, with VAT and the discount.
+	 * The checkout payment and its check both use it, so they always agree.
+	 *
+	 * @param array  $cart_items Cart items, priced by the server.
+	 * @param string $country Country of the buyer.
+	 * @param string $vat_number VAT number of the buyer.
+	 * @param array  $session_data Session of the buyer, for the discount.
+	 * @return array
+	 */
+	public function calculate_initial_payment( $cart_items, $country, $vat_number, $session_data ) {
+		$initial_payment             = 0;
+		$has_subscription            = false;
+		$has_free_trial              = false;
+		$has_signup_fee              = false;
+		$charge_subscription_upfront = false;
+		$one_time_products_total     = 0;
+		$subscription_products_total = 0;
+		$subscription_items          = array();
+
+		foreach ( $cart_items as $item ) {
+			if ( ! empty( $item['subscription_enabled'] ) ) {
+				$has_subscription = true;
+				$subscription_items[] = $item;
+
+				// Check for signup fee
+				if ( ! empty( $item['subscription_signup_fee'] ) && floatval( $item['subscription_signup_fee'] ) > 0 ) {
+					$has_signup_fee = true;
+					$initial_payment += floatval( $item['subscription_signup_fee'] );
+				}
+				
+				// Check for free trial
+				if ( ! empty( $item['subscription_free_trial'] ) &&
+					intval( $item['subscription_free_trial']['duration'] ) > 0 ) {
+					$has_free_trial = true;
+				} else {
+					// No free trial - charge subscription upfront
+					$subscription_products_total += floatval( $item['price'] );
+					$charge_subscription_upfront = true;
+				}
+			} else {
+				// One-time product
+				$one_time_products_total += floatval( $item['price'] );
+			}
+		}
+
+		// Calculate initial payment
+		$initial_payment += $one_time_products_total;
+
+		// For subscriptions without free trial, charge upfront
+		if ( $charge_subscription_upfront ) {
+			$initial_payment += $subscription_products_total;
+		}
+
+		// Apply VAT and discount calculations to initial payment
+		$subtotal         = $initial_payment;
+		$business_country = DigiCommerce()->get_option( 'business_country' );
+		$buyer_country    = $country;
+
+		// Initialize VAT amount
+		$vat_amount = 0;
+		$tax_rate   = 0;
+		$apply_vat  = false;
+
+		// Only calculate VAT if taxes are not disabled
+		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
+			$countries = DigiCommerce()->get_countries();
+
+			if ( $buyer_country === $business_country ) {
+				// Domestic sale: Always charge seller's country VAT
+				$tax_rate   = $countries[ $business_country ]['tax_rate'] ?? 0;
+				$vat_amount = round( $subtotal * $tax_rate, 2 );
+				$apply_vat  = true;
+			} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
+				// EU cross-border sale
+				if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
+					// No valid VAT number - charge buyer's country rate
+					$tax_rate   = $countries[ $buyer_country ]['tax_rate'] ?? 0;
+					$vat_amount = round( $subtotal * $tax_rate, 2 );
+					$apply_vat  = true;
+				}
+				// With valid VAT number - no VAT (vat_amount remains 0)
+			}
+			// Non-EU sale - no VAT (vat_amount remains 0)
+		}
+
+		$total_with_vat = $subtotal + $vat_amount;
+
+		// Apply discount if exists
+		$discount_amount = 0;
+		if ( ! empty( $session_data['discount'] ) ) {
+			$discount_data = $session_data['discount'];
+			if ( 'percentage' === $discount_data['type'] ) {
+				$discount_amount = round( ( $total_with_vat * $discount_data['amount'] ) / 100, 2 );
+			} else {
+				$discount_amount = min( $discount_data['amount'], $total_with_vat );
+			}
+		}
+
+		$total = $total_with_vat - $discount_amount;
+
+		return compact( 'has_subscription', 'has_free_trial', 'has_signup_fee', 'charge_subscription_upfront', 'one_time_products_total', 'subscription_items', 'subtotal', 'vat_amount', 'tax_rate', 'apply_vat', 'discount_amount', 'total' );
+	}
+
+	/**
+	 * Asks Stripe whether the cart was really paid, before the order is created.
+	 * The amount charged now must match the cart to the cent, and a cart with a subscription needs the live subscription made for this same cart.
+	 *
+	 * @param array  $payment_data IDs sent by the checkout script: customer_id, payment_intent_id, subscription_id.
+	 * @param array  $cart_items Cart items, priced by the server.
+	 * @param string $country Country of the buyer.
+	 * @param string $vat_number VAT number of the buyer.
+	 * @param array  $session_data Session of the buyer, for the discount.
+	 * @return array Stripe IDs the order owns, by order meta key.
+	 * @throws Exception When Stripe does not confirm the payment.
+	 */
+	public function verify_checkout_payment( $payment_data, $cart_items, $country, $vat_number, $session_data ) {
+		$refused     = __( 'Stripe did not confirm this payment, so no order was created.', 'digicommerce' );
+		$customer_id = isset( $payment_data['customer_id'] ) ? (string) $payment_data['customer_id'] : '';
+		if ( '' === $customer_id ) {
+			throw new Exception( esc_html( $refused ) );
+		}
+
+		$amounts = $this->calculate_initial_payment( $cart_items, $country, $vat_number, $session_data );
+		$ids     = array();
+
+		// A short network failure must not refuse a buyer who already paid.
+		\Stripe\Stripe::setMaxNetworkRetries( 2 );
+
+		try {
+			if ( $amounts['total'] > 0 ) {
+				$intent_id = isset( $payment_data['payment_intent_id'] ) ? (string) $payment_data['payment_intent_id'] : '';
+				if ( '' === $intent_id ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+
+				$intent = \Stripe\PaymentIntent::retrieve( $intent_id );
+				if ( 'succeeded' !== $intent->status
+					|| $customer_id !== (string) $intent->customer
+					|| (int) $this->convert_to_cents( $amounts['total'] ) !== (int) $intent->amount
+					|| strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) ) !== $intent->currency ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+				$ids['_stripe_payment_intent_id'] = $intent->id;
+			}
+
+			if ( $amounts['has_subscription'] ) {
+				$subscription_id = isset( $payment_data['subscription_id'] ) ? (string) $payment_data['subscription_id'] : '';
+				$made_for_cart   = $session_data['stripe_subscription'] ?? array();
+				if ( '' === $subscription_id
+					|| ( $made_for_cart['id'] ?? '' ) !== $subscription_id
+					|| ( $made_for_cart['cart'] ?? '' ) !== DigiCommerce_Checkout::instance()->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $country, $vat_number ) ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+
+				$subscription = \Stripe\Subscription::retrieve( $subscription_id );
+				if ( $customer_id !== (string) $subscription->customer || ! in_array( $subscription->status, array( 'active', 'trialing' ), true ) ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+				$ids['_stripe_subscription_id'] = $subscription->id;
+			}
+		} catch ( \Stripe\Exception\ApiErrorException $e ) {
+			throw new Exception( esc_html( $refused ) );
+		}
+
+		return $ids;
 	}
 
 	/**

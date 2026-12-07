@@ -63,6 +63,7 @@ class DigiCommerce_Checkout {
 		add_action( 'wp_ajax_nopriv_digicommerce_add_to_cart', array( $this, 'add_to_cart' ) );
 		add_action( 'wp_ajax_digicommerce_process_checkout', array( $this, 'process_checkout' ) );
 		add_action( 'wp_ajax_nopriv_digicommerce_process_checkout', array( $this, 'process_checkout' ) );
+		add_action( 'admin_notices', array( $this, 'refused_payment_notice' ) );
 
 		if ( DigiCommerce()->get_option( 'login_during_checkout' ) ) :
 			add_action( 'wp_ajax_digicommerce_login_checkout', array( $this, 'login_checkout' ) );
@@ -140,7 +141,7 @@ class DigiCommerce_Checkout {
 
 		// Initialize cart items
 		if ( $session_data && isset( $session_data['cart'] ) ) {
-			$this->cart_items = $session_data['cart'];
+			$this->cart_items = $this->reprice_cart_items( $session_data['cart'] );
 		} else {
 			$this->cart_items = array();
 			// Create a new session with empty cart for BOTH logged-in and logged-out users
@@ -442,20 +443,19 @@ class DigiCommerce_Checkout {
 				$this->init_session();
 			}
 
-			$product_id      = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : 0;
-			$variation_name  = isset( $_POST['variation_name'] ) ? sanitize_text_field( $_POST['variation_name'] ) : ''; // phpcs:ignore
-			$variation_price = isset( $_POST['variation_price'] ) ? floatval( $_POST['variation_price'] ) : 0;
+			$product_id     = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : 0;
+			$variation_name = isset( $_POST['variation_name'] ) ? sanitize_text_field( wp_unslash( $_POST['variation_name'] ) ) : ''; // phpcs:ignore
 
 			// Get the product details
 			$product = get_post( $product_id );
-			if ( ! $product || 'digi_product' !== $product->post_type ) {
+			if ( ! $product || 'digi_product' !== $product->post_type || 'publish' !== $product->post_status ) {
 				throw new Exception( esc_html__( 'Invalid product.', 'digicommerce' ) );
 			}
 
-			// Determine price
-			$price = isset( $_POST['product_price'] ) ? floatval( $_POST['product_price'] ) : 0;
-			if ( $variation_price ) {
-				$price = $variation_price;
+			// The price comes from the product, never from the request.
+			$price = $this->get_product_price( $product_id, $variation_name );
+			if ( null === $price ) {
+				throw new Exception( esc_html__( 'Choose one of the options of this product.', 'digicommerce' ) );
 			}
 
 			// Get current session and cart data
@@ -746,6 +746,9 @@ class DigiCommerce_Checkout {
 				return;
 			}
 
+			// The page shows the repriced cart, so the index points into it.
+			$session_data['cart'] = $this->reprice_cart_items( $session_data['cart'] );
+
 			$index = isset( $_POST['index'] ) ? intval( $_POST['index'] ) : -1;
 
 			// Validate index
@@ -889,13 +892,18 @@ class DigiCommerce_Checkout {
 				return;
 			}
 
+			if ( ! class_exists( 'DigiCommerce_Pro_License' ) ) {
+				return;
+			}
+
 			$license_id           = intval( $_POST['upgrade_license'] );
 			$upgrade_variation_id = sanitize_text_field( wp_unslash( $_POST['upgrade_path'] ) );
 
 			// Get license details
 			$license = DigiCommerce_Pro_License::instance()->get_license_by_id( $license_id );
 
-			if ( ! $license || 'active' !== $license['status'] ) {
+			// Only the owner of a license can upgrade it.
+			if ( ! $license || 'active' !== $license['status'] || (int) $license['user_id'] !== get_current_user_id() ) {
 				wp_die( 'Invalid license' );
 				return;
 			}
@@ -1494,6 +1502,18 @@ class DigiCommerce_Checkout {
 			// Calculate final total
 			$total = $discounted_subtotal + $vat;
 
+			if ( empty( $this->cart_items ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Your cart is empty.', 'digicommerce' ) ) );
+			}
+
+			// The payment is confirmed with Stripe or PayPal before the order exists, because creating the order hands out licenses and downloads.
+			try {
+				$this->verify_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $total, $buyer_country, $vat_number, $session_data );
+			} catch ( Exception $e ) {
+				$this->remember_refused_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $email, $total );
+				wp_send_json_error( array( 'message' => $e->getMessage() ) );
+			}
+
 			// Prepare order data
 			$order_data = array(
 				'user_id'           => $user_id,
@@ -1538,18 +1558,8 @@ class DigiCommerce_Checkout {
 			}
 			$token = $order['token'];
 
-			// Handle payment method
+			// Handle payment method, confirmed above by verify_payment().
 			$payment_method = sanitize_text_field( $order_data['payment_method'] ?? '' );
-
-			// Validate PayPal cart if PayPal is selected
-			if ( 'paypal' === $payment_method ) {
-				try {
-					$this->validate_paypal_cart( $this->cart_items );
-				} catch ( Exception $e ) {
-					$this->send_paypal_error( $e->getMessage() );
-					return;
-				}
-			}
 
 			// Add $wpdb to update database
 			global $wpdb;
@@ -1741,6 +1751,146 @@ class DigiCommerce_Checkout {
 		} catch ( Exception $e ) {
 			wp_send_json_error( esc_html__( 'An error occurred during checkout. Please try again.', 'digicommerce' ) );
 		}
+	}
+
+	/**
+	 * Confirms the payment of the cart with Stripe or PayPal, before the order is created.
+	 *
+	 * @param string $payment_method Payment method of the checkout, stripe or paypal.
+	 * @param float  $total Total of the order, the amount of a PayPal one time payment.
+	 * @param string $country Country of the buyer.
+	 * @param string $vat_number VAT number of the buyer.
+	 * @param array  $session_data Session of the buyer.
+	 * @return array Payment IDs this order owns, by order meta key.
+	 * @throws Exception When the payment is missing, does not match the cart, or already paid another order.
+	 */
+	private function verify_payment( $payment_method, $total, $country, $vat_number, $session_data ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- process_checkout() checked the nonce.
+		if ( 'stripe' === $payment_method && class_exists( 'DigiCommerce_Stripe' ) ) {
+			$payment_data = isset( $_POST['stripe_payment_data'] ) ? json_decode( sanitize_text_field( wp_unslash( $_POST['stripe_payment_data'] ) ), true ) : null;
+			$ids          = DigiCommerce_Stripe::instance()->verify_checkout_payment( is_array( $payment_data ) ? $payment_data : array(), $this->cart_items, $country, $vat_number, $session_data );
+		} elseif ( 'paypal' === $payment_method && class_exists( 'DigiCommerce_PayPal' ) ) {
+			$this->validate_paypal_cart( $this->cart_items );
+			$ids = DigiCommerce_PayPal::instance()->verify_checkout_payment(
+				isset( $_POST['paypal_order_id'] ) ? sanitize_text_field( wp_unslash( $_POST['paypal_order_id'] ) ) : '',
+				isset( $_POST['paypal_subscription_id'] ) ? sanitize_text_field( wp_unslash( $_POST['paypal_subscription_id'] ) ) : '',
+				$this->cart_items,
+				$total,
+				$session_data,
+				$country,
+				$vat_number
+			);
+		} else {
+			throw new Exception( esc_html__( 'Invalid payment method selected.', 'digicommerce' ) );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		if ( empty( $ids ) ) {
+			return $ids;
+		}
+
+		// One named lock for all the IDs, held until this request ends, makes a second request with the same payment wait, then find the order of the first.
+		$lock = 'digicommerce_payment_' . md5( wp_json_encode( $ids ) );
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 20 )', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			throw new Exception( esc_html__( 'This payment is being processed, try again in a moment.', 'digicommerce' ) );
+		}
+
+		// Older versions stored some IDs under other keys.
+		$older = array(
+			'_stripe_payment_intent_id' => array( '_stripe_initial_payment_intent_id' ),
+			'_paypal_subscription_id'   => array( 'paypal_subscription_id' ),
+		);
+		foreach ( $ids as $meta_key => $value ) {
+			$keys = array_merge( array( $meta_key ), $older[ $meta_key ] ?? array() );
+			$used = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					"SELECT order_id FROM {$wpdb->prefix}digicommerce_order_meta WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND meta_value = %s LIMIT 1', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					array_merge( $keys, array( $value ) )
+				)
+			);
+			if ( $used ) {
+				throw new Exception( esc_html__( 'This payment already paid another order.', 'digicommerce' ) );
+			}
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * Keeps the last refused checkouts, so the admin can find a buyer who was charged but got no order.
+	 *
+	 * @param string $payment_method Payment method of the checkout.
+	 * @param string $email Email of the buyer.
+	 * @param float  $total Total of the cart.
+	 */
+	private function remember_refused_payment( $payment_method, $email, $total ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- process_checkout() checked the nonce.
+		$sent = array();
+		if ( isset( $_POST['stripe_payment_data'] ) ) {
+			$stripe = json_decode( sanitize_text_field( wp_unslash( $_POST['stripe_payment_data'] ) ), true );
+			foreach ( array( 'payment_intent_id', 'subscription_id' ) as $key ) {
+				if ( ! empty( $stripe[ $key ] ) && is_string( $stripe[ $key ] ) ) {
+					$sent[] = sanitize_text_field( $stripe[ $key ] );
+				}
+			}
+		}
+		foreach ( array( 'paypal_order_id', 'paypal_subscription_id' ) as $key ) {
+			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			if ( '' !== $value && 'undefined' !== $value && 'null' !== $value ) {
+				$sent[] = $value;
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$products = array();
+		foreach ( $this->cart_items as $item ) {
+			$products[] = trim( ( $item['name'] ?? '' ) . ' ' . ( $item['variation_name'] ?? '' ) );
+		}
+
+		$refused   = get_option( 'digicommerce_refused_payments', array() );
+		$refused   = is_array( $refused ) ? $refused : array();
+		$refused[] = array(
+			'time'     => time(),
+			'method'   => $payment_method,
+			'ids'      => array_slice( $sent, 0, 2 ),
+			'email'    => $email,
+			'total'    => round( (float) $total, 2 ),
+			'products' => implode( ', ', $products ),
+		);
+		update_option( 'digicommerce_refused_payments', array_slice( $refused, -20 ), false );
+	}
+
+	/**
+	 * Warns admins when a checkout was refused in the last seven days, because the buyer may have been charged.
+	 */
+	public function refused_payment_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$refused = get_option( 'digicommerce_refused_payments', array() );
+		$last    = is_array( $refused ) ? end( $refused ) : false;
+		if ( empty( $last['time'] ) || empty( $last['ids'] ) || ( time() - (int) $last['time'] ) > 7 * DAY_IN_SECONDS ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning"><p>%s</p></div>',
+			esc_html(
+				sprintf(
+					/* translators: 1: date and time, 2: Stripe or PayPal, 3: payment IDs, 4: buyer email, 5: total, 6: products */
+					__( 'DigiCommerce refused a checkout on %1$s because %2$s did not confirm the payment (%3$s, %4$s, %5$s for %6$s). If this buyer was charged, find the payment in your %2$s account, then refund it or create the order by hand.', 'digicommerce' ),
+					wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ),
+					'paypal' === $last['method'] ? 'PayPal' : 'Stripe',
+					implode( ', ', $last['ids'] ),
+					$last['email'],
+					$last['total'],
+					$last['products']
+				)
+			)
+		);
 	}
 
 	/**
@@ -2126,11 +2276,94 @@ class DigiCommerce_Checkout {
 			$session_key  = 'user_' . get_current_user_id();
 			$session_data = $this->get_session( $session_key );
 			if ( $session_data && isset( $session_data['cart'] ) ) {
-				$this->cart_items = $session_data['cart'];
+				$this->cart_items = $this->reprice_cart_items( $session_data['cart'] );
 			}
 		}
 
 		return $this->cart_items;
+	}
+
+	/**
+	 * Price of a product, or of one of its options, read from the product itself.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $variation_name Name of the option, for a product sold with options.
+	 * @return float|null Null when the product has options and none has this name.
+	 */
+	public function get_product_price( $product_id, $variation_name = '' ) {
+		if ( 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) ) {
+			$variations = get_post_meta( $product_id, 'digi_price_variations', true );
+			$wanted     = sanitize_text_field( wp_unslash( (string) $variation_name ) );
+			foreach ( is_array( $variations ) ? $variations : array() as $variation ) {
+				if ( isset( $variation['name'] ) && sanitize_text_field( (string) $variation['name'] ) === $wanted ) {
+					return $this->pick_price( $variation['price'] ?? 0, $variation['salePrice'] ?? 0 );
+				}
+			}
+			return null;
+		}
+
+		return $this->pick_price( get_post_meta( $product_id, 'digi_price', true ), get_post_meta( $product_id, 'digi_sale_price', true ) );
+	}
+
+	/**
+	 * The sale price when it is set and lower than the regular price, the rule the add to cart block shows.
+	 *
+	 * @param mixed $regular_price Regular price.
+	 * @param mixed $sale_price Sale price.
+	 * @return float
+	 */
+	private function pick_price( $regular_price, $sale_price ) {
+		$regular_price = floatval( $regular_price );
+		$sale_price    = floatval( $sale_price );
+		return ( $sale_price > 0 && $sale_price < $regular_price ) ? $sale_price : $regular_price;
+	}
+
+	/**
+	 * Short print of what a cart costs, to tie a Stripe or PayPal subscription to the cart it was made for.
+	 *
+	 * @param array      $cart_items Cart items, priced by the server.
+	 * @param array|null $discount Discount of the session.
+	 * @param string     $country Country of the buyer.
+	 * @param string     $vat_number VAT number of the buyer.
+	 * @return string
+	 */
+	public function cart_fingerprint( $cart_items, $discount, $country, $vat_number ) {
+		$lines = array();
+		foreach ( $cart_items as $item ) {
+			$lines[] = array( (int) $item['product_id'], (string) ( $item['variation_name'] ?? '' ), round( (float) $item['price'], 2 ) );
+		}
+		return md5( wp_json_encode( array( $lines, $discount, (string) $country, (string) $vat_number ) ) );
+	}
+
+	/**
+	 * Gives every product of a cart its current price, so a price kept in a session never counts.
+	 * Products deleted or no longer published leave the cart. License upgrades and items of other kinds (programs) keep the price the server set for them.
+	 *
+	 * @param array $items Cart items.
+	 * @return array
+	 */
+	private function reprice_cart_items( $items ) {
+		$priced = array();
+		foreach ( is_array( $items ) ? $items : array() as $item ) {
+			if ( empty( $item['product_id'] ) ) {
+				continue;
+			}
+			if ( empty( $item['meta']['upgrade_from_license'] ) ) {
+				$post = get_post( $item['product_id'] );
+				if ( ! $post || 'publish' !== $post->post_status ) {
+					continue;
+				}
+				if ( 'digi_product' === $post->post_type ) {
+					$price = $this->get_product_price( (int) $item['product_id'], $item['variation_name'] ?? '' );
+					if ( null === $price ) {
+						continue;
+					}
+					$item['price'] = $price;
+				}
+			}
+			$priced[] = $item;
+		}
+		return $priced;
 	}
 
 	/**

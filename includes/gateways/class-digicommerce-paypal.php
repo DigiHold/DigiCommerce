@@ -130,7 +130,10 @@ class DigiCommerce_PayPal {
 			$session_key  = $checkout->get_current_session_key();
 			$session_data = $checkout->get_session( $session_key );
 
-			if ( empty( $session_data['cart'] ) ) {
+			// Items priced by the server, never the prices kept in the session.
+			$cart_items = $checkout->get_cart_items();
+
+			if ( empty( $cart_items ) ) {
 				throw new Exception( __( 'Cart is empty', 'digicommerce' ) );
 			}
 
@@ -138,7 +141,7 @@ class DigiCommerce_PayPal {
 			$subscription_items = array();
 			$one_time_items = array();
 			
-			foreach ( $session_data['cart'] as $item ) {
+			foreach ( $cart_items as $item ) {
 				if ( ! empty( $item['subscription_enabled'] ) ) {
 					$subscription_items[] = $item;
 				} else {
@@ -254,6 +257,15 @@ class DigiCommerce_PayPal {
 				)
 			);
 
+			// The checkout only accepts a subscription to this plan, for this same cart.
+			$session_data                = $checkout->get_session( $session_key );
+			$session_data                = is_array( $session_data ) ? $session_data : array();
+			$session_data['paypal_plan'] = array(
+				'id'   => $plan_id,
+				'cart' => DigiCommerce_Checkout::instance()->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $country, $vat_number ),
+			);
+			$checkout->save_session( $session_key, $session_data );
+
 			wp_send_json_success(
 				array(
 					'plan_id'           => $plan_id,
@@ -271,6 +283,89 @@ class DigiCommerce_PayPal {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Asks PayPal whether the cart was really paid, before the order is created.
+	 * A one time payment must be captured for the total of the order, and a subscription must be live on the plan made for this cart.
+	 *
+	 * @param string $paypal_order_id PayPal order ID sent by the checkout script.
+	 * @param string $subscription_id PayPal subscription ID sent by the checkout script.
+	 * @param array  $cart_items Cart items, priced by the server.
+	 * @param float  $total Total of the order.
+	 * @param array  $session_data Session of the buyer.
+	 * @param string $country Country of the buyer.
+	 * @param string $vat_number VAT number of the buyer.
+	 * @return array PayPal IDs the order owns, by order meta key.
+	 * @throws Exception When PayPal does not confirm the payment.
+	 */
+	public function verify_checkout_payment( $paypal_order_id, $subscription_id, $cart_items, $total, $session_data, $country, $vat_number ) {
+		$refused          = __( 'PayPal did not confirm this payment, so no order was created.', 'digicommerce' );
+		$has_subscription = false;
+		foreach ( $cart_items as $item ) {
+			if ( ! empty( $item['subscription_enabled'] ) ) {
+				$has_subscription = true;
+			}
+		}
+
+		try {
+			if ( $has_subscription ) {
+				$plan = $session_data['paypal_plan'] ?? array();
+				if ( '' === $subscription_id || empty( $plan['id'] ) || DigiCommerce_Checkout::instance()->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $country, $vat_number ) !== ( $plan['cart'] ?? '' ) ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+
+				$subscription = $this->api_get( '/v1/billing/subscriptions/' . rawurlencode( $subscription_id ) );
+				if ( ( $subscription['plan_id'] ?? '' ) !== $plan['id'] || ! in_array( $subscription['status'] ?? '', array( 'ACTIVE', 'APPROVED' ), true ) ) {
+					throw new Exception( esc_html( $refused ) );
+				}
+				return array( '_paypal_subscription_id' => (string) $subscription['id'] );
+			}
+
+			if ( '' === $paypal_order_id ) {
+				throw new Exception( esc_html( $refused ) );
+			}
+
+			$order  = $this->api_get( '/v2/checkout/orders/' . rawurlencode( $paypal_order_id ) );
+			$amount = $order['purchase_units'][0]['amount'] ?? array();
+			if ( 'COMPLETED' !== ( $order['status'] ?? '' )
+				|| strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ) !== ( $amount['currency_code'] ?? '' )
+				|| abs( (int) round( (float) ( $amount['value'] ?? 0 ) * 100 ) - (int) round( (float) $total * 100 ) ) > 1 ) {
+				throw new Exception( esc_html( $refused ) );
+			}
+			return array( '_paypal_order_id' => (string) $order['id'] );
+		} catch ( Exception $e ) {
+			throw new Exception( esc_html( $refused ) );
+		}
+	}
+
+	/**
+	 * Reads one object of the PayPal API.
+	 *
+	 * @param string $path Path of the object, starting with a slash.
+	 * @return array Empty when PayPal does not answer with the object.
+	 * @throws Exception When no access token can be had.
+	 */
+	private function api_get( $path ) {
+		$args = array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $this->get_access_token(),
+				'Content-Type'  => 'application/json',
+			),
+		);
+
+		// A short network failure or a busy PayPal is tried once more before the buyer is refused.
+		$response = wp_remote_get( $this->get_api_url() . $path, $args );
+		if ( is_wp_error( $response ) || (int) wp_remote_retrieve_response_code( $response ) >= 429 ) {
+			sleep( 2 );
+			$response = wp_remote_get( $this->get_api_url() . $path, $args );
+		}
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return array();
+		}
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+		return is_array( $body ) ? $body : array();
 	}
 
 	/**

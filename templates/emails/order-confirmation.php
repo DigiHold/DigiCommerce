@@ -85,7 +85,7 @@ if ( 'stripe' === $payment_method ) {
 
 				<?php
 				// Check if DigiCommerce Pro is active and if we have license information
-				if ( class_exists( 'DigiCommerce_Pro' ) ) :
+				if ( class_exists( 'DigiCommerce_Pro_License' ) ) :
 					$licenses = DigiCommerce_Pro_License::instance()->get_user_licenses(
 						$order['user_id'],
 						array(

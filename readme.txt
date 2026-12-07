@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -276,12 +276,18 @@ Yes, DigiCommerce is optimized for performance even with large product catalogs.
 5. **Pro Addons**: Browse and manage premium extensions for DigiCommerce Pro.
 6. **Product Custom Post Type**: Create and manage digital products with our intuitive interface.
 7. **Single Product Page**: Professional product display optimized for conversions.
-8. **Checkout Page With All Fields**: Checkout with all fields and login form.
-9. **Checkout Page Minimal Fields**: Streamlined, conversion-focused checkout experience.
-10. **Account Page**: Customer account dashboard for managing purchases and downloads.
-11. **Order Details**: Detailed view of individual order information and status.
+8. **Checkout Page Minimal Fields**: Streamlined, conversion-focused checkout experience.
+9. **Account Page**: Customer account dashboard for managing purchases and downloads.
+10. **Order Details**: Detailed view of individual order information and status.
+11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.0.9 - December 7, 2026 =
+* Security: The cart takes the price of each product from the product itself, never from the browser. A cart saved before this version gets its prices again when it is read.
+* Security: An order is only created once Stripe or PayPal confirms the payment for the exact amount of the cart, and one payment can only pay for one order.
+* Fixed: The order emails no longer stop with an error when DigiCommerce Pro is active and its License addon is turned off.
+* Fixed: Only the owner of a license can upgrade it from the checkout.
 
 = 1.0.8 - December 5, 2026 =
 * Security: DigiCommerce now asks PayPal to confirm every webhook event before acting on it. It uses the PayPal Webhook ID setting first, then finds the webhook in PayPal by this site's address.
