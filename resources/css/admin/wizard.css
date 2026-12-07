@@ -424,3 +424,246 @@
         grid-template-columns: repeat(1, minmax(0, 1fr));
     }
 }
+
+/* The look of the settings screens: one white panel on the grey, the fields and the buttons of DigiCommerce. */
+
+.digicommerce-setup-wizard {
+    --dw-ink: #09053a;
+    --dw-text: #3b3856;
+    --dw-muted: #67647c;
+    --dw-line: #e4e4ea;
+    --dw-field-line: #d2d1dc;
+    --dw-accent: #ccb161;
+    --dw-accent-hover: #bfa24a;
+    --dw-ring: rgba(9, 5, 58, 0.12);
+
+    background-color: #f4f4f7;
+    color: var(--dw-text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup {
+    align-items: safe center;
+    padding: 32px 16px;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-content {
+    width: 640px;
+    height: auto;
+    max-width: 100%;
+    margin: auto;
+    padding: 48px 56px;
+    background: #fff;
+    border: 1px solid var(--dw-line);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(9, 5, 58, 0.04), 0 12px 32px rgba(9, 5, 58, 0.06);
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-content.setup-addons {
+    width: 880px;
+}
+
+.digicommerce-setup-wizard .setup-wizard,
+.digicommerce-setup-wizard .setup-wizard-content,
+.digicommerce-setup-wizard .setup-form,
+.digicommerce-setup-wizard .setup-addons,
+.digicommerce-setup-wizard .setup-ready {
+    gap: 32px;
+}
+
+.digicommerce-setup-wizard .setup-wizard img {
+    max-width: 220px;
+}
+
+.digicommerce-setup-wizard .setup-wizard-text {
+    gap: 8px;
+}
+
+.digicommerce-setup-wizard h2 {
+    color: var(--dw-ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.digicommerce-setup-wizard p {
+    color: var(--dw-muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions {
+    gap: 8px;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions a,
+.digicommerce-setup-wizard .digicommerce-setup-actions button,
+.digicommerce-setup-wizard .setup-ready .outline-gold,
+.digicommerce-setup-wizard .setup-ready .outline-dark {
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions a.gold,
+.digicommerce-setup-wizard .digicommerce-setup-actions button,
+.digicommerce-setup-wizard .setup-ready .outline-gold {
+    width: 100%;
+    background-color: var(--dw-accent);
+    border: 1px solid var(--dw-accent);
+    color: var(--dw-ink);
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions a.gold:hover,
+.digicommerce-setup-wizard .digicommerce-setup-actions button:hover,
+.digicommerce-setup-wizard .setup-ready .outline-gold:hover {
+    background-color: var(--dw-accent-hover);
+    border-color: var(--dw-accent-hover);
+    color: var(--dw-ink);
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions a.normal {
+    color: var(--dw-muted);
+    font-weight: 500;
+}
+
+.digicommerce-setup-wizard .digicommerce-setup-actions a.normal:hover {
+    background-color: transparent;
+    color: var(--dw-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.digicommerce-setup-wizard .setup-ready .outline-gold,
+.digicommerce-setup-wizard .setup-ready .outline-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.digicommerce-setup-wizard .setup-ready img {
+    width: 96px;
+    height: auto;
+}
+
+.digicommerce-setup-wizard .setup-ready .outline-dark {
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid var(--dw-field-line);
+    color: var(--dw-ink);
+}
+
+.digicommerce-setup-wizard .setup-ready .outline-dark:hover {
+    background-color: #fafafc;
+    border-color: var(--dw-muted);
+    color: var(--dw-ink);
+}
+
+.digicommerce-setup-wizard a:focus-visible,
+.digicommerce-setup-wizard button:focus-visible {
+    outline: 2px solid var(--dw-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.digicommerce-setup-wizard .business-form {
+    gap: 28px;
+}
+
+.digicommerce-setup-wizard .business-form-fields {
+    gap: 16px;
+}
+
+.digicommerce-setup-wizard .form-fields {
+    gap: 6px;
+}
+
+.digicommerce-setup-wizard .form-fields label {
+    color: var(--dw-ink);
+    font-size: 13px;
+    font-weight: 550;
+}
+
+.digicommerce-setup-wizard .form-fields input,
+.digicommerce-setup-wizard .form-fields select,
+.digicommerce-setup-wizard .choices__inner {
+    min-height: 38px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid var(--dw-field-line);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    color: var(--dw-ink);
+    font-size: 14px;
+}
+
+.digicommerce-setup-wizard .form-fields input:focus,
+.digicommerce-setup-wizard .form-fields select:focus,
+.digicommerce-setup-wizard .choices.is-focused .choices__inner,
+.digicommerce-setup-wizard .choices.is-open .choices__inner {
+    border-color: var(--dw-ink);
+    box-shadow: 0 0 0 3px var(--dw-ring);
+}
+
+.digicommerce-setup-wizard .business-form .digicommerce-setup-actions button {
+    padding: 0 20px;
+}
+
+.digicommerce-setup-wizard .addon-box {
+    border-color: var(--dw-line);
+    border-radius: 10px;
+}
+
+.digicommerce-setup-wizard .box-icon {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background-color: #f2f2f6;
+    border-radius: 10px;
+}
+
+.digicommerce-setup-wizard .box-icon svg {
+    width: 20px;
+    fill: var(--dw-ink);
+}
+
+.digicommerce-setup-wizard .box-content h3 {
+    color: var(--dw-ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.digicommerce-setup-wizard .box-content p {
+    font-size: 13px;
+}
+
+.digicommerce-setup-wizard .setup-ready .dashboard-link {
+    color: var(--dw-muted);
+    font-weight: 500;
+}
+
+.digicommerce-setup-wizard .setup-ready .dashboard-link:hover {
+    color: var(--dw-ink);
+}
+
+@media (max-width: 600px) {
+    .digicommerce-setup-wizard .digicommerce-setup-content {
+        padding: 32px 20px;
+    }
+
+    .digicommerce-setup-wizard .form-fields-wrapper,
+    .digicommerce-setup-wizard .setup-ready .digicommerce-setup-next-steps {
+        flex-direction: column;
+    }
+
+    .digicommerce-setup-wizard .addons-wrapper {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce settings, Payments (mockup)</title>
+<link rel="stylesheet" href="wp-chrome.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="wpmock-bar"><span>W</span><span>My store</span><span>Howdy, admin</span></div>
+<ul class="wpmock-menu">
+	<li>Dashboard</li>
+	<li>Posts</li>
+	<li>Media</li>
+	<li>Pages</li>
+	<li class="is-open">DigiCommerce</li>
+	<li class="is-sub is-current">Settings</li>
+	<li class="is-sub">Orders</li>
+	<li class="is-sub">Reports</li>
+	<li class="is-sub">Import and export</li>
+	<li class="is-sub">License</li>
+	<li>Products</li>
+	<li>Appearance</li>
+	<li>Plugins</li>
+	<li>Users</li>
+</ul>
+
+<div class="wpmock-content">
+<div class="wrap digicommerce-admin-wrap">
+
+	<header class="digicommerce-header">
+		<div class="digicommerce-header-logo"><img src="logo.svg" alt="DigiCommerce"></div>
+		<nav class="digicommerce-header-nav" aria-label="DigiCommerce screens">
+			<a href="#" class="is-current" aria-current="page">Settings</a>
+			<a href="#">Orders</a>
+			<a href="#">Reports</a>
+			<a href="#">Import and export</a>
+			<a href="#">License</a>
+		</nav>
+		<div class="digicommerce-header-help">
+			<a href="#">Documentation</a>
+			<a href="#">Support</a>
+		</div>
+	</header>
+
+	<div class="digicommerce-sheet digicommerce-settings">
+
+		<div class="digicommerce-settings-select"><select aria-label="Settings tab"><option>General</option><option>Products</option><option>Pages</option><option selected>Payments</option><option>Checkout</option><option>Emails</option><option>Styling</option><option>reCAPTCHA</option><option>Coupons</option><option>Subscriptions</option><option>License keys</option><option>Side cart</option><option>Abandoned carts</option><option>Reviews</option><option>Affiliation</option><option>Bookings</option><option>Programs</option><option>Amazon S3</option><option>Mailing list</option><option>Social login</option></select></div>
+
+		<nav class="digicommerce-settings-nav" aria-label="Settings tabs">
+			<h2>Store</h2>
+			<ul>
+				<li><a href="#">General</a></li>
+				<li><a href="#">Products</a></li>
+				<li><a href="#">Pages</a></li>
+				<li><a href="#" class="is-current" aria-current="page">Payments</a></li>
+				<li><a href="#">Checkout</a></li>
+				<li><a href="#">Emails</a></li>
+				<li><a href="#">Styling</a></li>
+				<li><a href="#">reCAPTCHA</a></li>
+			</ul>
+			<h2>Selling</h2>
+			<ul>
+				<li><a href="#">Coupons</a></li>
+				<li><a href="#">Subscriptions</a></li>
+				<li><a href="#">License keys</a></li>
+				<li><a href="#">Side cart</a></li>
+				<li><a href="#">Abandoned carts</a></li>
+				<li><a href="#">Reviews</a></li>
+				<li><a href="#">Affiliation</a></li>
+			</ul>
+			<h2>Bookings and courses</h2>
+			<ul>
+				<li><a href="#">Bookings</a></li>
+				<li><a href="#">Programs</a></li>
+			</ul>
+			<h2>Connections</h2>
+			<ul>
+				<li><a href="#">Amazon S3</a></li>
+				<li><a href="#">Mailing list</a></li>
+				<li><a href="#">Social login</a></li>
+			</ul>
+		</nav>
+
+		<form class="digicommerce-form" onsubmit="return false">
+
+			<div class="digicommerce-form-section">
+				<div class="digicommerce-section-head"><h2>Stripe</h2><span class="digicommerce-section-state">Test keys saved</span></div>
+				<p class="description">Take card payments on your checkout page. The keys are in your Stripe dashboard, under Developers, and <a href="#">this guide shows where to find them</a>.</p>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<span class="digicommerce-row-title" id="dc-stripe-mode">Mode</span>
+						<p class="description">Test mode takes no real money, so use it until your first order works.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-button-group" role="radiogroup" aria-labelledby="dc-stripe-mode">
+							<label><input type="radio" name="stripe_mode" value="test" checked><span>Test</span></label>
+							<label><input type="radio" name="stripe_mode" value="live"><span>Live</span></label>
+						</div>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="stripe_test_publishable_key">Test publishable key</label>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<input type="text" id="stripe_test_publishable_key" value="pk_test_51QwLx2Kd8mRtVn4Hc0aB7yEo" autocomplete="off" spellcheck="false">
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="stripe_test_secret_key">Test secret key</label>
+						<p class="description">Stays on your server and is never sent to the browser of a customer.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-joined-field">
+							<input type="password" id="stripe_test_secret_key" value="sk_test_51QwLx2Kd8mRtVn4Hc0aB7yEo" autocomplete="off" spellcheck="false">
+							<button type="button" data-show="stripe_test_secret_key" aria-pressed="false">Show</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<span class="digicommerce-row-title">Webhook address</span>
+						<p class="description">Add this address as a webhook endpoint in Stripe, so paid orders are confirmed here.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-joined-field">
+							<output id="stripe_webhook_url">https://mystore.com/wp-json/digicommerce/v2/stripe-webhook</output>
+							<button type="button" data-copy="stripe_webhook_url">Copy</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="stripe_webhook_secret">Webhook signing secret</label>
+						<p class="description">Stripe shows it once the endpoint above is created.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-joined-field">
+							<input type="password" id="stripe_webhook_secret" value="" autocomplete="off" spellcheck="false">
+							<button type="button" data-show="stripe_webhook_secret" aria-pressed="false">Show</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="digicommerce-form-section">
+				<div class="digicommerce-section-head"><h2>PayPal</h2><span class="digicommerce-section-state">Not set up yet</span></div>
+				<p class="description">Let customers pay with their PayPal account. The credentials come from an app you create in the PayPal developer dashboard, as <a href="#">this guide explains</a>.</p>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="paypal_sandbox">Use the sandbox</label>
+						<p class="description">Orders go to the PayPal test environment and no real money moves.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<label class="digicommerce-toggle-switch">
+							<input type="checkbox" id="paypal_sandbox" checked>
+							<span class="digicommerce-toggle-slider"></span>
+						</label>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="paypal_client_id">Client ID</label>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<input type="text" id="paypal_client_id" value="" autocomplete="off" spellcheck="false">
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="paypal_secret">Secret</label>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-joined-field">
+							<input type="password" id="paypal_secret" value="" autocomplete="off" spellcheck="false">
+							<button type="button" data-show="paypal_secret" aria-pressed="false">Show</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<span class="digicommerce-row-title">Webhook address</span>
+						<p class="description">Add this address as a webhook in your PayPal app.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<div class="digicommerce-joined-field">
+							<output id="paypal_webhook_url">https://mystore.com/wp-json/digicommerce/v2/paypal-webhook</output>
+							<button type="button" data-copy="paypal_webhook_url">Copy</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="digicommerce-form-row">
+					<div class="digicommerce-row-label">
+						<label for="paypal_webhook_id">Webhook ID</label>
+						<p class="description">PayPal shows it once the webhook above is saved.</p>
+					</div>
+					<div class="digicommerce-field-wrap">
+						<input type="text" id="paypal_webhook_id" value="" autocomplete="off" spellcheck="false">
+					</div>
+				</div>
+			</div>
+
+			<div class="digicommerce-form-actions">
+				<span class="digicommerce-save-status" role="status">All changes are saved</span>
+				<button type="submit" class="digicommerce-button" disabled>Save settings</button>
+			</div>
+		</form>
+	</div>
+</div>
+</div>
+
+<script>
+// Mockup only: show a secret, copy an address.
+document.querySelectorAll('[data-show]').forEach((button) => {
+	button.addEventListener('click', () => {
+		const field = document.getElementById(button.dataset.show);
+		const shown = field.type === 'text';
+		field.type = shown ? 'password' : 'text';
+		button.textContent = shown ? 'Show' : 'Hide';
+		button.setAttribute('aria-pressed', String(!shown));
+	});
+});
+document.querySelectorAll('[data-copy]').forEach((button) => {
+	button.addEventListener('click', async () => {
+		await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+		button.textContent = 'Copied';
+		setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+	});
+});
+// The bar that saves lights up once a field changed.
+const form = document.querySelector('.digicommerce-form');
+const markChanged = () => {
+	form.querySelector('.digicommerce-save-status').textContent = 'You have changes to save';
+	form.querySelector('.digicommerce-button').disabled = false;
+};
+form.addEventListener('input', markChanged);
+form.addEventListener('change', markChanged);
+</script>
+</body>
+</html>

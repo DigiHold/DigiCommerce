@@ -22,15 +22,15 @@ $platforms = array(
 	'github'    => 'GitHub',
 );
 
-$social_row = static function ( $index, $link ) use ( $platforms ) {
+$social_row = static function ( $index, $profile ) use ( $platforms ) {
 	?>
 	<div class="digicommerce-repeater-item digicommerce-social-row" data-repeater-item>
 		<select name="social_links[<?php echo esc_attr( $index ); ?>][platform]" aria-label="<?php esc_attr_e( 'Network', 'digicommerce' ); ?>">
 			<?php foreach ( $platforms as $value => $label ) : ?>
-				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $link['platform'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $profile['platform'], $value ); ?>><?php echo esc_html( $label ); ?></option>
 			<?php endforeach; ?>
 		</select>
-		<input type="url" name="social_links[<?php echo esc_attr( $index ); ?>][url]" value="<?php echo esc_url( $link['url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Address of the profile', 'digicommerce' ); ?>" />
+		<input type="url" name="social_links[<?php echo esc_attr( $index ); ?>][url]" value="<?php echo esc_url( $profile['url'] ); ?>" placeholder="https://" aria-label="<?php esc_attr_e( 'Address of the profile', 'digicommerce' ); ?>" />
 		<button type="button" class="digicommerce-link-button is-danger" data-repeater-remove><?php esc_html_e( 'Remove', 'digicommerce' ); ?></button>
 	</div>
 	<?php
@@ -140,8 +140,8 @@ $ui::row_start(
 <div class="digicommerce-repeater" data-repeater>
 	<div data-repeater-list>
 		<?php
-		foreach ( array_values( (array) $options['social_links'] ) as $index => $link ) {
-			$social_row( $index, $link );
+		foreach ( array_values( (array) $options['social_links'] ) as $index => $profile ) {
+			$social_row( $index, $profile );
 		}
 		?>
 	</div>

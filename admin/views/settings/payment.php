@@ -43,33 +43,33 @@ $ui::choice(
 	)
 );
 
-foreach ( array( 'test', 'live' ) as $mode ) {
+foreach ( array( 'test', 'live' ) as $stripe_mode ) {
 	$shown = array(
 		'when'    => 'stripe_mode',
-		'value'   => $mode,
-		'visible' => ( 'live' === $mode ) === $stripe_live,
+		'value'   => $stripe_mode,
+		'visible' => ( 'live' === $stripe_mode ) === $stripe_live,
 	);
 
 	$ui::text(
 		array(
-			'key'        => 'stripe_' . $mode . '_publishable_key',
-			'label'      => 'test' === $mode ? __( 'Test publishable key', 'digicommerce' ) : __( 'Live publishable key', 'digicommerce' ),
-			'value'      => $options[ 'stripe_' . $mode . '_publishable_key' ],
+			'key'        => 'stripe_' . $stripe_mode . '_publishable_key',
+			'label'      => 'test' === $stripe_mode ? __( 'Test publishable key', 'digicommerce' ) : __( 'Live publishable key', 'digicommerce' ),
+			'value'      => $options[ 'stripe_' . $stripe_mode . '_publishable_key' ],
 			'show'       => $shown,
 			'attributes' => array(
 				'autocomplete' => 'off',
 				'spellcheck'   => 'false',
-				'placeholder'  => 'pk_' . $mode . '_',
+				'placeholder'  => 'pk_' . $stripe_mode . '_',
 			),
 		)
 	);
 
 	$ui::secret(
 		array(
-			'key'         => 'stripe_' . $mode . '_secret_key',
-			'label'       => 'test' === $mode ? __( 'Test secret key', 'digicommerce' ) : __( 'Live secret key', 'digicommerce' ),
+			'key'         => 'stripe_' . $stripe_mode . '_secret_key',
+			'label'       => 'test' === $stripe_mode ? __( 'Test secret key', 'digicommerce' ) : __( 'Live secret key', 'digicommerce' ),
 			'description' => __( 'Stays on your server and is never sent to the browser of a customer.', 'digicommerce' ),
-			'value'       => $options[ 'stripe_' . $mode . '_secret_key' ],
+			'value'       => $options[ 'stripe_' . $stripe_mode . '_secret_key' ],
 			'show'        => $shown,
 		)
 	);

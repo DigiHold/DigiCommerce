@@ -47,7 +47,7 @@ class DigiCommerce_Order_Receipt_Block {
 		}
 
 		$order_id = intval( $_GET['order_id'] );
-		$token    = sanitize_text_field( $_GET['token'] );
+		$token    = sanitize_text_field( wp_unslash( $_GET['token'] ) );
 
 		// Verify order access
 		if ( ! DigiCommerce_Orders::instance()->verify_order_access( $order_id, $token ) ) {

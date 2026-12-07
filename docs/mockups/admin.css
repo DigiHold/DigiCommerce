@@ -1,0 +1,785 @@
+/**
+ * DigiCommerce admin.
+ *
+ * One white panel per screen on the WordPress grey. A side list of tabs and two column rows
+ * in the settings, a sticky bar that saves. One typeface (Inter), one accent.
+ */
+
+@font-face {
+    font-family: "Inter digicommerce";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+.digicommerce-admin-wrap {
+    /* Navy ink everywhere. The gold of the logo is spent once, on the button that saves, under navy text (9.16:1). */
+    --da-ink: #09053a;
+    --da-text: #3b3856;
+    --da-muted: #6c6a80;
+    --da-line: #e4e4ea;
+    --da-line-soft: #f2f2f6;
+    --da-ground: #fafafc;
+    --da-accent: #ccb161;
+    --da-accent-hover: #bfa24a;
+    --da-on-accent: #09053a;
+    --da-mark: #09053a;
+    --da-ring: rgba(9, 5, 58, 0.14);
+    --da-accent-soft: #faf6e9;
+    --da-accent-line: #e6d9ad;
+    --da-link: #09053a;
+    --da-alert: #dc2626;
+    --da-alert-soft: #fef2f2;
+    --da-alert-line: #fecaca;
+    --da-warn: #b45309;
+    --da-warn-soft: #fffbeb;
+    --da-warn-line: #fde68a;
+    --da-panel: #fff;
+    --da-field-line: #d4d4d8;
+    --da-font: "Inter digicommerce", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --da-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --da-radius: 8px;
+    --da-radius-panel: 12px;
+    --da-pad: 28px;
+
+    max-width: 1120px;
+    margin: 0 20px 48px 0;
+    color: var(--da-text);
+    font-family: var(--da-font);
+    font-size: 14px;
+    line-height: 1.55;
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font-family: var(--da-font);
+    }
+
+    a {
+        color: var(--da-link);
+    }
+
+    h1,
+    h2,
+    h3 {
+        color: var(--da-ink);
+        letter-spacing: -0.01em;
+    }
+
+    code {
+        padding: 1px 6px;
+        background: var(--da-ground);
+        border: 1px solid var(--da-line);
+        border-radius: 5px;
+        color: var(--da-ink);
+        font-family: var(--da-mono);
+        font-size: 12.5px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+/* Header: the name, the screens as underlined tabs, two help links. */
+
+.digicommerce-header {
+    display: flex;
+    align-items: stretch;
+    gap: 36px;
+    margin: 0 0 20px;
+    padding: 18px 0 0;
+    border-bottom: 1px solid var(--da-line);
+}
+
+.digicommerce-header-logo {
+    display: flex;
+    align-items: center;
+    padding-bottom: 16px;
+
+    img,
+    svg {
+        display: block;
+        width: auto;
+        height: 26px;
+    }
+}
+
+.digicommerce-header-nav {
+    display: flex;
+    flex: 1;
+    gap: 28px;
+
+    a {
+        display: flex;
+        align-items: center;
+        margin-bottom: -1px;
+        padding: 0 2px 16px;
+        border-bottom: 2px solid transparent;
+        color: var(--da-muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            color: var(--da-ink);
+            box-shadow: none;
+        }
+
+        &.is-current {
+            border-bottom-color: var(--da-ink);
+            color: var(--da-ink);
+            font-weight: 600;
+        }
+    }
+}
+
+.digicommerce-header-help {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding-bottom: 16px;
+
+    a {
+        color: var(--da-muted);
+        font-size: 13px;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            color: var(--da-ink);
+        }
+    }
+}
+
+/* Panel. */
+
+.digicommerce-sheet {
+    margin: 0 0 20px;
+    background: var(--da-panel);
+    border: 1px solid var(--da-line);
+    border-radius: var(--da-radius-panel);
+
+    .description {
+        margin: 0;
+        color: var(--da-muted);
+        font-size: 13px;
+        font-style: normal;
+        line-height: 1.55;
+    }
+}
+
+/* Settings: the tabs in a side list, the form of the current tab beside it. */
+
+.digicommerce-settings {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.digicommerce-settings-nav {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    padding: 22px 14px 24px;
+
+    h2 {
+        margin: 18px 0 6px;
+        padding: 0 12px;
+        color: var(--da-muted);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+
+        &:first-child {
+            margin-top: 2px;
+        }
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0 0 1px;
+    }
+
+    a {
+        position: relative;
+        display: block;
+        padding: 6px 12px;
+        border-radius: var(--da-radius);
+        color: var(--da-text);
+        font-size: 13.5px;
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            background: var(--da-ground);
+            box-shadow: none;
+            color: var(--da-ink);
+        }
+
+        &.is-current {
+            background: var(--da-line-soft);
+            color: var(--da-ink);
+            font-weight: 600;
+        }
+    }
+}
+
+.digicommerce-settings-pro {
+    margin: 22px 12px 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--da-line);
+    color: var(--da-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+
+    a {
+        display: inline;
+        padding: 0;
+        color: var(--da-ink);
+        font-size: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+}
+
+.digicommerce-form {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 28px var(--da-pad) 0 32px;
+    border-left: 1px solid var(--da-line);
+}
+
+.digicommerce-form-section {
+    padding: 0 0 30px;
+
+    & + & {
+        padding-top: 30px;
+        border-top: 1px solid var(--da-line);
+    }
+
+    h2 {
+        margin: 0;
+        padding: 0;
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+    }
+
+    > .description {
+        max-width: 62ch;
+        margin: 6px 0 0;
+        font-size: 13.5px;
+    }
+
+    > .description + .digicommerce-form-row,
+    > .digicommerce-section-head + .digicommerce-form-row,
+    > h2 + .digicommerce-form-row {
+        margin-top: 10px;
+    }
+}
+
+/* The title of a section, with the state it is in at the far end. */
+
+.digicommerce-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.digicommerce-section-state {
+    color: var(--da-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* A row: the name and its sentence on the left, the control on the right, all controls on one axis. */
+
+.digicommerce-form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 40px;
+    align-items: start;
+    padding: 13px 0;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.digicommerce-row-label {
+    padding-top: 7px;
+
+    label,
+    .digicommerce-row-title {
+        display: block;
+        color: var(--da-ink);
+        font-size: 14px;
+        font-weight: 550;
+    }
+
+    .description {
+        margin-top: 2px;
+    }
+}
+
+.digicommerce-field-wrap {
+    min-width: 0;
+
+    > .description {
+        margin-top: 8px;
+    }
+}
+
+/* A switch with the text it turns on beside it. */
+
+.digicommerce-toggle-field {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 36px;
+
+    input[type="text"]:disabled {
+        background: var(--da-ground);
+        color: var(--da-muted);
+    }
+}
+
+/* Fields. */
+
+.digicommerce-admin-wrap {
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="password"],
+    input[type="url"],
+    select,
+    textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 36px;
+        margin: 0;
+        padding: 0 12px;
+        background-color: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 14px;
+        line-height: 1.4;
+
+        &::placeholder {
+            color: #a1a1aa;
+        }
+
+        &:focus {
+            border-color: var(--da-mark);
+            box-shadow: 0 0 0 3px var(--da-ring);
+            outline: 0;
+        }
+    }
+
+    select {
+        padding-right: 34px;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371717a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 10px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+    }
+
+    textarea {
+        min-height: 84px;
+        padding: 8px 12px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+}
+
+/* A number with its unit inside the field. */
+
+.digicommerce-unit-field {
+    position: relative;
+    width: 148px;
+
+    input[type="number"] {
+        padding-right: 52px;
+    }
+
+    span {
+        position: absolute;
+        top: 0;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        height: 36px;
+        color: var(--da-muted);
+        font-size: 13px;
+        pointer-events: none;
+    }
+}
+
+/* A field with one action at its end, in one box: show a secret, copy an address. */
+
+.digicommerce-joined-field {
+    display: flex;
+    align-items: stretch;
+    background: var(--da-panel);
+    border: 1px solid var(--da-field-line);
+    border-radius: var(--da-radius);
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+
+    &:focus-within {
+        border-color: var(--da-mark);
+        box-shadow: 0 0 0 3px var(--da-ring);
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        flex: 1;
+        min-width: 0;
+        min-height: 34px;
+        background: none;
+        border: 0;
+        box-shadow: none;
+
+        &:focus {
+            box-shadow: none;
+        }
+    }
+
+    /* An address to copy is shown whole, on as many lines as it needs. */
+    output {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        color: var(--da-ink);
+        font-family: var(--da-mono);
+        font-size: 12.5px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    button {
+        flex: none;
+        margin: 0;
+        padding: 0 14px;
+        background: none;
+        border: 0;
+        border-left: 1px solid var(--da-line);
+        border-radius: 0 var(--da-radius) var(--da-radius) 0;
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--da-ground);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--da-mark);
+            outline-offset: -2px;
+        }
+    }
+}
+
+/* Switch. */
+
+.digicommerce-toggle-switch {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 40px;
+    height: 24px;
+
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0 !important;
+        cursor: pointer;
+    }
+}
+
+.digicommerce-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #d4d4d8;
+    border-radius: 999px;
+    pointer-events: none;
+    transition: background-color 0.15s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.25);
+        transition: transform 0.15s ease;
+    }
+}
+
+.digicommerce-toggle-switch input:checked + .digicommerce-toggle-slider {
+    background: var(--da-mark);
+
+    &::before {
+        transform: translateX(16px);
+    }
+}
+
+.digicommerce-toggle-switch input:focus-visible + .digicommerce-toggle-slider {
+    outline: 2px solid var(--da-mark);
+    outline-offset: 2px;
+}
+
+/* Choice between a few modes. */
+
+.digicommerce-button-group {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--da-line-soft);
+    border-radius: 10px;
+
+    input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    span {
+        display: block;
+        padding: 6px 16px;
+        border-radius: 7px;
+        color: var(--da-muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    input:checked + span {
+        background: var(--da-panel);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.12);
+        color: var(--da-ink);
+        font-weight: 600;
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 1px;
+    }
+}
+
+/* Buttons: one filled button for what saves, an outlined one for the rest. */
+
+.digicommerce-admin-wrap {
+    .digicommerce-button,
+    .digicommerce-form-actions .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: 0 16px;
+        background: var(--da-accent);
+        border: 1px solid var(--da-accent);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+        color: var(--da-on-accent);
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        text-shadow: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+
+        &:hover,
+        &:focus {
+            background: var(--da-accent-hover);
+            border-color: var(--da-accent-hover);
+            color: var(--da-on-accent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--da-mark);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            background: var(--da-line-soft);
+            border-color: var(--da-line);
+            box-shadow: none;
+            color: var(--da-muted);
+            cursor: default;
+        }
+    }
+
+    .digicommerce-button-secondary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            background: var(--da-ground);
+            border-color: #a1a1aa;
+        }
+    }
+}
+
+/* The list of tabs as a select, shown on narrow screens only. */
+
+.digicommerce-settings-select {
+    display: none;
+}
+
+/* The bar that saves stays in view. */
+
+.digicommerce-form-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin: auto calc(var(--da-pad) * -1) 0 -32px;
+    padding: 14px var(--da-pad);
+    background: var(--da-panel);
+    border-top: 1px solid var(--da-line);
+    border-radius: 0 0 var(--da-radius-panel) 0;
+}
+
+.digicommerce-save-status {
+    color: var(--da-muted);
+    font-size: 13px;
+}
+
+/* Notices. */
+
+.digicommerce-notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: var(--da-accent-soft);
+    border: 1px solid var(--da-accent-line);
+    border-radius: var(--da-radius);
+    color: var(--da-ink);
+    font-size: 13.5px;
+
+    &.is-warning {
+        background: var(--da-warn-soft);
+        border-color: var(--da-warn-line);
+    }
+
+    &.is-error {
+        background: var(--da-alert-soft);
+        border-color: var(--da-alert-line);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .digicommerce-toggle-slider,
+    .digicommerce-toggle-slider::before {
+        transition: none;
+    }
+}
+
+/* Narrow screens: the tabs become one scrolling row, rows stack. */
+
+@media (max-width: 960px) {
+    .digicommerce-header {
+        flex-wrap: wrap;
+        gap: 0 24px;
+    }
+
+    .digicommerce-header-nav {
+        order: 3;
+        flex-basis: 100%;
+        overflow-x: auto;
+    }
+
+    .digicommerce-header-nav a {
+        white-space: nowrap;
+    }
+
+    .digicommerce-settings {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .digicommerce-settings-nav {
+        display: none;
+    }
+
+    .digicommerce-settings-select {
+        display: block;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--da-line);
+    }
+
+    .digicommerce-form {
+        padding: 22px 18px 0;
+        border-left: 0;
+    }
+
+    .digicommerce-form-actions {
+        margin: auto -18px 0;
+        padding: 12px 18px;
+        border-radius: 0 0 var(--da-radius-panel) var(--da-radius-panel);
+    }
+}
+
+@media (max-width: 782px) {
+    .digicommerce-admin-wrap {
+        margin-right: 10px;
+    }
+
+    .digicommerce-form-row {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+    }
+
+    .digicommerce-admin-wrap input[type="text"],
+    .digicommerce-admin-wrap input[type="email"],
+    .digicommerce-admin-wrap input[type="number"],
+    .digicommerce-admin-wrap input[type="password"],
+    .digicommerce-admin-wrap input[type="url"],
+    .digicommerce-admin-wrap select,
+    .digicommerce-joined-field button {
+        min-height: 40px;
+        font-size: 16px;
+    }
+}

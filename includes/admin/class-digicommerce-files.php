@@ -379,7 +379,7 @@ Options -Indexes
 			}
 	
 			// Redirect to the presigned URL
-			wp_redirect( $signed_url );
+			wp_redirect( $signed_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The signed link points to the storage host, outside this site.
 			exit;
 	
 		} catch ( Exception $e ) {
@@ -645,8 +645,8 @@ Options -Indexes
 	 */
 	private function handle_local_upload( $file, $file_id, $relative_path ) {
 		// Create year/month directories if they don't exist
-		$year_dir  = $this->upload_dir . '/' . date( 'Y' );
-		$month_dir = $year_dir . '/' . date( 'm' );
+		$year_dir  = $this->upload_dir . '/' . current_time( 'Y' );
+		$month_dir = $year_dir . '/' . current_time( 'm' );
 
 		if ( ! file_exists( $year_dir ) ) {
 			wp_mkdir_p( $year_dir );

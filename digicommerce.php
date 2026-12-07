@@ -3,14 +3,12 @@
  * Plugin Name: DigiCommerce
  * Plugin URI: https://digihold.me/wordpress-ecommerce-plugin/
  * Description: Powerful ecommerce plugin to sell digital products, services and online courses.
- * Version: 1.0.10
+ * Version: 1.1.0
  * Author: DigiHold
  * Author URI: https://digihold.me?utm_source=wordpress.org&utm_medium=referral&utm_campaign=plugin_directory&utm_content=digicommerce
  * Text Domain: digicommerce
  * Requires at least: 6.0
- * Tested up to: 7.1
  * Requires PHP: 7.4
- * Network: false
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -21,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants first.
 if ( ! defined( 'DIGICOMMERCE_VERSION' ) ) {
-	define( 'DIGICOMMERCE_VERSION', '1.0.10' );
+	define( 'DIGICOMMERCE_VERSION', '1.1.0' );
 }
 if ( ! defined( 'DIGICOMMERCE_PLUGIN_DIR' ) ) {
 	define( 'DIGICOMMERCE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -460,7 +458,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			global $wpdb;
 
 			foreach ( $values as $key => $value ) {
-				if ( ! empty( $value ) || 0 === $value || '0' === $value ) {
+				// Zero is a value (a free commission, a switch turned off); only empty values fall back to their default.
+				if ( ! empty( $value ) || is_numeric( $value ) ) {
 					$this->options[ $key ] = $value;
 				} else {
 					unset( $this->options[ $key ] );
@@ -854,7 +853,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				'download_failed'       => esc_html__( 'Download failed', 'digicommerce' ),
 				'select_option'         => esc_html__( 'Select an option', 'digicommerce' ),
 				'purchase_for'          => esc_html__( 'Purchase for', 'digicommerce' ),
-				
+
 				// PayPal specific messages
 				'paypal_failed'                    => esc_html__( 'PayPal payment failed', 'digicommerce' ),
 				'paypal_cancelled'                 => esc_html__( 'Payment cancelled', 'digicommerce' ),
@@ -1145,7 +1144,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			return array();
 		}
 
-		
+
 		/**
 		 * Gets a template from the plugin
 		 *

@@ -64,15 +64,23 @@
 
 		// Rows and sections with data-show-when show while another field has a value.
 		initConditionalFields() {
-			const fields = Array.from(document.querySelectorAll('[data-show-when]'));
-			if (!fields.length) {
-				return;
-			}
 
+			// A field inside a hidden row or section counts as off, so conditions can chain.
+			const hiddenControl = (key) => {
+				const control = document.querySelector(`[name="${key}"]:not([type="hidden"])`);
+				return control && control.closest('[data-show-when]:not(.digicommerce-field-visible)');
+			};
+
+			// Read on each pass: items added to a list bring their own conditions.
 			const update = () => {
-				fields.forEach((field) => {
+				document.querySelectorAll('[data-show-when]').forEach((field) => {
 					const value = this.controlValue(field.dataset.showWhen);
 					if (value === null) {
+						return;
+					}
+
+					if (hiddenControl(field.dataset.showWhen)) {
+						field.classList.remove('digicommerce-field-visible');
 						return;
 					}
 
@@ -89,13 +97,20 @@
 				});
 			};
 
-			document.addEventListener('change', update);
-			update();
+			// Two passes settle a condition that depends on a field further down.
+			const settle = () => {
+				update();
+				update();
+			};
+
+			this.refreshConditions = settle;
+			document.addEventListener('change', settle);
+			settle();
 		},
 
 		// A secret shows as dots, with a Show button once it holds something.
-		initSecrets() {
-			document.querySelectorAll('[data-show-secret]').forEach((button) => {
+		initSecrets(scope = document) {
+			scope.querySelectorAll('[data-show-secret]').forEach((button) => {
 				const field = document.getElementById(button.dataset.showSecret);
 
 				field.addEventListener('input', () => {
@@ -197,8 +212,17 @@
 						item.querySelectorAll('[id]').forEach((field) => {
 							field.id = field.id.replace(/_(\d+|__INDEX__)_/, `_${index}_`);
 						});
+						item.querySelectorAll('[aria-labelledby]').forEach((field) => {
+							field.setAttribute('aria-labelledby', field.getAttribute('aria-labelledby').replace(/_(\d+|__INDEX__)_/, `_${index}_`));
+						});
 						item.querySelectorAll('[for]').forEach((label) => {
 							label.htmlFor = label.htmlFor.replace(/_(\d+|__INDEX__)_/, `_${index}_`);
+						});
+						item.querySelectorAll('[data-show-when]').forEach((field) => {
+							field.dataset.showWhen = field.dataset.showWhen.replace(/\[(\d+|__INDEX__)\]/, `[${index}]`);
+						});
+						item.querySelectorAll('[data-show-secret]').forEach((button) => {
+							button.dataset.showSecret = button.dataset.showSecret.replace(/_(\d+|__INDEX__)_/, `_${index}_`);
 						});
 						item.querySelectorAll('[data-index]').forEach((field) => {
 							field.textContent = String(index + 1);
@@ -214,6 +238,8 @@
 						list.appendChild(template.content.cloneNode(true));
 						reindex();
 						this.initRepeaters(list.lastElementChild);
+						this.initSecrets(list.lastElementChild);
+						this.refreshConditions();
 						this.markChanged();
 						const first = list.lastElementChild.querySelector('input, select, textarea');
 						if (first) {

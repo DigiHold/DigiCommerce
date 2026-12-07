@@ -74,7 +74,7 @@ class DigiCommerce_Products_Filters_Block {
 		// Start output buffering
 		ob_start();
 		?>
-		<div <?php echo $wrapper_attributes; ?>>
+		<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes each attribute. ?>>
 			<form class="digicommerce-products-filters__form" method="get" action="<?php echo esc_url( $base_url ); ?>">
 				<?php
 				// Preserve other query parameters
@@ -150,14 +150,13 @@ class DigiCommerce_Products_Filters_Block {
 		if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
 			echo '<div class="digicommerce-products-filters__checkboxes">';
 			foreach ( $terms as $term ) {
-				$checked = in_array( $term->term_id, $selected, true ) ? 'checked' : '';
 				?>
 				<label class="digicommerce-products-filters__checkbox-label">
 					<input 
 						type="checkbox" 
 						name="<?php echo esc_attr( $field_name ); ?>[]" 
 						value="<?php echo esc_attr( $term->term_id ); ?>"
-						<?php echo $checked; ?>
+						<?php checked( in_array( $term->term_id, $selected, true ) ); ?>
 						class="digicommerce-products-filters__checkbox"
 					>
 					<span class="digicommerce-products-filters__checkbox-text">

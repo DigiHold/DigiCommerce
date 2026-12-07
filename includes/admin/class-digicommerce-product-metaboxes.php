@@ -671,7 +671,7 @@ class DigiCommerce_Product_Metaboxes {
 			<?php if ( ! empty( $bundle_products ) ) : ?>
 				<div class="bundle-preview">
 					<h4><?php esc_html_e( 'Bundle Preview', 'digicommerce' ); ?></h4>
-					<p><?php printf( esc_html__( 'This bundle includes %d products.', 'digicommerce' ), count( array_filter( $bundle_products ) ) ); ?></p>
+					<p><?php printf( /* translators: %d: number of products */ esc_html__( 'This bundle includes %d products.', 'digicommerce' ), count( array_filter( $bundle_products ) ) ); ?></p>
 					
 					<?php
 					// Check if current product has license enabled

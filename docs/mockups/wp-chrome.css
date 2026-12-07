@@ -1,0 +1,81 @@
+/* Mockup only: a stand in for the WordPress admin around the plugin screen. Not shipped. */
+
+html {
+    background: #f0f0f1;
+}
+
+body {
+    margin: 0;
+    color: #3c434a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    font-size: 13px;
+}
+
+.wpmock-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 32px;
+    padding: 0 14px;
+    background: #1d2327;
+    color: #f0f0f1;
+}
+
+.wpmock-bar span:last-child {
+    margin-left: auto;
+}
+
+.wpmock-menu {
+    position: fixed;
+    inset: 32px auto 0 0;
+    z-index: 2;
+    width: 160px;
+    margin: 0;
+    padding: 12px 0;
+    background: #1d2327;
+    color: #f0f0f1;
+    font-size: 14px;
+    list-style: none;
+}
+
+.wpmock-menu li {
+    padding: 7px 12px;
+}
+
+.wpmock-menu .is-open {
+    background: #2271b1;
+    font-weight: 600;
+}
+
+.wpmock-menu .is-sub {
+    padding: 5px 12px;
+    background: #2c3338;
+    color: #c3c4c7;
+    font-size: 13px;
+}
+
+.wpmock-menu .is-sub.is-current {
+    color: #fff;
+    font-weight: 600;
+}
+
+.wpmock-content {
+    padding: 32px 0 0 180px;
+}
+
+@media (max-width: 782px) {
+    .wpmock-menu {
+        display: none;
+    }
+
+    .wpmock-bar {
+        height: 46px;
+    }
+
+    .wpmock-content {
+        padding: 46px 0 0 10px;
+    }
+}

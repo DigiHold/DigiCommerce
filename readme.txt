@@ -1,10 +1,10 @@
 === DigiCommerce - Conversion-Focused Digital Sales Platform ===
 Contributors: digihold
 Tags: ecommerce, shop, digital products, appointments, sell online
-Requires at least: 5.8
+Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -267,6 +267,22 @@ Yes, DigiCommerce offers extensive customization options:
 
 Yes, DigiCommerce is optimized for performance even with large product catalogs. The plugin uses efficient database queries, caching mechanisms, and optimized code to ensure fast loading times regardless of catalog size.
 
+== External services ==
+
+DigiCommerce connects to these services only when you set them up in its settings.
+
+**Stripe** takes card payments once you add your Stripe keys in the Payments tab. The checkout page loads the Stripe script from js.stripe.com, and your site sends the amount, the currency and the email address of the buyer to the Stripe API to create and confirm each payment. [Terms](https://stripe.com/legal/ssa), [privacy policy](https://stripe.com/privacy).
+
+**PayPal** takes PayPal payments once you add your PayPal keys in the Payments tab. The checkout page loads the PayPal script from www.paypal.com, and your site sends the amount and the order details to the PayPal API (api-m.paypal.com, or api-m.sandbox.paypal.com in sandbox mode) to create and capture each payment and to check its webhook events. [Terms](https://www.paypal.com/legalhub/home), [privacy policy](https://www.paypal.com/myaccount/privacy/privacyhub).
+
+**Google reCAPTCHA**, to block bots on the forms of the account page, the password reset page, the login on the checkout and the product reviews, once you enter reCAPTCHA keys. Those pages load the reCAPTCHA script from www.google.com for visitors who are not logged in, and your site sends the token of each form to Google to check it. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
+
+**digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms/), [privacy policy](https://digihold.me/privacy-policy/).
+
+== Credits ==
+
+The admin screens use the Inter typeface, shipped in `assets/fonts/` under the SIL Open Font License 1.1. https://github.com/rsms/inter
+
 == Screenshots ==
 
 1. **Dashboard Plugin Settings**: Configure your DigiCommerce store settings and options.
@@ -282,6 +298,21 @@ Yes, DigiCommerce is optimized for performance even with large product catalogs.
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.1.0 - December 7, 2026 =
+* Added: A new settings screen, with the tabs in groups and each tab saved on its own, so saving one tab never touches another.
+* Added: The button that saves stays grey until a field changes, and the browser asks before you leave a tab with changes not saved.
+* Added: The same header on every screen of DigiCommerce, with links to Settings, Orders, Reports, Import and export, and the License screen of DigiCommerce Pro.
+* Added: A setting at the end of the General tab, off by default, that deletes the data of DigiCommerce when you delete the plugin.
+* Updated: The setup wizard has the look of the settings and asks for your business details only.
+* Removed: The newsletter step of the setup wizard and the Mailchimp key it carried.
+* Security: The setup wizard shows only to administrators, and only on the screens of DigiCommerce.
+* Fixed: A thousands separator made of one space can now be saved.
+* Fixed: A value of zero is now kept when saved, instead of going back to its default.
+* Fixed: Saving the settings writes them to the database once, not once per setting.
+* Fixed: The Reports screen no longer asks for subscription figures when the Subscriptions addon of DigiCommerce Pro is off.
+* Fixed: The first activation on a new site no longer writes a database error to the log.
+* Note: DigiCommerce Pro 1.1.0 is needed to edit the Pro tabs in this new screen. With an older Pro, those tabs ask you to update it, and the settings already saved keep working.
 
 = 1.0.10 - December 7, 2026 =
 * Security: A checkout that Stripe or PayPal does not confirm no longer creates an account or changes the billing details of an existing customer.

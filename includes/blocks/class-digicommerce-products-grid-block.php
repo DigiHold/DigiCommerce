@@ -78,7 +78,7 @@ class DigiCommerce_Products_Grid_Block {
 		$wrapper_attributes = get_block_wrapper_attributes();
 
 		?>
-		<div <?php echo $wrapper_attributes; ?>>
+		<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes each attribute. ?>>
 			<div class="digicommerce-products-grid__products digicommerce-products-grid__products--cols-<?php echo esc_attr( $columns ); ?>">
 				<?php
 				while ( $products_query->have_posts() ) :
@@ -110,7 +110,7 @@ class DigiCommerce_Products_Grid_Block {
 
 								<?php if ( $show_price && $product_instance ) : ?>
 									<div class="digicommerce-products-grid__product-price">
-										<?php echo self::render_price( $price_mode, $single_price, $sale_price, $price_variations, $product_instance ); ?>
+										<?php echo wp_kses_post( self::render_price( $price_mode, $single_price, $sale_price, $price_variations, $product_instance ) ); ?>
 									</div>
 								<?php endif; ?>
 
@@ -133,13 +133,17 @@ class DigiCommerce_Products_Grid_Block {
 			<?php if ( $show_pagination && $products_query->max_num_pages > 1 ) : ?>
 				<nav class="digicommerce-products-grid__pagination">
 					<?php
-					echo paginate_links( array(
-						'total'     => $products_query->max_num_pages,
-						'current'   => $paged,
-						'prev_text' => '← ' . __( 'Previous', 'digicommerce' ),
-						'next_text' => __( 'Next', 'digicommerce' ) . ' →',
-						'type'      => 'list',
-					) );
+					echo wp_kses_post(
+						paginate_links(
+							array(
+								'total'     => $products_query->max_num_pages,
+								'current'   => $paged,
+								'prev_text' => '← ' . __( 'Previous', 'digicommerce' ),
+								'next_text' => __( 'Next', 'digicommerce' ) . ' →',
+								'type'      => 'list',
+							)
+						)
+					);
 					?>
 				</nav>
 			<?php endif; ?>
@@ -168,7 +172,7 @@ class DigiCommerce_Products_Grid_Block {
 
 		// Handle sorting from products-sorting block
 		if ( isset( $_GET['orderby'] ) ) {
-			$orderby = sanitize_text_field( $_GET['orderby'] );
+			$orderby = sanitize_text_field( wp_unslash( $_GET['orderby'] ) );
 			
 			switch ( $orderby ) {
 				case 'date':

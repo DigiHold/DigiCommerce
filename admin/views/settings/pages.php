@@ -18,12 +18,12 @@ foreach ( array(
 	'reset_password_page_id'  => array( __( 'New password', 'digicommerce' ), '[digicommerce_reset_password]' ),
 	'checkout_page_id'        => array( __( 'Checkout', 'digicommerce' ), '[digicommerce_checkout]' ),
 	'payment_success_page_id' => array( __( 'Order confirmation', 'digicommerce' ), '[digicommerce_payment_success]' ),
-) as $key => $page ) {
+) as $key => $shop_page ) {
 	$page_id = absint( $options[ $key ] );
 	$note    = sprintf(
 		/* translators: %s: shortcode */
 		__( 'The page holds %s.', 'digicommerce' ),
-		'<code>' . esc_html( $page[1] ) . '</code>'
+		'<code>' . esc_html( $shop_page[1] ) . '</code>'
 	);
 
 	if ( $page_id && get_post( $page_id ) ) {
@@ -33,7 +33,7 @@ foreach ( array(
 	$ui::page_select(
 		array(
 			'key'         => $key,
-			'label'       => $page[0],
+			'label'       => $shop_page[0],
 			'description' => $note,
 			'value'       => $page_id,
 			'none'        => __( 'Choose a page', 'digicommerce' ),

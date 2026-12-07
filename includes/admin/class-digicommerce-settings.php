@@ -721,7 +721,7 @@ class DigiCommerce_Settings {
 	public function update_footer( $version ) {
 		$screen = get_current_screen();
 
-		if ( $screen && 'toplevel_page_digicommerce-settings' === $screen->id ) {
+		if ( $screen && ( false !== strpos( $screen->id, 'digicommerce' ) || false !== strpos( $screen->id, 'digi-' ) ) ) {
 			$version .= ' | DigiCommerce ' . DIGICOMMERCE_VERSION;
 			if ( defined( 'DIGICOMMERCE_PRO_VERSION' ) ) {
 				$version .= ' | DigiCommerce Pro ' . DIGICOMMERCE_PRO_VERSION;

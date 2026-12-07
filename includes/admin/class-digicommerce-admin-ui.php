@@ -37,7 +37,7 @@ class DigiCommerce_Admin_UI {
 	 * @param string $state       State of the section in a few words, shown at the far end of its title.
 	 */
 	public static function section_open( $title, $description = '', array $show = array(), $state = '' ) {
-		printf( '<div class="digicommerce-form-section"%s>', self::show_attributes( $show ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in show_attributes().
+		printf( '<div class="digicommerce-form-section%s"%s>', ! empty( $show['visible'] ) ? ' digicommerce-field-visible' : '', self::show_attributes( $show ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in show_attributes().
 		if ( $state ) {
 			printf( '<div class="digicommerce-section-head"><h2>%1$s</h2><span class="digicommerce-section-state">%2$s</span></div>', esc_html( $title ), esc_html( $state ) );
 		} else {
@@ -434,6 +434,35 @@ class DigiCommerce_Admin_UI {
 				'quicktags'     => array( 'buttons' => 'strong,em,link' ),
 			)
 		);
+		self::row_close( $args );
+	}
+
+	/**
+	 * A number and its unit of time, chosen in a select beside it.
+	 *
+	 * @param array $args key or name, unit_key or unit_name, label, description, value, unit, units (value => label), min, show, note.
+	 */
+	public static function interval( array $args ) {
+		$unit_args = array(
+			'key'  => isset( $args['unit_key'] ) ? $args['unit_key'] : '',
+			'name' => isset( $args['unit_name'] ) ? $args['unit_name'] : ( isset( $args['unit_key'] ) ? $args['unit_key'] : '' ),
+			'id'   => isset( $args['unit_id'] ) ? $args['unit_id'] : 'digicommerce_' . ( isset( $args['unit_key'] ) ? $args['unit_key'] : '' ),
+		);
+
+		self::row_open( $args );
+		echo '<div class="digicommerce-inline-fields">';
+		printf(
+			'<input type="number" id="%1$s" name="%2$s" value="%3$s" min="%4$s" step="1" inputmode="numeric" />',
+			esc_attr( self::id( $args ) ),
+			esc_attr( self::name( $args ) ),
+			esc_attr( isset( $args['value'] ) ? $args['value'] : '' ),
+			esc_attr( isset( $args['min'] ) ? $args['min'] : 1 )
+		);
+		printf( '<select id="%1$s" name="%2$s" aria-label="%3$s">', esc_attr( $unit_args['id'] ), esc_attr( $unit_args['name'] ), esc_attr__( 'Unit', 'digicommerce' ) );
+		foreach ( $args['units'] as $value => $label ) {
+			printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( $value ), selected( (string) $args['unit'], (string) $value, false ), esc_html( $label ) );
+		}
+		echo '</select></div>';
 		self::row_close( $args );
 	}
 

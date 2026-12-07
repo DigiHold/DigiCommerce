@@ -1,6 +1,6 @@
 <?php
 /**
- * reCAPTCHA tab: the keys of Google reCAPTCHA v3 for the forms of the shop.
+ * The reCAPTCHA tab: the keys of Google reCAPTCHA v3 for the forms of the shop.
  *
  * Variables from DigiCommerce_Settings::render_tab_content(): $options, $ui.
  *

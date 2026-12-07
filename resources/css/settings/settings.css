@@ -371,8 +371,21 @@
     }
 }
 
-.digicommerce-form-section[data-show-when]:not(.digicommerce-field-visible) {
+.digicommerce-form-section[data-show-when]:not(.digicommerce-field-visible),
+.digicommerce-form-group[data-show-when]:not(.digicommerce-field-visible) {
     display: none;
+}
+
+/* Blocks that take the whole width of a section, under its title. */
+
+.digicommerce-form-section > .digicommerce-block,
+.digicommerce-form-section > .digicommerce-repeater,
+.digicommerce-form-group > .digicommerce-repeater {
+    margin-top: 16px;
+}
+
+.digicommerce-form-section > .digicommerce-block + .digicommerce-block {
+    margin-top: 8px;
 }
 
 /* A row that only holds a note sits under the fields. */
@@ -526,6 +539,70 @@
         color: var(--da-muted);
         font-size: 13px;
         pointer-events: none;
+    }
+}
+
+/* A number and its unit side by side. */
+
+.digicommerce-inline-fields {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    input[type="number"] {
+        width: 96px;
+    }
+
+    select {
+        width: auto;
+        min-width: 120px;
+    }
+}
+
+/* Icons to pick from, one of them chosen. */
+
+.digicommerce-icon-choice {
+    display: grid;
+    grid-template-columns: repeat(4, 64px);
+    gap: 8px;
+
+    label {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 56px;
+        color: var(--da-ink);
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover {
+            border-color: var(--da-muted);
+        }
+
+        &:has(input:checked) {
+            border-color: var(--da-mark);
+            box-shadow: 0 0 0 3px var(--da-ring);
+        }
+
+        &:has(input:focus-visible) {
+            outline: 2px solid var(--da-mark);
+            outline-offset: 2px;
+        }
+    }
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    svg {
+        width: 24px;
+        height: 24px;
     }
 }
 
@@ -943,6 +1020,87 @@
     margin: 4px 0 0;
     color: var(--da-muted);
     font-size: 13px;
+}
+
+/* A button in a row and the answer it brings back beside it. */
+
+.digicommerce-action-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    .digicommerce-tool-status {
+        margin: 0;
+
+        &.is-success {
+            color: var(--da-ink);
+            font-weight: 500;
+        }
+
+        &.is-error {
+            color: var(--da-alert);
+        }
+    }
+}
+
+/* Reports, Import and export, Pro addons: their own layout, in the colours of the settings. */
+
+.digicommerce-admin-wrap .digicommerce-legacy {
+    --dc-gold: var(--da-accent);
+    --dc-border: var(--da-field-line);
+    --dc-light-blue: var(--da-line-soft);
+    --dc-light-blue-bg: var(--da-ground);
+    --dc-dark-blue: var(--da-ink);
+    --dc-hover-blue: #2a2566;
+    --dc-grey: var(--da-muted);
+    --dc-dark-grey: var(--da-text);
+    font-family: var(--da-font);
+
+    > div:first-child {
+        margin-top: 0;
+    }
+
+    .digicommerce-tabs {
+        overflow: hidden;
+        border: 1px solid var(--da-line);
+        border-radius: var(--da-radius-panel) 0 0 var(--da-radius-panel);
+    }
+
+    .digicommerce-tab {
+        font-size: 14px;
+    }
+
+    .stat-card,
+    .charts-container {
+        background: var(--da-panel);
+        border: 1px solid var(--da-line);
+        border-radius: var(--da-radius-panel);
+    }
+}
+
+/* License screen of DigiCommerce Pro. */
+
+.digicommerce-license-value {
+    margin: 0;
+    padding-top: 7px;
+    color: var(--da-ink);
+    font-size: 14px;
+}
+
+.digicommerce-action-field {
+    input[type="text"] {
+        width: 340px;
+        max-width: 100%;
+    }
+
+    code {
+        padding: 8px 10px;
+        background: var(--da-ground);
+        border-radius: var(--da-radius);
+        font-family: var(--da-mono);
+        font-size: 13px;
+    }
 }
 
 /* Notices. */
@@ -1438,6 +1596,47 @@
         margin: 0;
         font-size: 14px;
         font-weight: 600;
+    }
+}
+
+/* A block that folds: a login provider. */
+
+details.digicommerce-block {
+    padding-bottom: 4px;
+
+    & + & {
+        margin-top: 8px;
+    }
+
+    > summary {
+        padding: 12px 0;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--da-mark);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+    }
+
+    &:not([open]) > summary {
+        border-bottom: 0;
+    }
+}
+
+.digicommerce-provider-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    svg {
+        width: 20px;
+        height: 20px;
     }
 }
 

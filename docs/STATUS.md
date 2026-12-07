@@ -1,0 +1,48 @@
+# DigiCommerce and DigiCommerce Pro: fixes, then the new settings look
+
+> For an agent that executes this plan: use `superpowers:executing-plans`, one task at a time, in order. Tick a step when it is done. When a whole task is finished, delete it from this file and add one line under "Done".
+
+**Goal:** give the settings of DigiCommerce (free) and DigiCommerce Pro the look of DigiSecurity, and fix what the audit of 2026-12-07 found, without changing one stored setting, one order or one page of an existing shop.
+
+**Architecture:** the free plugin owns the header, the settings shell, the stylesheet, a schema of every setting and one saving routine. A tab is its own page load and saves only its own keys. Pro adds tabs to the schema and uses the tokens of the free plugin.
+
+**Stack:** PHP 7.4 or later, PostCSS for the new admin stylesheet (Tailwind stays for the front end and for the admin screens this plan does not redraw), esbuild. Repositories `~/Documents/GitHub/DigiCommerce` and `~/Documents/GitHub/digicommerce-pro`, branch `main`.
+
+## Rules of the owner
+
+- Read `docs/DESIGN.md` and open `docs/mockups/settings-payments.html` first. The owner validates the mockup before Task 5 starts. If he asks for a change, change the mockup and `docs/DESIGN.md`, then build.
+- Do DigiConsent first (`~/Documents/GitHub/DigiConsent/docs/STATUS.md`): it is the small one and proves the look.
+- Features and fixes first, the full tests at the end (Task 11). Test a change on 2 or 3 tabs before a full run.
+- Nothing breaks: the table `wp_digicommerce`, the row `digicommerce_options`, every option key and every stored format stay as they are. digihold.me sells with these two plugins.
+- Fix every defect met on the way, in the free plugin and in Pro.
+- No commit is pushed and no version is published without the owner asking.
+- Code comments in English, one line, about what the code does.
+
+## Test bed
+
+- Site: `cd ~/Documents/GitHub/DigiCommerce && ~/Documents/GitHub/article-agent/node_modules/.bin/wp-env start`, then http://localhost:8892 (admin / password), config in `.wp-env.json`. It mounts the four plugins and Plugin Check.
+- DigiCommerce replaces `wp-login.php`, so scripts log in with cookies: `export COOKIES="$(docs/tools/cookies.sh)"` and `export NODE_PATH=~/Documents/GitHub/DigiBlocks/node_modules` (Playwright lives there).
+- Tools in `docs/tools/`: `screens.cjs` (screenshots with console errors), `save-each-tab.cjs` (saves every tab untouched).
+- WP-CLI: `docker exec wp-env-digicommerce-138356ea-cli-1 wp …`. PHP log: `docker exec wp-env-digicommerce-138356ea-wordpress-1 tail -n 50 /var/www/html/wp-content/debug.log`.
+- Pro tabs show only with a license. On the test site: `wp option update digicommerce_pro_license_status '{"status":"active"}' --format=json` (already set).
+- Pro builds need `npm ci` and `composer install --no-dev` in its folder (both done on 2026-12-07; `vendor/` is ignored by git but ships in the zip).
+- Dump of the settings, used by the proofs below:
+
+```bash
+docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_json_encode( maybe_unserialize( $wpdb->get_var( "SELECT option_value FROM {$wpdb->prefix}digicommerce WHERE option_name = \"digicommerce_options\"" ) ) );' > /tmp/dc-before.json
+```
+
+## Done (2026-12-07)
+
+- Free 1.1.0 and Pro 1.1.0 built: `digicommerce.zip` (840 files) and `digicommerce-pro.zip` (4,827 files with the AWS library), changelogs in both `readme.txt`.
+- Settings: schema of every setting (`includes/admin/class-digicommerce-settings-schema.php`), one tab per page load saved on its own in one write, the shared row helper (`class-digicommerce-admin-ui.php`), 8 free tabs and 12 Pro tabs (`digicommerce-pro/admin/views/settings/`), lists with templates, conditions that chain, save bar, Inter bundled.
+- Header and tokens on Settings, Reports, Import and export, Pro addons, the Pro License screen and the wizard (white panel, readable buttons, plain texts). One footer for every DigiCommerce screen, no five star links left in either plugin.
+- Fixes: Mailchimp key and newsletter step removed (the owner revokes the key in Mailchimp), wizard for admins only, a zero value kept on save, separator of one space, uninstall setting, reports guard, AWeber callbacks and state, subscriptions owner checks, card detach check, booking login setting, booking hooks that crashed every admin page (also in the published 1.0.5), S3 client built on first use and safe without its library, programs stats query on MySQL 8, date picker notice, ORDER BY whitelists and prepared ID and status lists in Pro.
+- Plugin Check: free zip 0 errors, Pro zip 1 (the updater, expected). PHPCS clean on the files of the new settings.
+- Tests: 20 tabs saved untouched leave the row identical; 26 checks of the Pro tabs (lists, coupon conditions, services, S3 test, AWeber redirect, providers, icon, zero commission); wizard end to end; both mixed version pairs (no Pro setting lost, notices shown); update from the published 1.0.10 and Pro 1.0.5 with every tab saved: no value changed, three interval numbers stored as numbers instead of strings; front pages answer 200 with an empty log.
+- The repository of Pro was compared with the published 1.0.5 zip (`~/Documents/GitHub/DigiBlocks/tests/safety/builds/digicommerce-pro-1.0.5.zip`): it already held the 1.0.5 code and a newer license handling; the 1.0.4 and 1.0.5 changelog entries were added back.
+
+## Next
+
+1. Publish: free 1.1.0 to WordPress.org (`~/Documents/SVN/digicommerce`, trunk then `tags/1.1.0`), Pro 1.1.0 on digihold.me (replace the product zip, add the version on top of `digi_files[0].versions`, as in `~/Documents/GitHub/DigiBlocks/docs/STATUS.md`, "Released on 2026-12-07").
+2. Offer the owner afterwards: the Programs archive on block themes prints the fallback header of WordPress (`get_header()` without a theme `header.php`, already in 1.0.5); the list screens (orders, coupons, subscriptions, license keys, reviews, affiliates, students, bookings) and the product editor boxes in the new look; the request reads of the product metaboxes left without `wp_unslash()` on purpose (`update_post_meta()` unslashes again).

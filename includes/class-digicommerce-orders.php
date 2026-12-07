@@ -84,8 +84,6 @@ class DigiCommerce_Orders {
 		add_filter( 'set-screen-option', array( $this, 'set_screen_option' ), 10, 3 );
 
 		// Custom footer texts
-		add_filter( 'admin_footer_text', array( $this, 'footer_text' ), 99 );
-		add_filter( 'update_footer', array( $this, 'update_footer' ), 99 );
 	}
 
 	/**
@@ -794,11 +792,11 @@ class DigiCommerce_Orders {
 					break;
 				case 'restore':
 					$this->update_order_status( $order_id, 'processing' );
-					wp_redirect( admin_url( 'admin.php?page=digi-orders&status=trash' ) );
+					wp_safe_redirect( admin_url( 'admin.php?page=digi-orders&status=trash' ) );
 					break;
 				case 'delete_permanently':
 					$this->delete_order_permanently( $order_id );
-					wp_redirect( admin_url( 'admin.php?page=digi-orders&status=trash' ) );
+					wp_safe_redirect( admin_url( 'admin.php?page=digi-orders&status=trash' ) );
 					break;
 			}
 			exit;
@@ -845,7 +843,7 @@ class DigiCommerce_Orders {
 			}
 
 			// Redirect after processing
-			wp_redirect( add_query_arg( 'bulk_action_done', '1', admin_url( 'admin.php?page=digi-orders' ) ) );
+			wp_safe_redirect( add_query_arg( 'bulk_action_done', '1', admin_url( 'admin.php?page=digi-orders' ) ) );
 			exit;
 		}
 	}
@@ -1535,48 +1533,6 @@ class DigiCommerce_Orders {
 
 		// Validate against the country's format
 		return (bool) preg_match( $formats[ $country_code ], $vat_number );
-	}
-
-	/**
-	 * Customize admin footer
-	 *
-	 * @param string $text Footer text.
-	 */
-	public function footer_text( $text ) {
-		$screen = get_current_screen();
-
-		if ( 'digicommerce_page_digi-orders' === $screen->id ) {
-			$text = sprintf(
-				/* translators: %1$s: Plugin review link */
-				esc_html__( 'Please rate %2$sDigiCommerce%3$s %4$s&#9733;&#9733;&#9733;&#9733;&#9733;%5$s on %6$sWordPress.org%7$s to help us spread the word.', 'digicommerce' ),
-				'https://wordpress.org/support/plugin/digicommerce/reviews/#new-post',
-				'<strong>',
-				'</strong>',
-				'<a href="https://wordpress.org/support/plugin/digicommerce/reviews/#new-post" target="_blank" rel="noopener noreferrer">',
-				'</a>',
-				'<a href="https://wordpress.org/support/plugin/digicommerce/reviews/#new-post" target="_blank" rel="noopener noreferrer">',
-				'</a>'
-			);
-		}
-
-		return $text;
-	}
-
-	/**
-	 * Customize admin footer version
-	 *
-	 * @param string $version Version string.
-	 */
-	public function update_footer( $version ) {
-		$screen = get_current_screen();
-
-		if ( 'digicommerce_page_digi-orders' === $screen->id ) {
-			$name = class_exists( 'DigiCommerce_Pro' ) ? 'DigiCommerce Pro' : 'DigiCommerce';
-
-			$version .= sprintf( ' | %1$s %2$s', $name, DIGICOMMERCE_VERSION );
-		}
-
-		return $version;
 	}
 }
 

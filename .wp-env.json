@@ -1,0 +1,20 @@
+{
+	"phpVersion": "8.3",
+	"port": 8892,
+	"testsPort": 8893,
+	"plugins": [
+		"https://downloads.wordpress.org/plugin/plugin-check.zip"
+	],
+	"config": {
+		"WP_DEBUG": true,
+		"WP_DEBUG_LOG": true,
+		"WP_DEBUG_DISPLAY": false,
+		"WP_ENVIRONMENT_TYPE": "local"
+	},
+	"mappings": {
+		"wp-content/plugins/digicommerce": ".",
+		"wp-content/plugins/digicommerce-pro": "../digicommerce-pro",
+		"wp-content/plugins/digiconsent": "../DigiConsent",
+		"wp-content/plugins/digiconsent-pro": "../DigiConsent-Pro"
+	}
+}

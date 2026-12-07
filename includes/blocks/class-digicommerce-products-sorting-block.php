@@ -46,7 +46,7 @@ class DigiCommerce_Products_Sorting_Block {
 		$label_text = isset( $attributes['labelText'] ) ? $attributes['labelText'] : __( 'Sort by:', 'digicommerce' );
 
 		// Get current sort value from URL
-		$current_sort = isset( $_GET['orderby'] ) ? sanitize_text_field( $_GET['orderby'] ) : 'date';
+		$current_sort = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'date';
 
 		// Define sorting options
 		$sort_options = array(
@@ -72,7 +72,7 @@ class DigiCommerce_Products_Sorting_Block {
 		// Start output buffering
 		ob_start();
 		?>
-		<div <?php echo $wrapper_attributes; ?>>
+		<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes each attribute. ?>>
 			<form class="digicommerce-products-sorting__form" method="get" action="<?php echo esc_url( $base_url ); ?>">
 				<?php
 				// Preserve other query parameters
