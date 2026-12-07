@@ -68,6 +68,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			if ( is_admin() ) {
 				// Plugin settings.
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-settings-schema.php';
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-admin-ui.php';
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-settings.php';
 
 				// Import/export.
@@ -298,13 +300,15 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			global $wpdb;
 			$table_name = $wpdb->prefix . 'digicommerce';
 
-			// Get the flags JSON data
+			// Get the flags JSON data, quietly while the table is not created yet.
+			$suppress   = $wpdb->suppress_errors( true );
 			$flags_json = $wpdb->get_var( // phpcs:ignore
 				$wpdb->prepare(
 					"SELECT option_value FROM {$table_name} WHERE option_name = %s", // phpcs:ignore
 					'digicommerce_setup'
 				)
 			);
+			$wpdb->suppress_errors( $suppress );
 
 			if ( $flags_json ) {
 				$flags = json_decode( $flags_json, true );
@@ -382,9 +386,12 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			global $wpdb;
 			$table_name = $wpdb->prefix . 'digicommerce';
 
-			$row = $wpdb->get_row( // phpcs:ignore
+			// The table does not exist yet while the plugin is being activated for the first time.
+			$suppress = $wpdb->suppress_errors( true );
+			$row      = $wpdb->get_row( // phpcs:ignore
 				$wpdb->prepare( "SELECT option_value FROM $table_name WHERE option_name = %s", 'digicommerce_options' ) // phpcs:ignore
 			);
+			$wpdb->suppress_errors( $suppress );
 
 			if ( $row ) {
 				$this->options = maybe_unserialize( $row->option_value );
@@ -440,76 +447,37 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		 * @param mixed  $value Option value.
 		 */
 		public function set_option( $key, $value ) {
+			return $this->set_options( array( $key => $value ) );
+		}
+
+		/**
+		 * Sets several options and writes the row once.
+		 *
+		 * @param array $values Option keys and their values. An empty value removes the key, but 0 is kept.
+		 * @return bool Whether the row was written.
+		 */
+		public function set_options( array $values ) {
 			global $wpdb;
 
-			$table_name = $wpdb->prefix . 'digicommerce';
-
-			// Only proceed if the value is not empty (but allow 0)
-			if ( ! empty( $value ) || $value === 0 || $value === '0' ) {
-				$this->options[ $key ] = $value;
-
-				$serialized_options = maybe_serialize( $this->options );
-
-				// First check if the record exists
-				$exists = $wpdb->get_var( // phpcs:ignore
-					$wpdb->prepare(
-						"SELECT COUNT(*) FROM {$table_name} WHERE option_name = %s", // phpcs:ignore
-						'digicommerce_options'
-					)
-				);
-
-				if ( $exists ) {
-					$result = $wpdb->replace( // phpcs:ignore
-						$table_name,
-						array(
-							'option_name'  => 'digicommerce_options',
-							'option_value' => $serialized_options,
-						),
-						array(
-							'%s',
-							'%s',
-						)
-					);
+			foreach ( $values as $key => $value ) {
+				if ( ! empty( $value ) || 0 === $value || '0' === $value ) {
+					$this->options[ $key ] = $value;
 				} else {
-					$result = $wpdb->insert( // phpcs:ignore
-						$table_name,
-						array(
-							'option_name'  => 'digicommerce_options',
-							'option_value' => $serialized_options,
-						),
-						array(
-							'%s',
-							'%s',
-						)
-					);
+					unset( $this->options[ $key ] );
 				}
-
-				return $result !== false; // phpcs:ignore
 			}
 
-			// If the value is empty, remove it from options array
-			if ( isset( $this->options[ $key ] ) ) {
-				unset( $this->options[ $key ] );
+			// option_name is a unique key, so replace() updates the row or creates it.
+			$result = $wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The plugin keeps its settings in its own table.
+				$wpdb->prefix . 'digicommerce',
+				array(
+					'option_name'  => 'digicommerce_options',
+					'option_value' => maybe_serialize( $this->options ),
+				),
+				array( '%s', '%s' )
+			);
 
-				$serialized_options = maybe_serialize( $this->options );
-
-				// Update the database with the modified options array
-				$result = $wpdb->replace( // phpcs:ignore
-					$table_name,
-					array(
-						'option_name'  => 'digicommerce_options',
-						'option_value' => $serialized_options,
-					),
-					array(
-						'%s',
-						'%s',
-					)
-				);
-
-				return $result !== false; // phpcs:ignore
-			}
-
-			return true;
+			return false !== $result;
 		}
 
 		/**
@@ -1008,8 +976,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				exit;
 			}
 
-			// Wizard
-			if ( is_admin() && ! $this->get_flag( 'wizard_completed' ) ) {
+			// Wizard, for the people who set the shop up. Its AJAX handlers load on AJAX requests.
+			if ( current_user_can( 'manage_options' ) && ! $this->get_flag( 'wizard_completed' ) ) {
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-wizard.php';
 			}
 		}

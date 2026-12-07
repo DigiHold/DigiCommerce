@@ -1,383 +1,282 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Tab handling
-    const tabs = document.querySelectorAll('.digicommerce-tab');
-    const tabContents = document.querySelectorAll('.digicommerce-tab-content');
-    const activeTabInput = document.querySelector('input[name="active_tab"]');
+// Settings screen of DigiCommerce: tab select, conditional rows, save bar, secrets, copy, images, lists, searchable selects.
+(function () {
+	'use strict';
 
-    function updateTab(tabId) {
-        // Update URL without reloading page
-        const newUrl = new URL(window.location);
-        newUrl.searchParams.set('tab', tabId);
-        window.history.pushState({}, '', newUrl);
-        
-        // Remove active class from all tabs and contents
-        tabs.forEach(t => t.classList.remove('active'));
-        tabContents.forEach(content => content.classList.remove('active'));
-        
-        // Add active class to clicked tab and corresponding content
-        const selectedTab = document.querySelector(`[data-tab="${tabId}"]`);
-        if (selectedTab) {
-            selectedTab.classList.add('active');
-        }
-        
-        const targetContent = document.querySelector(`#${tabId}`);
-        if (targetContent) {
-            targetContent.classList.add('active');
-        }
+	const config = window.digiCommerceAdmin || {};
+	const i18n = config.i18n || {};
 
-        // Update hidden input field
-        if (activeTabInput) {
-            activeTabInput.value = tabId;
-        }
-    }
+	const Admin = {
+		changed: false,
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            e.preventDefault();
-            const tabId = tab.getAttribute('data-tab');
-            updateTab(tabId);
-        });
-    });
+		init() {
+			this.form = document.querySelector('[data-digicommerce-form]');
+			this.initTabSelect();
+			this.initSearchableSelects();
+			this.initConditionalFields();
+			this.initSecrets();
+			this.initCopy();
+			this.initMedia();
+			this.initColors();
+			this.initRepeaters();
+			this.initSaveBar();
+		},
 
-    // Stripe mode toggle
-    const stripeModeInputs = document.querySelectorAll('input[name="stripe_mode"]');
-    const testModeKeys = document.querySelector('.test-mode-keys');
-    const liveModeKeys = document.querySelector('.live-mode-keys');
-
-    stripeModeInputs.forEach(input => {
-        input.addEventListener('change', function() {
-            if (this.value === 'test') {
-                testModeKeys.style.display = 'flex';
-                liveModeKeys.style.display = 'none';
-            } else {
-                testModeKeys.style.display = 'none';
-                liveModeKeys.style.display = 'flex';
-            }
-        });
-    });
-
-    // Handle popstate event (browser back/forward)
-    window.addEventListener('popstate', function(e) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const currentTab = urlParams.get('tab') || 'general';
-        updateTab(currentTab);
-    });
-
-    // Check initial URL for tab
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialTab = urlParams.get('tab') || 'general';
-    updateTab(initialTab);
-
-    // Get all elements with digicommerce__search class
-    const searchSelects = document.querySelectorAll('.digicommerce__search');
-    
-    // Initialize nice-select2 for each element
-    searchSelects.forEach(select => {
-        const choices = new Choices(select, {
-            searchEnabled: true,
-            searchPlaceholderValue: select.dataset.placeholder,
-            searchResultLimit: -1,
-        });
-    });
-
-    // Media Uploader
-	const uploadButtons = document.querySelectorAll('.upload-logo');
-
-	uploadButtons.forEach(uploadButton => {
-		const container = uploadButton.closest('.image-wrap');
-		const logoInput = container.querySelector('input[type="hidden"]');
-		const previewContainer = container.querySelector('[class*="image-preview"]');
-
-		if (uploadButton) {
-			uploadButton.addEventListener('click', function(e) {
-				e.preventDefault();
-				
-				// Create a new frame each time or use a dedicated one for this button
-				let frame = wp.media({
-					title: digiCommerceAdmin.mediaUploader.title,
-					button: {
-						text: digiCommerceAdmin.mediaUploader.buttonText
-					},
-					multiple: false
+		// Narrow screens: the list of tabs is a select that opens the chosen tab.
+		initTabSelect() {
+			document.querySelectorAll('[data-tab-select]').forEach((select) => {
+				select.addEventListener('change', () => {
+					window.location.href = select.value;
 				});
-
-				frame.on('select', function() {
-					const attachment = frame.state().get('selection').first().toJSON();
-					
-					if (logoInput) {
-						logoInput.value = attachment.id;
-					}
-
-					if (previewContainer) {
-						const img = document.createElement('img');
-						img.src = attachment.url;
-						img.className = 'max-w-64';
-						
-						// Only show preview once image is loaded
-						img.onload = function() {
-							previewContainer.classList.remove('hidden');
-							previewContainer.classList.add('flex');
-							previewContainer.innerHTML = '';
-							previewContainer.appendChild(img);
-						};
-
-						// Handle image load error
-						img.onerror = function() {
-							console.error('Error loading image preview');
-						};
-					}
-
-					const buttonContainer = uploadButton.parentElement;
-					if (!buttonContainer.querySelector('.remove-logo')) {
-						const removeButton = document.createElement('button');
-						removeButton.type = 'button';
-						removeButton.className = 'remove-logo flex items-center justify-center gap-2 bg-red-600 hover:bg-red-400 text-white hover:text-white py-2 px-4 rounded default-transition';
-						removeButton.innerHTML = `<span class="text">${digiCommerceAdmin.mediaUploader.removeText}</span>`;
-						uploadButton.insertAdjacentElement('afterend', removeButton);
-						
-						// Add remove button event listener
-						removeButton.addEventListener('click', function() {
-							if (logoInput) {
-								logoInput.value = '';
-							}
-							if (previewContainer) {
-								previewContainer.innerHTML = '';
-								previewContainer.classList.add('hidden');
-								previewContainer.classList.remove('flex');
-							}
-							removeButton.remove();
-						});
-					}
-				});
-
-				frame.open();
 			});
-		}
-	});
+		},
 
-    // Add event listeners to existing remove buttons
-    document.querySelectorAll('.remove-logo').forEach(removeButton => {
-        removeButton.addEventListener('click', function() {
-            const container = removeButton.closest('.image-wrap');
-            const logoInput = container.querySelector('input[type="hidden"]');
-            const previewContainer = container.querySelector('[class*="image-preview"]');
-            
-            if (logoInput) {
-                logoInput.value = '';
-            }
-            if (previewContainer) {
-                previewContainer.innerHTML = '';
-                previewContainer.classList.add('hidden');
-                previewContainer.classList.remove('flex');
-            }
-            removeButton.remove();
-        });
-    });
+		initSearchableSelects() {
+			if (typeof window.Choices === 'undefined') {
+				return;
+			}
 
-    // Social medias
-    const socialLinksContainer = document.querySelector('.social-links-container');
-    const addButton = document.querySelector('.add-social-link');
+			document.querySelectorAll('select[data-search]').forEach((select) => {
+				const choices = new window.Choices(select, {
+					searchPlaceholderValue: i18n.search,
+					noResultsText: i18n.noResults,
+					itemSelectText: '',
+					shouldSort: false,
+					allowHTML: false,
+				});
+				select.addEventListener('change', () => this.markChanged());
+				return choices;
+			});
+		},
 
-    // Get existing social links from PHP if any
-    let socialLinks = window.digicommerce?.socialLinks || [];
+		// The value a condition reads: the field of that setting in the form.
+		controlValue(key) {
+			const checkbox = document.querySelector(`input[type="checkbox"][name="${key}"]`);
+			if (checkbox) {
+				return checkbox.checked ? '1' : '0';
+			}
+			const radio = document.querySelector(`input[type="radio"][name="${key}"]:checked`);
+			if (radio) {
+				return radio.value;
+			}
+			const field = document.querySelector(`select[name="${key}"], input[name="${key}"]:not([type="hidden"])`);
+			return field ? field.value : null;
+		},
 
-    // Initialize existing links if any
-    if (socialLinks.length > 0) {
-        socialLinks.forEach(link => addSocialLinkRow(link));
-    }
+		// Rows and sections with data-show-when show while another field has a value.
+		initConditionalFields() {
+			const fields = Array.from(document.querySelectorAll('[data-show-when]'));
+			if (!fields.length) {
+				return;
+			}
 
-    function createSocialRow(existingData = { platform: '', url: '' }) {
-        const row = document.createElement('div');
-        row.className = 'social-link-row flex flex-col mdl:flex-row mdl:items-center gap-4 border rounded p-2.5 border-solid border-[#ddd] cursor-move';
-        row.draggable = true;
+			const update = () => {
+				fields.forEach((field) => {
+					const value = this.controlValue(field.dataset.showWhen);
+					if (value === null) {
+						return;
+					}
 
-        const platforms = [
-            { value: 'facebook', label: 'Facebook' },
-            { value: 'twitter', label: 'X' },
-            { value: 'instagram', label: 'Instagram' },
-            { value: 'linkedin', label: 'LinkedIn' },
-            { value: 'youtube', label: 'YouTube' },
-            { value: 'pinterest', label: 'Pinterest' },
-            { value: 'tiktok', label: 'TikTok' }
-        ];
+					let show;
+					if (field.dataset.showValue !== undefined) {
+						show = field.dataset.showValue.split(',').includes(value);
+					} else if (field.dataset.showNot !== undefined) {
+						show = value !== field.dataset.showNot && value !== '';
+					} else {
+						show = value !== '' && value !== '0';
+					}
 
-        const index = document.querySelectorAll('.social-link-row').length;
+					field.classList.toggle('digicommerce-field-visible', show);
+				});
+			};
 
-        row.innerHTML = `
-            <div class="flex gap-2 w-full">
-                <div class="drag-handle flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="7" r="1"/>
-                        <circle cx="12" cy="12" r="1"/>
-                        <circle cx="12" cy="17" r="1"/>
-                        <circle cx="7" cy="7" r="1"/>
-                        <circle cx="7" cy="12" r="1"/>
-                        <circle cx="7" cy="17" r="1"/>
-                    </svg>
-                </div>
-                <select name="social_links[${index}][platform]" 
-                        id="social_platform_${index}"
-                        class="regular-text"
-                        style="max-width:100%">
-                    ${platforms.map(platform => `
-                        <option value="${platform.value}" 
-                            ${existingData.platform === platform.value ? 'selected' : ''}>
-                            ${platform.label}
-                        </option>
-                    `).join('')}
-                </select>
-            </div>
-            <div class="flex flex-col gap-2 w-full">
-                <input type="url" 
-                        id="social_url_${index}" 
-                        name="social_links[${index}][url]" 
-                        value="${existingData.url}"
-                        class="regular-text"
-                        placeholder="https://${digiCommerceAdmin.socialMedia.placeholder}.com/">
-            </div>
-            <button type="button" class="remove-social-link flex items-center justify-center gap-2 bg-red-600 hover:bg-red-400 text-white hover:text-white py-2 px-4 rounded default-transition">
-                ${digiCommerceAdmin.socialMedia.remove}
-            </button>
-        `;
+			document.addEventListener('change', update);
+			update();
+		},
 
-        // Add remove button event listener
-        const removeButton = row.querySelector('.remove-social-link');
-        removeButton.addEventListener('click', () => {
-            row.remove();
-            updateIndexes();
-        });
+		// A secret shows as dots, with a Show button once it holds something.
+		initSecrets() {
+			document.querySelectorAll('[data-show-secret]').forEach((button) => {
+				const field = document.getElementById(button.dataset.showSecret);
 
-        // Add drag and drop event listeners to the new row
-        row.addEventListener('dragstart', handleDragStart);
-        row.addEventListener('dragend', handleDragEnd);
-        row.addEventListener('dragover', handleDragOver);
-        row.addEventListener('dragenter', handleDragEnter);
-        row.addEventListener('dragleave', handleDragLeave); 
-        row.addEventListener('drop', handleDrop);
+				field.addEventListener('input', () => {
+					button.hidden = field.value === '';
+				});
 
-        return row;
-    }
+				button.addEventListener('click', () => {
+					const shown = field.type === 'text';
+					field.type = shown ? 'password' : 'text';
+					button.textContent = shown ? i18n.show : i18n.hide;
+					button.setAttribute('aria-pressed', String(!shown));
+				});
+			});
+		},
 
-    function addSocialLinkRow(existingData = { platform: '', url: '' }) {
-        const newRow = createSocialRow(existingData);
-        socialLinksContainer.appendChild(newRow);
+		initCopy() {
+			document.querySelectorAll('[data-copy]').forEach((button) => {
+				button.addEventListener('click', () => {
+					const source = document.getElementById(button.dataset.copy);
+					navigator.clipboard.writeText(source.textContent.trim()).then(() => {
+						button.textContent = i18n.copied;
+						setTimeout(() => {
+							button.textContent = i18n.copy;
+						}, 1600);
+					});
+				});
+			});
+		},
 
-        // Add remove button event listener to the newly added row
-        const removeButton = newRow.querySelector('.remove-social-link');
-        removeButton.addEventListener('click', () => {
-            newRow.remove();
-            updateIndexes();
-        });
-    }
+		// An image of the media library, stored as its attachment id.
+		initMedia() {
+			document.querySelectorAll('[data-media]').forEach((box) => {
+				const input = box.querySelector('[data-media-input]');
+				const preview = box.querySelector('[data-media-preview]');
+				const remove = box.querySelector('[data-media-remove]');
 
-    function updateIndexes() {
-        const rows = document.querySelectorAll('.social-link-row');
-        rows.forEach((row, index) => {
-            const select = row.querySelector('select');
-            const input = row.querySelector('input');
-            const selectLabel = row.querySelector('label[for^="social_platform_"]');
-            const inputLabel = row.querySelector('label[for^="social_url_"]');
+				const set = (id, url) => {
+					input.value = id;
+					preview.replaceChildren();
+					if (url) {
+						const image = document.createElement('img');
+						image.src = url;
+						image.alt = '';
+						preview.appendChild(image);
+					}
+					preview.hidden = !url;
+					remove.hidden = !id;
+					this.markChanged();
+				};
 
-            select.name = `social_links[${index}][platform]`;
-            select.id = `social_platform_${index}`;
-            input.name = `social_links[${index}][url]`;
-            input.id = `social_url_${index}`;
-            selectLabel.setAttribute('for', `social_platform_${index}`);
-            inputLabel.setAttribute('for', `social_url_${index}`);
-        });
-    }
+				box.querySelector('[data-media-choose]').addEventListener('click', () => {
+					if (!window.wp || !window.wp.media) {
+						return;
+					}
+					const frame = window.wp.media({
+						title: i18n.chooseImage,
+						button: { text: i18n.useImage },
+						multiple: false,
+						library: { type: 'image' },
+					});
+					frame.on('select', () => {
+						const attachment = frame.state().get('selection').first().toJSON();
+						const size = attachment.sizes && (attachment.sizes.medium || attachment.sizes.full);
+						set(attachment.id, size ? size.url : attachment.url);
+					});
+					frame.open();
+				});
 
-    // Drag and drop functionality
-    let draggedItem = null;
+				remove.addEventListener('click', () => set('', ''));
+			});
+		},
 
-    function handleDragStart(e) {
-        draggedItem = this;
-        this.style.opacity = '0.4';
-        
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/html', this.innerHTML);
-    }
+		// A native colour picker writes its value beside it.
+		initColors() {
+			document.querySelectorAll('.digicommerce-color-field input[type="color"]').forEach((input) => {
+				const label = input.nextElementSibling;
+				input.addEventListener('input', () => {
+					label.textContent = input.value.toUpperCase();
+				});
+			});
+		},
 
-    function handleDragEnd(e) {
-        this.style.opacity = '1';
-        
-        const rows = document.querySelectorAll('.social-link-row');
-        rows.forEach(row => {
-            row.classList.remove('drag-over');
-        });
-    }
+		// Lists the owner builds: add an item from the template, remove one, keep the indexes in order.
+		initRepeaters(scope = document) {
+			scope.querySelectorAll('[data-repeater]').forEach((repeater) => {
+				if (repeater.dataset.ready) {
+					return;
+				}
+				repeater.dataset.ready = '1';
 
-    function handleDragOver(e) {
-        if (e.preventDefault) {
-            e.preventDefault();
-        }
-        e.dataTransfer.dropEffect = 'move';
-        return false;
-    }
+				const list = repeater.querySelector('[data-repeater-list]');
+				const template = repeater.querySelector('template[data-repeater-template]');
 
-    function handleDragEnter(e) {
-        this.classList.add('drag-over');
-    }
+				const reindex = () => {
+					Array.from(list.children).forEach((item, index) => {
+						item.querySelectorAll('[name]').forEach((field) => {
+							field.name = field.name.replace(/\[(\d+|__INDEX__)\]/, `[${index}]`);
+						});
+						item.querySelectorAll('[id]').forEach((field) => {
+							field.id = field.id.replace(/_(\d+|__INDEX__)_/, `_${index}_`);
+						});
+						item.querySelectorAll('[for]').forEach((label) => {
+							label.htmlFor = label.htmlFor.replace(/_(\d+|__INDEX__)_/, `_${index}_`);
+						});
+						item.querySelectorAll('[data-index]').forEach((field) => {
+							field.textContent = String(index + 1);
+						});
+					});
+				};
 
-    function handleDragLeave(e) {
-        this.classList.remove('drag-over');
-    }
+				repeater.addEventListener('click', (event) => {
+					const add = event.target.closest('[data-repeater-add]');
+					const remove = event.target.closest('[data-repeater-remove]');
 
-    function handleDrop(e) {
-        if (e.stopPropagation) {
-            e.stopPropagation();
-        }
-        
-        if (draggedItem !== this) {
-            const dropIndex = Array.from(socialLinksContainer.children).indexOf(this);
-            const draggedIndex = Array.from(socialLinksContainer.children).indexOf(draggedItem);
+					if (add && add.closest('[data-repeater]') === repeater) {
+						list.appendChild(template.content.cloneNode(true));
+						reindex();
+						this.initRepeaters(list.lastElementChild);
+						this.markChanged();
+						const first = list.lastElementChild.querySelector('input, select, textarea');
+						if (first) {
+							first.focus();
+						}
+					} else if (remove && remove.closest('[data-repeater]') === repeater) {
+						remove.closest('[data-repeater-item]').remove();
+						reindex();
+						this.markChanged();
+					}
+				});
+			});
+		},
 
-            if (dropIndex > draggedIndex) {
-                socialLinksContainer.insertBefore(draggedItem, this.nextSibling);
-            } else {
-                socialLinksContainer.insertBefore(draggedItem, this);
-            }
-        }
-        
-        this.classList.remove('drag-over');
-        updateIndexes();
-        
-        return false;
-    }
+		// The button that saves is quiet until a field changes, and leaving asks before changes are lost.
+		initSaveBar() {
+			const button = this.form && this.form.querySelector('[data-save-button]');
+			if (!button) {
+				return;
+			}
 
-    // Add button click handler
-    addButton.addEventListener('click', () => addSocialLinkRow());
+			this.status = this.form.querySelector('[data-save-status]');
+			this.button = button;
+			button.disabled = true;
 
-    // Add remove button event listener to existing rows
-    const existingRemoveButtons = document.querySelectorAll('.social-link-row .remove-social-link');
-    existingRemoveButtons.forEach(removeButton => {
-        removeButton.addEventListener('click', () => {
-            const row = removeButton.closest('.social-link-row');
-            row.remove();
-            updateIndexes();
-        });
-    });
+			const mark = () => this.markChanged();
+			this.form.addEventListener('input', mark);
+			this.form.addEventListener('change', mark);
 
-    // Add drag and drop event listeners to existing rows
-    const existingRows = document.querySelectorAll('.social-link-row');
-    existingRows.forEach(row => {
-        row.addEventListener('dragstart', handleDragStart);
-        row.addEventListener('dragend', handleDragEnd);
-        row.addEventListener('dragover', handleDragOver);
-        row.addEventListener('dragenter', handleDragEnter);
-        row.addEventListener('dragleave', handleDragLeave);
-        row.addEventListener('drop', handleDrop);
-    });
+			// Rich text editors change outside the events of the form.
+			if (window.tinymce) {
+				window.tinymce.on('AddEditor', ({ editor }) => editor.on('input change undo redo', mark));
+				window.tinymce.editors.forEach((editor) => editor.on('input change undo redo', mark));
+			}
 
-	// Initialize color pickers
-	const colorInputs = document.querySelectorAll('input[type="color"]');
-	colorInputs.forEach(input => {
-		const colorId = input.id;
-		const defaultColor = digiCommerceAdmin.colors[colorId].default;
-		
-		// Initialize with default if no value
-		if (!input.value) {
-			input.value = defaultColor;
-		}
-	});
-});
+			this.form.addEventListener('submit', () => {
+				this.changed = false;
+			});
+
+			window.addEventListener('beforeunload', (event) => {
+				if (this.changed) {
+					event.preventDefault();
+					event.returnValue = '';
+				}
+			});
+		},
+
+		markChanged() {
+			if (this.changed || !this.button) {
+				return;
+			}
+			this.changed = true;
+			this.button.disabled = false;
+			this.status.textContent = i18n.changes;
+		},
+	};
+
+	// DigiCommerce Pro reads this object.
+	window.DigiCommerceAdmin = Admin;
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', () => Admin.init());
+	} else {
+		Admin.init();
+	}
+})();

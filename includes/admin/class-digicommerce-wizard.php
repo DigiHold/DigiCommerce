@@ -28,16 +28,26 @@ class DigiCommerce_Setup_Wizard {
 	 * Constructor
 	 */
 	public function __construct() {
-		// Enqueue required scripts/styles.
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_action( 'wp_ajax_digicommerce_setup_wizard_save', array( $this, 'ajax_save_step' ) );
 		add_action( 'wp_ajax_digicommerce_skip_setup', array( $this, 'ajax_skip_setup' ) );
 
-		// Add wizard to footer.
-		add_action( 'admin_footer', array( $this, 'setup_wizard' ) );
+		// The wizard only covers the screens of DigiCommerce.
+		add_action( 'current_screen', array( $this, 'maybe_show' ) );
+	}
 
-		// Remove notices during wizard.
-		add_action( 'admin_init', array( $this, 'remove_notices' ) );
+	/**
+	 * Show the wizard on a DigiCommerce screen: settings, orders, reports, products.
+	 *
+	 * @param WP_Screen $screen Current screen.
+	 */
+	public function maybe_show( $screen ) {
+		if ( false === strpos( $screen->id, 'digicommerce' ) && false === strpos( $screen->id, 'digi-' ) && 'digi_product' !== $screen->post_type ) {
+			return;
+		}
+
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+		add_action( 'admin_footer', array( $this, 'setup_wizard' ) );
+		$this->remove_notices();
 	}
 
 	/**
@@ -201,12 +211,6 @@ class DigiCommerce_Setup_Wizard {
 						<input type="email" id="wizard_email_from_address" name="email_from_address" value="<?php echo esc_attr( $options['email_from_address'] ?? get_bloginfo( 'admin_email' ) ); ?>" class="regular-text">
 					</div>
 
-					<div class="form-fields subscribe-checkbox">
-						<label class="checkbox-label">
-							<input type="checkbox" name="subscribe_newsletter" id="subscribe_newsletter">
-							<span><?php esc_html_e( 'Get exclusive discounts and tips directly in your inbox - join our community of successful sellers!', 'digicommerce' ); ?></span>
-						</label>
-					</div>
 				</div>
 
 				<div class="digicommerce-setup-actions">
@@ -404,12 +408,6 @@ class DigiCommerce_Setup_Wizard {
 				}
 			}
 
-			// Handle newsletter subscription.
-			if ( isset( $_POST['subscribe_newsletter'] ) && 'true' === $_POST['subscribe_newsletter'] && isset( $_POST['email_from_address'] ) ) {
-				$email = sanitize_email( wp_unslash( $_POST['email_from_address'] ) );
-				$this->subscribe_to_mailchimp( $email );
-			}
-
 			// Set the completion flag when form is saved successfully.
 			DigiCommerce()->set_flag( 'wizard_completed', true );
 
@@ -418,44 +416,6 @@ class DigiCommerce_Setup_Wizard {
 		} catch ( Exception $e ) {
 			wp_send_json_error( $e->getMessage() );
 		}
-	}
-
-	/**
-	 * Subscribe to Mailchimp
-	 *
-	 * @param string $email Email address.
-	 */
-	private function subscribe_to_mailchimp( $email ) {
-		$api_key = '0f639c902c7902a4e75b804ec4f663ad-us8';
-		$list_id = '1f7310e085';
-		$tags    = 'Wizard';
-
-		$dc  = substr( $api_key, strpos( $api_key, '-' ) + 1 );
-		$url = "https://{$dc}.api.mailchimp.com/3.0/lists/{$list_id}/members";
-
-		$data = array(
-			'email_address' => $email,
-			'status'        => 'subscribed',
-			'tags'          => array_map( 'trim', explode( ',', $tags ) ),
-		);
-
-		$response = wp_remote_post(
-			$url,
-			array(
-				'headers' => array(
-					'Authorization' => 'Basic ' . base64_encode( 'user:' . $api_key ), // phpcs:ignore
-					'Content-Type'  => 'application/json',
-				),
-				'body'    => json_encode( $data ), // phpcs:ignore
-			)
-		);
-
-		if ( is_wp_error( $response ) ) {
-			return;
-		}
-
-		$response_code = wp_remote_retrieve_response_code( $response );
-		$response_body = wp_remote_retrieve_body( $response );
 	}
 
 	/**

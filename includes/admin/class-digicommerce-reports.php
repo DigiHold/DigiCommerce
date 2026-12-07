@@ -719,7 +719,8 @@ class DigiCommerce_Reports {
 	 * Get subscription analytics if Pro version is active
 	 */
 	private function get_subscription_analytics() {
-		if ( ! class_exists( 'DigiCommerce_Pro' ) ) {
+		// The table exists once the subscriptions of Pro are turned on.
+		if ( ! class_exists( 'DigiCommerce_Pro' ) || ! DigiCommerce()->get_option( 'enable_subscriptions', false ) ) {
 			return false;
 		}
 

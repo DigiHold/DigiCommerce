@@ -37,7 +37,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData(this);
             formData.append('action', 'digicommerce_setup_wizard_save');
 			formData.append('nonce', digicommerceSetup.nonce);
-			formData.append('subscribe_newsletter', document.getElementById('subscribe_newsletter').checked);
             
             // Send AJAX request
             fetch(digicommerceSetup.ajaxurl, {
