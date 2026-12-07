@@ -49,4 +49,5 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 
 ## Next
 
-- Offer the owner: the Programs archive on block themes prints the fallback header of WordPress (`get_header()` without a theme `header.php`, already in 1.0.5); the list screens (orders, coupons, subscriptions, license keys, reviews, affiliates, students, bookings) and the product editor boxes in the new look; the request reads of the product metaboxes left without `wp_unslash()` on purpose (`update_post_meta()` unslashes again).
+- Pro 1.1.1 (same day): the program, lesson and quiz pages print the header and footer template parts of block themes (`DigiCommerce_Pro_Programs_CPT::page_header()` and `page_footer()`), `get_header()` on classic themes. Product 18 serves it, the 1.1.0 zip is kept in the backup folder.
+- Offer the owner: the list screens (orders, coupons, subscriptions, license keys, reviews, affiliates, students, bookings) and the product editor boxes in the new look; the request reads of the product metaboxes left without `wp_unslash()` on purpose (`update_post_meta()` unslashes again).
