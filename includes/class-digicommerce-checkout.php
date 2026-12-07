@@ -1382,66 +1382,6 @@ class DigiCommerce_Checkout {
 				wp_send_json_error( esc_html__( 'Billing email is required.', 'digicommerce' ) );
 			}
 
-			// Check if user is logged in
-			$user_id = get_current_user_id();
-			if ( ! $user_id ) {
-				$user_id = $this->create_user( $data );
-				if ( is_wp_error( $user_id ) ) {
-					wp_send_json_error( $user_id->get_error_message() );
-				}
-
-				// If the email already exists, create_user will return the user ID
-				if ( ! $user_id ) {
-					wp_send_json_error( esc_html__( 'Could not create or find the user.', 'digicommerce' ) );
-				}
-			}
-
-			// Map billing fields
-			$billing_fields = array(
-				'first_name',
-				'last_name',
-				'email',
-				'phone',
-				'company',
-				'address',
-				'city',
-				'postcode',
-				'country',
-				'state',
-				'vat_number',
-			);
-
-			$mapped_data = array();
-			foreach ( $billing_fields as $field ) {
-				$key         = $field; // Original key in $_POST
-				$billing_key = 'billing_' . $field; // Key expected in update_user_billing
-
-				// Use value from $_POST if available, otherwise retain the existing profile value
-				$new_value = $data[ $key ] ?? '';
-				if ( is_null( $new_value ) ) {
-					$existing_value = ( 'email' === $field || 'first_name' === $field || 'last_name' === $field )
-						? get_user_meta( $user_id, $field, true ) // Default WordPress fields
-						: get_user_meta( $user_id, $billing_key, true ); // Custom billing fields
-					$new_value      = $existing_value ? $existing_value : ''; // Retain existing value or set to empty
-				}
-
-				$mapped_data[ $billing_key ] = $new_value;
-			}
-
-			// Ensure WordPress default fields are also updated
-			$default_fields = array(
-				'first_name' => $mapped_data['billing_first_name'] ?? '',
-				'last_name'  => $mapped_data['billing_last_name'] ?? '',
-				'email'      => $mapped_data['billing_email'] ?? '',
-			);
-
-			// Update billing details
-			try {
-				$this->update_user_billing( $user_id, $mapped_data, $default_fields );
-			} catch ( Exception $e ) {
-				wp_send_json_error( esc_html__( 'Error updating billing details.', 'digicommerce' ) );
-			}
-
 			// Get session data for discount
 			$session_key  = $this->get_current_session_key();
 			$session_data = $this->get_session( $session_key );
@@ -1512,6 +1452,67 @@ class DigiCommerce_Checkout {
 			} catch ( Exception $e ) {
 				$this->remember_refused_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $email, $total );
 				wp_send_json_error( array( 'message' => $e->getMessage() ) );
+			}
+
+			// The account is created and its billing details saved only once the payment is confirmed.
+			// Check if user is logged in
+			$user_id = get_current_user_id();
+			if ( ! $user_id ) {
+				$user_id = $this->create_user( $data );
+				if ( is_wp_error( $user_id ) ) {
+					wp_send_json_error( $user_id->get_error_message() );
+				}
+
+				// If the email already exists, create_user will return the user ID
+				if ( ! $user_id ) {
+					wp_send_json_error( esc_html__( 'Could not create or find the user.', 'digicommerce' ) );
+				}
+			}
+
+			// Map billing fields
+			$billing_fields = array(
+				'first_name',
+				'last_name',
+				'email',
+				'phone',
+				'company',
+				'address',
+				'city',
+				'postcode',
+				'country',
+				'state',
+				'vat_number',
+			);
+
+			$mapped_data = array();
+			foreach ( $billing_fields as $field ) {
+				$key         = $field; // Original key in $_POST
+				$billing_key = 'billing_' . $field; // Key expected in update_user_billing
+
+				// Use value from $_POST if available, otherwise retain the existing profile value
+				$new_value = $data[ $key ] ?? '';
+				if ( is_null( $new_value ) ) {
+					$existing_value = ( 'email' === $field || 'first_name' === $field || 'last_name' === $field )
+						? get_user_meta( $user_id, $field, true ) // Default WordPress fields
+						: get_user_meta( $user_id, $billing_key, true ); // Custom billing fields
+					$new_value      = $existing_value ? $existing_value : ''; // Retain existing value or set to empty
+				}
+
+				$mapped_data[ $billing_key ] = $new_value;
+			}
+
+			// Ensure WordPress default fields are also updated
+			$default_fields = array(
+				'first_name' => $mapped_data['billing_first_name'] ?? '',
+				'last_name'  => $mapped_data['billing_last_name'] ?? '',
+				'email'      => $mapped_data['billing_email'] ?? '',
+			);
+
+			// Update billing details
+			try {
+				$this->update_user_billing( $user_id, $mapped_data, $default_fields );
+			} catch ( Exception $e ) {
+				wp_send_json_error( esc_html__( 'Error updating billing details.', 'digicommerce' ) );
 			}
 
 			// Prepare order data

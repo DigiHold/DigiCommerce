@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,10 +283,14 @@ Yes, DigiCommerce is optimized for performance even with large product catalogs.
 
 == Changelog ==
 
+= 1.0.10 - December 7, 2026 =
+* Security: A checkout that Stripe or PayPal does not confirm no longer creates an account or changes the billing details of an existing customer.
+
 = 1.0.9 - December 7, 2026 =
 * Security: The cart takes the price of each product from the product itself, never from the browser. A cart saved before this version gets its prices again when it is read.
 * Security: An order is only created once Stripe or PayPal confirms the payment for the exact amount of the cart, and one payment can only pay for one order.
 * Fixed: The order emails no longer stop with an error when DigiCommerce Pro is active and its License addon is turned off.
+* Added: An admin notice when a checkout is refused after Stripe or PayPal did not confirm the payment, with the payment ID and the buyer, in case the buyer was charged.
 * Fixed: Only the owner of a license can upgrade it from the checkout.
 
 = 1.0.8 - December 5, 2026 =
