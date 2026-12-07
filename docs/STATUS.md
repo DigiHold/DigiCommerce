@@ -41,6 +41,7 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - Plugin Check: free zip 0 errors, Pro zip 1 (the updater, expected). PHPCS clean on the files of the new settings.
 - Tests: 20 tabs saved untouched leave the row identical; 26 checks of the Pro tabs (lists, coupon conditions, services, S3 test, AWeber redirect, providers, icon, zero commission); wizard end to end; both mixed version pairs (no Pro setting lost, notices shown); update from the published 1.0.10 and Pro 1.0.5 with every tab saved: no value changed, three interval numbers stored as numbers instead of strings; front pages answer 200 with an empty log.
 - The repository of Pro was compared with the published 1.0.5 zip (`~/Documents/GitHub/DigiBlocks/tests/safety/builds/digicommerce-pro-1.0.5.zip`): it already held the 1.0.5 code and a newer license handling; the 1.0.4 and 1.0.5 changelog entries were added back.
+- digihold.me itself runs DigiCommerce 1.1.0, DigiCommerce Pro 1.1.1, DigiConsent 1.1.0 and DigiConsent Pro 1.1.0 since 19:16 (backup in `/root/backups/2026-12-07-digihold-commerce-consent-110/` on the server). Store settings, REST routes, webhook answers and the license server answer are the same before and after; no PHP error.
 
 ## Released (2026-12-07)
 
