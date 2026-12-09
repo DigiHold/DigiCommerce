@@ -238,8 +238,11 @@ class DigiCommerce_Orders {
 			$tax_rate   = 0;
 			$vat_amount = 0;
 
-			// Only calculate VAT if taxes are not disabled
-			if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
+			if ( isset( $order_data['charged_vat'] ) ) {
+				// The payment already went through with this VAT: the order records what the card paid.
+				$tax_rate = (float) ( $order_data['charged_vat_rate'] ?? 0 );
+			} elseif ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
+				// Only calculate VAT if taxes are not disabled
 				if ( $buyer_country === $business_country ) {
 					// Domestic sale: Always charge seller's country VAT
 					$tax_rate = $countries[ $business_country ]['tax_rate'] ?? 0;
@@ -256,7 +259,7 @@ class DigiCommerce_Orders {
 
 			// Discount first, then VAT on what is left: the amount Stripe and PayPal charged.
 			$discount_amount = min( (float) ( $order_data['discount_amount'] ?? 0 ), (float) $order_data['subtotal'] );
-			$vat_amount      = round( ( $order_data['subtotal'] - $discount_amount ) * $tax_rate, 2 );
+			$vat_amount      = isset( $order_data['charged_vat'] ) ? round( (float) $order_data['charged_vat'], 2 ) : round( ( $order_data['subtotal'] - $discount_amount ) * $tax_rate, 2 );
 			$total_with_vat  = $order_data['subtotal'] - $discount_amount + $vat_amount;
 
 			$vat_number = null;
@@ -368,6 +371,7 @@ class DigiCommerce_Orders {
 			}
 
 			$wpdb->query( 'COMMIT' ); // phpcs:ignore
+			$committed = true;
 
 			// Handle subscriptions if the subscriptions module of DigiCommerce Pro is loaded
 			if ( class_exists( 'DigiCommerce_Pro_Subscriptions' ) ) {
@@ -424,7 +428,12 @@ class DigiCommerce_Orders {
 
 			return $order_id;
 
-		} catch ( Exception $e ) {
+		} catch ( Throwable $e ) {
+			// Once saved, the order exists: a failure after that must never make the caller create it again.
+			if ( ! empty( $committed ) ) {
+				error_log( 'DigiCommerce: order ' . $order_id . ' was saved, then failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				return $order_id;
+			}
 			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore
 			return false;
 		}

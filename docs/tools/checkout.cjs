@@ -2,6 +2,7 @@
 // Usage: NODE_PATH=~/Documents/GitHub/DigiBlocks/node_modules node docs/tools/checkout.cjs <checkout url> [card] [country] [vat number]
 // Cards: 4242424242424242 (success), 4000002760003184 (3D Secure), 4000000000009995 (declined), none (a free order).
 // COUPON=<code> applies a DigiCommerce Pro coupon before paying; AFFILIATE=<affiliate id> arrives as that affiliate's visitor.
+// RAW_URL=1 prints the thank you page address with its token, for docs/tools/upsell.cjs.
 const { chromium } = require('playwright');
 
 (async () => {
@@ -133,7 +134,7 @@ const { chromium } = require('playwright');
 		threeds,
 		page_load_ms: loaded - started,
 		click_to_success_ms: done - clicked,
-		final_url: page.url().replace(/token=[^&]+/, 'token=…'),
+		final_url: process.env.RAW_URL ? page.url() : page.url().replace(/token=[^&]+/, 'token=…'),
 		message: (message || '').trim().slice(0, 200),
 		ajax,
 		stripe: stripeCalls.slice(-8),

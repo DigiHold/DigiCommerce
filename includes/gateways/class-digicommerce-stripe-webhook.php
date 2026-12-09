@@ -138,6 +138,15 @@ class DigiCommerce_Stripe_Webhook {
 					$this->handle_dispute_event( $event );
 					break;
 
+				case 'payment_intent.succeeded':
+					/**
+					 * A Stripe payment went through. DigiCommerce Pro uses it to finish an offer paid on the thank you page.
+					 *
+					 * @param object $intent Stripe PaymentIntent.
+					 */
+					do_action( 'digicommerce_stripe_payment_succeeded', $event->data->object );
+					break;
+
 				case 'invoice.payment_succeeded':
 				case 'invoice.payment_failed':
 					if ( class_exists( 'DigiCommerce_Pro' ) ) {
