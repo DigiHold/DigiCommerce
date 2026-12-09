@@ -140,7 +140,7 @@ $ui::toggle(
 	array(
 		'key'         => 'magic_link_login',
 		'label'       => __( 'Sign in with a link by email', 'digicommerce' ),
-		'description' => __( 'Customers can ask for a link that signs them in once, for 15 minutes, without their password. Never for accounts that can edit the site or that use two-factor sign in.', 'digicommerce' ),
+		'description' => __( 'Customers can ask for a link that signs them in once, for 15 minutes, without their password. Never for accounts that can edit the site or that use two factor sign in.', 'digicommerce' ),
 		'checked'     => ! empty( $options['magic_link_login'] ),
 	)
 );

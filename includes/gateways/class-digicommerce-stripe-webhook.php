@@ -651,7 +651,12 @@ class DigiCommerce_Stripe_Webhook {
 		}
 
 		$orders = DigiCommerce_Orders::instance();
-		$known  = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_dispute_status'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// A new dispute on the same order replaces the one stored before, with its status.
+		$stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_stripe_dispute_id'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( '' !== $stored && $stored !== (string) $dispute->id ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key IN ('_stripe_dispute_id', '_dispute_status')", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		$known = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_dispute_status'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( (string) $known !== (string) $dispute->status ) {
 			$wpdb->delete( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
 			$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status', 'meta_value' => (string) $dispute->status ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery

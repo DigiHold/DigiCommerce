@@ -934,7 +934,8 @@ class DigiCommerce_Orders {
 
 		$lock = 'digicommerce_refunded_' . (int) $order_id;
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 10 )', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			return;
+			// The modules still hear about the refund: a license or a commission must never stay as if nothing happened.
+			error_log( 'DigiCommerce: refund of order ' . (int) $order_id . ' recorded without its lock.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 		$meta  = $wpdb->prefix . 'digicommerce_order_meta';
 		$total = (float) $order['total'];

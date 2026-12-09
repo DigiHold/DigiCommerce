@@ -109,7 +109,9 @@ $allowed_html = array(
 
 			<!-- Price Section -->
 			<div class="price-section mt-6">
-				<?php if ( 'single' === $price_mode && $single_price ) : ?>
+				<?php if ( '' !== $product->named_price_html( $product_id ) ) : ?>
+					<?php echo wp_kses_post( $product->named_price_html( $product_id ) ); ?>
+				<?php elseif ( 'single' === $price_mode && $single_price ) : ?>
 					<div class="single-price-wrap">
 						<?php
 						if ( $sale_price && $sale_price < $single_price ) :

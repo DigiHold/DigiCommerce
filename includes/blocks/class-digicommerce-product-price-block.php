@@ -61,6 +61,12 @@ class DigiCommerce_Product_Price_Block {
 		$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
 		$price_variations = get_post_meta( $product_id, 'digi_price_variations', true );
 
+		// A product sold at the buyer's price shows that, never its old fixed price.
+		$named = $product_instance->named_price_html( $product_id );
+		if ( '' !== $named ) {
+			return '<div ' . get_block_wrapper_attributes() . '>' . $named . '</div>';
+		}
+
 		if ( empty( $single_price ) && empty( $price_variations ) ) {
 			return '';
 		}

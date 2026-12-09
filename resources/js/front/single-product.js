@@ -1,25 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // A free product given for an email: the server sends the download link by email.
-    document.querySelectorAll('.digicommerce-free-email').forEach((form) => {
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const button = form.querySelector('button[type="submit"]');
-            const message = form.querySelector('.digicommerce-free-email__message');
-            const data = new FormData(form);
-            data.append('action', 'digicommerce_free_for_email');
-            data.append('product_id', form.dataset.product);
-            button.disabled = true;
-            try {
-                const result = await (await fetch(digicommerceVars.ajaxurl, { method: 'POST', body: data })).json();
-                message.textContent = result.data?.message || '';
-                if (result.success) form.querySelector('input[type="email"]').value = '';
-            } catch (error) {
-                message.textContent = digicommerceVars.i18n?.error || '';
-            }
-            button.disabled = false;
-        });
-    });
-
     // Get form elements
     const variationInputs = document.querySelectorAll('input[name="price_variation"]');
     const variationNameInput = document.getElementById('variation-name');

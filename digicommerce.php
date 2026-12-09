@@ -55,6 +55,12 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		 * Private constructor
 		 */
 		private function __construct() {
+			// Known as the instance before the files below load: some call DigiCommerce() while they load, which used to build the plugin up to five times, each copy adding its hooks again.
+			self::$instance = $this;
+
+			// Settings first, so a file that reads them while it loads finds them.
+			$this->load_options();
+
 			// Security.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-security.php';
 
@@ -151,8 +157,6 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Add page state labels in admin.
 			add_filter( 'display_post_states', array( $this, 'add_page_state_labels' ), 10, 2 );
 
-			// Loads options.
-			$this->load_options();
 
 			// Add theme compatibility.
 			$this->themes_compatibility();

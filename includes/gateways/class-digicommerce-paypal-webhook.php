@@ -796,7 +796,13 @@ class DigiCommerce_PayPal_Webhook {
 		if ( ! $order_id ) {
 			return true;
 		}
-		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_paypal_dispute_id'", $order_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// A new dispute on the same order replaces the one stored before, with its status.
+		$stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_paypal_dispute_id'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( '' !== $stored && $stored !== (string) ( $dispute->dispute_id ?? '' ) ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key IN ('_paypal_dispute_id', '_dispute_status')", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$stored = '';
+		}
+		if ( '' === $stored ) {
 			$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_paypal_dispute_id', 'meta_value' => (string) ( $dispute->dispute_id ?? '' ) ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
 		}
 		// A note when the status changes; PayPal sending the same event again adds nothing.

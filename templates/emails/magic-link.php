@@ -1,6 +1,6 @@
 <?php
 /**
- * Sign-in link email template
+ * Sign in link email template
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/emails/magic-link.php
  *
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><?php esc_html_e( 'Your sign-in link', 'digicommerce' ); ?></title>
+	<title><?php esc_html_e( 'Your sign in link', 'digicommerce' ); ?></title>
 	<style type="text/css">
 		<?php echo wp_strip_all_tags( DigiCommerce_Emails::instance()->get_styles() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS content needs to remain unescaped for email styling to work properly ?>
 	</style>
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php echo wp_kses_post( DigiCommerce_Emails::instance()->get_header() ); ?>
 
 		<div class="content">
-			<h2><?php esc_html_e( 'Your sign-in link', 'digicommerce' ); ?></h2>
+			<h2><?php esc_html_e( 'Your sign in link', 'digicommerce' ); ?></h2>
 
 			<p>
 				<?php

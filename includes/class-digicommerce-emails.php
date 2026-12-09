@@ -200,7 +200,7 @@ class DigiCommerce_Emails {
 	}
 
 	/**
-	 * Sends a sign-in link.
+	 * Sends a sign in link.
 	 *
 	 * @param string $user_email Address of the account.
 	 * @param string $sign_in_url Link that signs in once.
@@ -211,7 +211,7 @@ class DigiCommerce_Emails {
 			'digicommerce_magic_link_subject',
 			sprintf(
 				/* translators: %s: Site name */
-				esc_html__( 'Your sign-in link for %s', 'digicommerce' ),
+				esc_html__( 'Your sign in link for %s', 'digicommerce' ),
 				get_bloginfo( 'name' )
 			)
 		);

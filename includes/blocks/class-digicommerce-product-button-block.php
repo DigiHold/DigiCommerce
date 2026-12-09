@@ -91,8 +91,8 @@ class DigiCommerce_Product_Button_Block {
 		// Build button text
 		$display_text = esc_html( $button_text );
 		
-		// Add price if enabled
-		if ( $show_price ) {
+		// Add price if enabled; a product sold at the buyer's price has no fixed price to show.
+		if ( $show_price && ! DigiCommerce_Checkout::instance()->chosen_price( $product_id ) ) {
 			$price      = get_post_meta( $product_id, 'digi_price', true );
 			$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
 			$price_mode = get_post_meta( $product_id, 'digi_price_mode', true );

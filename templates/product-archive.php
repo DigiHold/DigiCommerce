@@ -58,7 +58,9 @@ $allowed_html = array(
 
 							<!-- Price Display -->
 							<div class="mb-4">
-								<?php if ( 'single' === $price_mode && $single_price ) : ?>
+								<?php if ( '' !== $product->named_price_html( get_the_ID() ) ) : ?>
+					<?php echo wp_kses_post( $product->named_price_html( get_the_ID() ) ); ?>
+				<?php elseif ( 'single' === $price_mode && $single_price ) : ?>
 									<?php if ( $sale_price && $sale_price < $single_price ) : ?>
 										<div class="flex items-center gap-2">
 											<?php

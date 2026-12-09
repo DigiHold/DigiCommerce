@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The link holds a long random token stored only as a hash, works once for 15 minutes, and never signs in an account
- * that can change the site or one protected by a second step (DigiSecurity two-factor).
+ * that can change the site or one protected by a second step (DigiSecurity two factor).
  */
 class DigiCommerce_Magic_Link {
 
@@ -50,7 +50,7 @@ class DigiCommerce_Magic_Link {
 			esc_html__( 'Or sign in without a password: we email you a link.', 'digicommerce' ),
 			esc_html__( 'Email', 'digicommerce' ),
 			esc_attr( wp_create_nonce( 'digicommerce_magic_link' ) ),
-			esc_html__( 'Email me a sign-in link', 'digicommerce' )
+			esc_html__( 'Email me a sign in link', 'digicommerce' )
 		);
 	}
 
@@ -58,7 +58,8 @@ class DigiCommerce_Magic_Link {
 	 * Sends a link to the address typed, when it belongs to a customer account. The answer is the same either way.
 	 */
 	public static function request() {
-		check_ajax_referer( 'digicommerce_magic_link', 'nonce' );
+		// Only visitors ask (the hook is for signed out visitors); a cached page may carry an old nonce, and the limits below hold anyway.
+		check_ajax_referer( 'digicommerce_magic_link', 'nonce', false );
 		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		if ( ! is_email( $email ) ) {
 			wp_send_json_error( array( 'message' => __( 'Enter a valid email address.', 'digicommerce' ) ) );
@@ -99,7 +100,7 @@ class DigiCommerce_Magic_Link {
 			);
 		}
 
-		wp_send_json_success( array( 'message' => __( 'If an account uses this address, a sign-in link is on its way. It works once, for 15 minutes.', 'digicommerce' ) ) );
+		wp_send_json_success( array( 'message' => __( 'If an account uses this address, a sign in link is on its way. It works once, for 15 minutes.', 'digicommerce' ) ) );
 	}
 
 	/**
@@ -117,7 +118,7 @@ class DigiCommerce_Magic_Link {
 		$account = $account ? $account : home_url( '/' );
 		$invalid = sprintf(
 			'%s <a href="%s">%s</a>',
-			esc_html__( 'This sign-in link is invalid or has expired.', 'digicommerce' ),
+			esc_html__( 'This sign in link is invalid or has expired.', 'digicommerce' ),
 			esc_url( $account ),
 			esc_html__( 'Ask for a new one', 'digicommerce' )
 		);
@@ -150,7 +151,7 @@ class DigiCommerce_Magic_Link {
 
 		wp_set_current_user( $user->ID );
 		wp_set_auth_cookie( $user->ID, false, is_ssl() );
-		// Sign-in logs and other plugins see it as any login.
+		// Sign in logs and other plugins see it as any login.
 		do_action( 'wp_login', $user->user_login, $user );
 		wp_safe_redirect( $account );
 		exit;
@@ -167,7 +168,7 @@ class DigiCommerce_Magic_Link {
 	}
 
 	/**
-	 * Only customer accounts: never one that can write on the site, nor one with a second sign-in step.
+	 * Only customer accounts: never one that can write on the site, nor one with a second sign in step.
 	 *
 	 * @param WP_User $user User.
 	 * @return bool
@@ -200,4 +201,5 @@ class DigiCommerce_Magic_Link {
 	}
 }
 
-DigiCommerce_Magic_Link::init();
+// On init, once DigiCommerce is built: calling it while it loads would build it twice.
+add_action( 'init', array( 'DigiCommerce_Magic_Link', 'init' ), 5 );

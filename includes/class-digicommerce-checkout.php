@@ -463,9 +463,15 @@ class DigiCommerce_Checkout {
 
 			// The price comes from the product, never from the request, except the amount a buyer names where the product allows it.
 			$named = $this->chosen_price( $product_id, isset( $_POST['chosen_price'] ) ? sanitize_text_field( wp_unslash( $_POST['chosen_price'] ) ) : null );
-			if ( $named && isset( $_POST['chosen_price'] ) && round( (float) sanitize_text_field( wp_unslash( $_POST['chosen_price'] ) ), 2 ) < $named['min'] ) {
+			$asked = isset( $_POST['chosen_price'] ) ? round( (float) sanitize_text_field( wp_unslash( $_POST['chosen_price'] ) ), 2 ) : null;
+			if ( $named && null !== $asked && $asked < $named['min'] ) {
 				/* translators: %s: minimum price */
 				throw new Exception( esc_html( sprintf( __( 'The price of this product is at least %s.', 'digicommerce' ), wp_strip_all_tags( DigiCommerce_Product::instance()->format_price( $named['min'] ) ) ) ) );
+			}
+			// An amount a card cannot pay is refused with the smallest one, never raised without telling the buyer.
+			if ( $named && null !== $asked && $asked > 0 && $asked < $this->minimum_charge() ) {
+				/* translators: %s: smallest amount */
+				throw new Exception( esc_html( sprintf( __( 'Choose 0 or at least %s, the smallest amount a card can pay.', 'digicommerce' ), wp_strip_all_tags( DigiCommerce_Product::instance()->format_price( $this->minimum_charge() ) ) ) ) );
 			}
 			$price = $named ? $named['price'] : $this->get_product_price( $product_id, $variation_name );
 			if ( null === $price ) {
@@ -2479,7 +2485,10 @@ class DigiCommerce_Checkout {
 	 * Bounded so the form cannot flood an inbox nor the shop: per visitor, per address, and one order per address and product.
 	 */
 	public function free_for_email() {
-		check_ajax_referer( 'digicommerce_free_for_email', 'nonce' );
+		// A page served from a cache can carry an old nonce: visitors still pass, held by the limits and the hidden field below.
+		if ( ! check_ajax_referer( 'digicommerce_free_for_email', 'nonce', false ) && is_user_logged_in() ) {
+			wp_send_json_error( array( 'message' => __( 'Reload the page and try again.', 'digicommerce' ) ) );
+		}
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked above.
 		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 		$email      = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
@@ -2567,19 +2576,15 @@ class DigiCommerce_Checkout {
 	 * @return array|null min, suggested, price; null when the product has a fixed price.
 	 */
 	public function chosen_price( $product_id, $chosen = null ) {
-		if ( ! get_post_meta( $product_id, 'digi_pwyw', true ) || 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) ) {
+		// One price, and not a subscription: a renewal never charges an amount named once.
+		if ( ! get_post_meta( $product_id, 'digi_pwyw', true ) || 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) || get_post_meta( $product_id, 'digi_subscription_enabled', true ) ) {
 			return null;
 		}
 		$min       = max( 0, round( (float) get_post_meta( $product_id, 'digi_pwyw_min', true ), 2 ) );
 		$suggested = max( $min, round( (float) get_post_meta( $product_id, 'digi_pwyw_suggested', true ), 2 ) );
 		$price     = null === $chosen || '' === $chosen ? $suggested : min( 999999.99, max( $min, round( (float) $chosen, 2 ) ) );
 
-		/**
-		 * Smallest amount a card payment may charge, in the store currency.
-		 *
-		 * @param float $minimum Amount.
-		 */
-		$card_minimum = (float) apply_filters( 'digicommerce_minimum_charge', 0.5 );
+		$card_minimum = $this->minimum_charge();
 		if ( $price > 0 && $price < $card_minimum ) {
 			$price = $card_minimum;
 		}
@@ -2588,6 +2593,47 @@ class DigiCommerce_Checkout {
 			'suggested' => $suggested,
 			'price'     => $price,
 		);
+	}
+
+	/**
+	 * Smallest amount a card payment may charge in the store currency, from the minimums Stripe lists.
+	 *
+	 * @return float
+	 */
+	public function minimum_charge() {
+		$minimums = array(
+			'AUD' => 0.5,
+			'BRL' => 0.5,
+			'CAD' => 0.5,
+			'CHF' => 0.5,
+			'CZK' => 15,
+			'DKK' => 2.5,
+			'EUR' => 0.5,
+			'GBP' => 0.3,
+			'HKD' => 4,
+			'HUF' => 175,
+			'INR' => 0.5,
+			'JPY' => 50,
+			'MXN' => 10,
+			'MYR' => 2,
+			'NOK' => 3,
+			'NZD' => 0.5,
+			'PLN' => 2,
+			'RON' => 2,
+			'SEK' => 3,
+			'SGD' => 0.5,
+			'THB' => 10,
+			'USD' => 0.5,
+		);
+		$currency = strtoupper( (string) DigiCommerce()->get_option( 'currency', 'USD' ) );
+
+		/**
+		 * Smallest amount a card payment may charge, in the store currency.
+		 *
+		 * @param float  $minimum  Amount.
+		 * @param string $currency Store currency.
+		 */
+		return (float) apply_filters( 'digicommerce_minimum_charge', $minimums[ $currency ] ?? 0.5, $currency );
 	}
 
 	/**

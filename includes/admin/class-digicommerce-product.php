@@ -770,14 +770,36 @@ class DigiCommerce_Product {
 				esc_html__( 'Also send me news by email', 'digicommerce' )
 			);
 		}
+		// Its own script, so the form works wherever the add to cart block shows it.
+		wp_enqueue_script( 'digicommerce-free-email', DIGICOMMERCE_PLUGIN_URL . 'assets/js/front/free-email.js', array(), DIGICOMMERCE_VERSION, true );
 		return sprintf(
-			'<form class="digicommerce-free-email" data-product="%1$d"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><div class="digicommerce-free-email__message" role="status"></div></form>',
+			'<form class="digicommerce-free-email" method="post" data-product="%1$d" data-ajax="%6$s" data-error="%7$s"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><div class="digicommerce-free-email__message" role="status"></div></form>',
 			(int) $product_id,
 			esc_attr( wp_create_nonce( 'digicommerce_free_for_email' ) ),
 			esc_html__( 'Your email, where the download link goes', 'digicommerce' ),
 			$consent,
-			esc_html__( 'Send it to me', 'digicommerce' )
+			esc_html__( 'Send it to me', 'digicommerce' ),
+			esc_url( admin_url( 'admin-ajax.php' ) ),
+			esc_attr__( 'The link could not be sent. Try again in a moment.', 'digicommerce' )
 		);
+	}
+
+	/**
+	 * Price shown for a product sold at the buyer's price, in place of its regular price; empty for a fixed price.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string HTML.
+	 */
+	public function named_price_html( $product_id ) {
+		$named = DigiCommerce_Checkout::instance()->chosen_price( $product_id );
+		if ( ! $named ) {
+			return '';
+		}
+		$text = $named['min'] > 0
+			/* translators: %s: minimum price */
+			? sprintf( __( 'Name your price, %s or more', 'digicommerce' ), wp_strip_all_tags( $this->format_price( $named['min'] ) ) )
+			: __( 'Name your price', 'digicommerce' );
+		return '<span class="digicommerce-named-price">' . esc_html( $text ) . '</span>';
 	}
 
 	/**

@@ -110,7 +110,8 @@ class DigiCommerce_Products_Grid_Block {
 
 								<?php if ( $show_price && $product_instance ) : ?>
 									<div class="digicommerce-products-grid__product-price">
-										<?php echo wp_kses_post( self::render_price( $price_mode, $single_price, $sale_price, $price_variations, $product_instance ) ); ?>
+										<?php $named = $product_instance->named_price_html( $product_id ); ?>
+										<?php echo wp_kses_post( '' !== $named ? $named : self::render_price( $price_mode, $single_price, $sale_price, $price_variations, $product_instance ) ); ?>
 									</div>
 								<?php endif; ?>
 
