@@ -140,7 +140,9 @@ class DigiCommerce_Stripe_Webhook {
 					break;
 
 				case 'customer.subscription.paused':
+				case 'customer.subscription.resumed':
 				case 'customer.subscription.updated':
+				case 'customer.subscription.deleted':
 					if ( class_exists( 'DigiCommerce_Pro' ) ) {
 						$this->handle_subscription_update_event( $event );
 					}
@@ -503,6 +505,41 @@ class DigiCommerce_Stripe_Webhook {
 					DigiCommerce_Orders::instance()->extend_licenses( $order_ids, $next_payment );
 				}
 
+				// A renewal leaves the same trace as a PayPal renewal, once per invoice even when Stripe sends the event again.
+				if ( 'subscription_create' !== ( $invoice->billing_reason ?? '' ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_subscription_meta WHERE subscription_id = %d AND meta_key = 'payment_transaction' AND meta_value LIKE %s LIMIT 1", $subscription_id, '%' . $wpdb->esc_like( '"' . $invoice->id . '"' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$wpdb->prefix . 'digicommerce_subscription_meta',
+						array(
+							'subscription_id' => $subscription_id,
+							'meta_key'        => 'payment_transaction', // phpcs:ignore WordPress.DB.SlowDBQuery
+							'meta_value'      => wp_json_encode( // phpcs:ignore WordPress.DB.SlowDBQuery
+								array(
+									'transaction_id' => $invoice->id,
+									'amount'         => DigiCommerce_Stripe::instance()->convert_from_cents( (int) $invoice->amount_paid ),
+									'date'           => current_time( 'mysql' ),
+									'status'         => 'completed',
+								)
+							),
+							'date_created'    => current_time( 'mysql' ),
+						),
+						array( '%d', '%s', '%s', '%s' )
+					);
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$wpdb->prefix . 'digicommerce_subscription_meta',
+						array(
+							'subscription_id' => $subscription_id,
+							'meta_key'        => 'note', // phpcs:ignore WordPress.DB.SlowDBQuery
+							'meta_value'      => sprintf( // phpcs:ignore WordPress.DB.SlowDBQuery
+								// translators: %s is the next payment date.
+								__( 'Subscription payment received. License expiration extended to %s', 'digicommerce' ),
+								$next_payment
+							),
+							'date_created'    => current_time( 'mysql' ),
+						),
+						array( '%d', '%s', '%s', '%s' )
+					);
+				}
+
 				do_action( 'digicommerce_subscription_payment_success', $subscription_id );
 			} else {
 				do_action( 'digicommerce_subscription_payment_failed', $subscription_id );
@@ -537,26 +574,34 @@ class DigiCommerce_Stripe_Webhook {
 				)
 			);
 
+			$previous = $subscription_id ? $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
 			// A subscription in the trash is left alone: Stripe events never bring it back.
-			if ( ! $subscription_id || 'trash' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( ! $previous || 'trash' === $previous ) {
 				return;
 			}
 
-			$data = array( 'date_modified' => current_time( 'mysql' ) );
+			$data   = array( 'date_modified' => current_time( 'mysql' ) );
+			$status = (string) $subscription->status;
 
-			if ( 'customer.subscription.paused' === $event->type ) {
+			if ( 'canceled' === $status || 'customer.subscription.deleted' === $event->type ) {
+				$data['status'] = 'cancelled';
+			} elseif ( in_array( $status, array( 'unpaid', 'incomplete_expired' ), true ) ) {
+				// Stripe stopped retrying the renewal.
+				$data['status'] = 'expired';
+			} elseif ( 'paused' === $status || ! empty( $subscription->pause_collection ) ) {
+				// A pause from the shop keeps the Stripe status active and sets pause_collection.
 				$data['status'] = 'paused';
-			} else {
+			} elseif ( in_array( $status, array( 'active', 'trialing' ), true ) ) {
+				$data['status'] = 'active';
+			}
+			// past_due keeps the shop status while Stripe retries the payment.
+
+			// The date moves only with a paid or trial period, so an unpaid renewal still shows the date it was due.
+			if ( in_array( $status, array( 'active', 'trialing' ), true ) ) {
 				$period_end = $this->period_end( $subscription );
 				if ( $period_end ) {
 					$data['next_payment'] = gmdate( 'Y-m-d H:i:s', $period_end );
-				}
-
-				// Update status based on Stripe status
-				if ( 'active' === $subscription->status ) {
-					$data['status'] = 'active';
-				} elseif ( 'canceled' === $subscription->status ) {
-					$data['status'] = 'cancelled';
 				}
 			}
 
@@ -567,6 +612,15 @@ class DigiCommerce_Stripe_Webhook {
 				array_fill( 0, count( $data ), '%s' ),
 				array( '%d' )
 			);
+
+			// An end decided at Stripe (its dashboard, or retries that failed) ends what the subscription gave, like a cancellation in the shop.
+			if ( isset( $data['status'] ) && $data['status'] !== $previous ) {
+				if ( 'cancelled' === $data['status'] ) {
+					do_action( 'digicommerce_subscription_cancelled', $subscription_id );
+				} elseif ( 'expired' === $data['status'] ) {
+					do_action( 'digicommerce_subscription_expired', $subscription_id );
+				}
+			}
 
 			do_action( 'digicommerce_subscription_updated', $subscription_id, $subscription->status );
 
