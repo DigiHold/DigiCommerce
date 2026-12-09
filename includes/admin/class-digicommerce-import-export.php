@@ -1287,7 +1287,13 @@ class DigiCommerce_Import_Export {
 		}
 		
 		$filename = sanitize_file_name( $attachment_data['filename'] );
-		$mime_type = sanitize_text_field( $attachment_data['mime_type'] );
+
+		// Only file types this site accepts in its media library, never a script.
+		$type = wp_check_filetype( $filename );
+		if ( empty( $type['type'] ) ) {
+			return false;
+		}
+		$mime_type = $type['type'];
 		
 		// Check if attachment already exists by filename
 		$existing_attachment = $this->get_attachment_by_filename( $filename );
@@ -1295,21 +1301,19 @@ class DigiCommerce_Import_Export {
 			return $existing_attachment->ID;
 		}
 		
-		// Prepare file data
-		$upload_dir = wp_upload_dir();
-		$file_path = $upload_dir['path'] . '/' . $filename;
-		
 		// Decode base64 data
-		$file_data = base64_decode( $attachment_data['file_data'] );
+		$file_data = base64_decode( $attachment_data['file_data'] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Files travel base64 encoded in the export.
 		if ( ! $file_data ) {
 			return false;
 		}
-		
-		// Save file to uploads directory
-		$file_saved = file_put_contents( $file_path, $file_data );
-		if ( ! $file_saved ) {
+
+		// WordPress writes it, with a unique name and the checks of a normal upload.
+		$saved = wp_upload_bits( $filename, null, $file_data );
+		if ( ! empty( $saved['error'] ) ) {
 			return false;
 		}
+		$file_path = $saved['file'];
+		$filename  = wp_basename( $file_path );
 		
 		// Prepare attachment data
 		$attachment = array(
@@ -1317,7 +1321,7 @@ class DigiCommerce_Import_Export {
 			'post_title' => sanitize_text_field( $attachment_data['title'] ),
 			'post_status' => 'inherit',
 			'post_parent' => $parent_id,
-			'guid' => $upload_dir['url'] . '/' . $filename,
+			'guid' => $saved['url'],
 		);
 		
 		// Insert attachment
@@ -1328,8 +1332,7 @@ class DigiCommerce_Import_Export {
 		
 		// Generate metadata
 		require_once( ABSPATH . 'wp-admin/includes/image.php' );
-		$attachment_data = wp_generate_attachment_metadata( $attachment_id, $file_path );
-		wp_update_attachment_metadata( $attachment_id, $attachment_data );
+		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $file_path ) );
 		
 		// Set alt text if available
 		if ( ! empty( $attachment_data['alt'] ) ) {
