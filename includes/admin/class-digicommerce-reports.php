@@ -679,7 +679,7 @@ class DigiCommerce_Reports {
 	 */
 	public function get_coupon_usage_stats( $start_date = null, $end_date = null ) {
 		// Use Pro Coupons class instance
-		if ( class_exists( 'DigiCommerce_Pro' ) && DigiCommerce()->get_option( 'enable_coupon_code', false ) ) {
+		if ( class_exists( 'DigiCommerce_Pro_Coupons' ) ) {
 			return DigiCommerce_Pro_Coupons::instance()->get_coupon_usage_stats( $start_date, $end_date );
 		}
 		return array();
@@ -693,7 +693,7 @@ class DigiCommerce_Reports {
 	 */
 	public function get_subscription_stats( $start_date = null, $end_date = null ) {
 		// Use Pro Subscriptions class instance
-		if ( class_exists( 'DigiCommerce_Pro' ) && DigiCommerce()->get_option( 'enable_subscriptions', false ) ) {
+		if ( class_exists( 'DigiCommerce_Pro_Subscriptions' ) ) {
 			return DigiCommerce_Pro_Subscriptions::instance()->get_subscription_stats( $start_date, $end_date );
 		}
 		return array();
