@@ -387,6 +387,8 @@ class DigiCommerce_Orders {
 								'subscription_period'     => $item['subscription_period'],
 								'subscription_free_trial' => $item['subscription_free_trial'],
 								'subscription_signup_fee' => $item['subscription_signup_fee'],
+								// An upgrade carries the full price its renewals charge.
+								'meta'                    => $item['meta'] ?? array(),
 							)
 						);
 					}
