@@ -47,8 +47,10 @@ const { chromium } = require('playwright');
 	await fill('#billing_state', 'IDF');
 	await page.evaluate(({ country, vat }) => {
 		const select = document.getElementById('country');
-		select.value = country;
-		select.dispatchEvent(new Event('change', { bubbles: true }));
+		if (select) {
+			select.value = country;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		}
 		const number = document.getElementById('vat_number');
 		if (number && vat) {
 			number.value = vat;

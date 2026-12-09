@@ -46,10 +46,13 @@ const { chromium } = require('playwright');
 	const [popup] = await Promise.all([page.waitForEvent('popup', { timeout: 30000 }), button.click()]);
 	const opened = Date.now();
 	await popup.waitForLoadState('domcontentloaded');
-	await popup.locator('#email').fill(process.env.PAYPAL_EMAIL, { timeout: 60000 });
-	await popup.locator('#btnNext').click().catch(() => {});
-	await popup.locator('#password').fill(process.env.PAYPAL_PASSWORD, { timeout: 30000 });
-	await popup.locator('#btnLogin').click();
+	if (process.env.POPSHOT) await popup.waitForTimeout(8000).then(() => popup.screenshot({ path: process.env.POPSHOT })).then(() => console.error('POPUP', popup.url().slice(0, 120)));
+	// PayPal changes its login screen from time to time: the fields are found by type, the buttons by their words.
+	await popup.locator('#email, input[type="email"], input[name="login_email"], input[autocomplete="username"]').first().fill(process.env.PAYPAL_EMAIL, { timeout: 60000 });
+	await popup.locator('#email, input[type="email"], input[name="login_email"], input[autocomplete="username"]').first().press('Enter');
+	if (process.env.POPSHOT) await popup.waitForTimeout(6000).then(() => popup.screenshot({ path: process.env.POPSHOT.replace('.png', '-2.png') })).then(async () => console.error('INPUTS', (await popup.locator('input:visible').evaluateAll((l) => l.map((i) => i.type + '#' + i.id + '@' + i.name))).join(' '), 'BUTTONS', (await popup.locator('button:visible').allInnerTexts()).join(' | ').slice(0, 200)));
+	await popup.locator('#password, input[type="password"]').first().fill(process.env.PAYPAL_PASSWORD, { timeout: 30000 });
+	await popup.locator('#password, input[type="password"]').first().press('Enter');
 	// The sandbox page may come in French, behind its own cookie question.
 	await popup.locator('#acceptAllButton, button:text-is("Accepter"), button:text-is("Accept")').first().click({ timeout: 8000 }).catch(() => {});
 	const approve = popup.locator('[data-testid="submit-button-initial"], #payment-submit-btn, #confirmButtonTop, button:has-text("Accepter et"), button:has-text("Complete Purchase"), button:has-text("Pay Now"), button:has-text("Agree & Subscribe"), button:has-text("Continue")').first();
