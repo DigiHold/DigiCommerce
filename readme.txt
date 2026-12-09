@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -312,6 +312,17 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.2.1 - December 9, 2026 =
+* Updated: A subscription order now records what the buyer paid that day, which is nothing during a free trial, and the subscription keeps the price it renews at.
+* Updated: The checkout page shows what a subscription costs today, then its renewal price, the same amount the card or PayPal pays.
+* Updated: PayPal now charges a signup fee together with the first period, as Stripe does, so both send the same amount on the same days.
+* Added: With DigiCommerce Pro 1.2.1, each paid renewal from Stripe or PayPal becomes an order, so your orders and reports show the money of every period.
+* Fixed: With a signup fee and no free trial, the checkout page showed the fee alone while the buyer paid the fee and the first period.
+* Fixed: A coupon that covered the whole signup fee made PayPal charge the first period in full.
+* Fixed: A refund of the first PayPal payment of a subscription now takes that payment and never a later one.
+* Fixed: The credit of a license upgrade counts what was paid for the period, never the signup fee.
+* Note: Orders placed before 1.2.1 keep the amounts they show.
 
 = 1.2.0 - December 9, 2026 =
 * Added: Buyers can name their price on a product, above a minimum you set, and a choice of 0 gets the product without a card.
