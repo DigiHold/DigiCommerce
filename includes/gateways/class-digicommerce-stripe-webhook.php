@@ -498,14 +498,8 @@ class DigiCommerce_Stripe_Webhook {
 				);
 
 				if ( ! empty( $order_ids ) ) {
-					// Update all licenses associated with these orders
-					$order_ids_placeholders = implode( ',', array_fill( 0, count( $order_ids ), '%d' ) );
-					$query_params = array_merge(
-						array( $next_payment, 'active', current_time( 'mysql' ) ),
-						$order_ids
-					);
-
-					$result2 = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}digicommerce_licenses SET expires_at = %s, status = %s, date_modified = %s WHERE order_id IN ($order_ids_placeholders)", $query_params ) ); // phpcs:ignore
+					// Licenses of these orders and licenses upgraded by them follow the renewal; a revoked license stays revoked.
+					DigiCommerce_Orders::instance()->extend_licenses( $order_ids, $next_payment );
 				}
 
 				do_action( 'digicommerce_subscription_payment_success', $subscription_id );

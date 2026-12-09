@@ -923,6 +923,39 @@ class DigiCommerce_Orders {
 	}
 
 	/**
+	 * Moves the expiry of the licenses bought or upgraded by some orders, after a renewal was paid.
+	 *
+	 * @param int[]  $order_ids Orders of the renewed subscription.
+	 * @param string $expires   New expiry date.
+	 */
+	public function extend_licenses( $order_ids, $expires ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'digicommerce_licenses';
+		if ( empty( $order_ids ) || $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return;
+		}
+		$order_ids = array_map( 'intval', $order_ids );
+
+		// Upgraded licenses keep their first order and list the upgrade orders as JSON.
+		$like = array();
+		foreach ( $order_ids as $order_id ) {
+			$like[] = $wpdb->prepare( 'upgrade_orders LIKE %s', '%' . $wpdb->esc_like( (string) $order_id ) . '%' );
+		}
+		$rows = $wpdb->get_results( "SELECT id, order_id, upgrade_orders FROM {$table} WHERE order_id IN (" . implode( ',', $order_ids ) . ') OR ' . implode( ' OR ', $like ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- IDs are integers, the LIKE parts are prepared.
+
+		$ids = array();
+		foreach ( $rows as $row ) {
+			$upgrades = json_decode( (string) $row['upgrade_orders'], true );
+			if ( in_array( (int) $row['order_id'], $order_ids, true ) || array_intersect( $order_ids, array_map( 'intval', is_array( $upgrades ) ? $upgrades : array() ) ) ) {
+				$ids[] = (int) $row['id'];
+			}
+		}
+		if ( $ids ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET expires_at = %s, status = 'active', date_modified = %s WHERE id IN (" . implode( ',', $ids ) . ") AND status <> 'revoked'", $expires, current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- IDs are integers.
+		}
+	}
+
+	/**
 	 * Update order status
 	 *
 	 * @param int    $order_id Order ID.
