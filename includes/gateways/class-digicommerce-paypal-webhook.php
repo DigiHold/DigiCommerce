@@ -155,6 +155,12 @@ class DigiCommerce_PayPal_Webhook {
 					$processing_result = $this->process_subscription_payment_failed( $event );
 					break;
 
+				case 'CUSTOMER.DISPUTE.CREATED':
+				case 'CUSTOMER.DISPUTE.UPDATED':
+				case 'CUSTOMER.DISPUTE.RESOLVED':
+					$processing_result = $this->process_dispute( $event );
+					break;
+
 				default:
 					// Not an error, just not a handled event type
 			}
@@ -771,6 +777,53 @@ class DigiCommerce_PayPal_Webhook {
 		} catch ( Exception $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * A PayPal dispute on a payment of the shop: noted on its order, and handed to DigiCommerce Pro.
+	 *
+	 * @param object $event The webhook event.
+	 * @return bool
+	 */
+	private function process_dispute( $event ) {
+		global $wpdb;
+		$dispute = $event->resource ?? null;
+		$capture = (string) ( $dispute->disputed_transactions[0]->seller_transaction_id ?? '' );
+		if ( '' === $capture ) {
+			return true;
+		}
+		$order_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT order_id FROM {$wpdb->prefix}digicommerce_order_meta WHERE meta_key IN ('_paypal_capture_id', '_paypal_sale_id') AND meta_value = %s AND order_id > 0 LIMIT 1", $capture ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( ! $order_id ) {
+			return true;
+		}
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_paypal_dispute_id'", $order_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_paypal_dispute_id', 'meta_value' => (string) ( $dispute->dispute_id ?? '' ) ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+		}
+		// A note when the status changes; PayPal sending the same event again adds nothing.
+		$status = (string) ( $dispute->status ?? '' );
+		if ( $status !== (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_dispute_status'", $order_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->delete( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+			$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status', 'meta_value' => $status ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+			DigiCommerce_Orders::instance()->add_order_note(
+				$order_id,
+				sprintf(
+					/* translators: 1: dispute status, 2: reason */
+					__( 'PayPal dispute: %1$s (reason: %2$s).', 'digicommerce' ),
+					strtolower( str_replace( '_', ' ', $status ) ),
+					strtolower( str_replace( '_', ' ', (string) ( $dispute->reason ?? '' ) ) )
+				)
+			);
+		}
+
+		/**
+		 * A dispute was opened, changed or closed on an order paid with PayPal.
+		 *
+		 * @param object $dispute  PayPal dispute.
+		 * @param int    $order_id Order ID.
+		 * @param string $type     PayPal event type.
+		 */
+		do_action( 'digicommerce_paypal_dispute', $dispute, $order_id, (string) ( $event->event_type ?? '' ) );
+		return true;
 	}
 
 	/**

@@ -132,6 +132,12 @@ class DigiCommerce_Stripe_Webhook {
 					$this->handle_refund_event( $event );
 					break;
 
+				case 'charge.dispute.created':
+				case 'charge.dispute.updated':
+				case 'charge.dispute.closed':
+					$this->handle_dispute_event( $event );
+					break;
+
 				case 'invoice.payment_succeeded':
 				case 'invoice.payment_failed':
 					if ( class_exists( 'DigiCommerce_Pro' ) ) {
@@ -625,6 +631,52 @@ class DigiCommerce_Stripe_Webhook {
 		} catch ( Exception $e ) {
 			throw $e;
 		}
+	}
+
+	/**
+	 * A dispute on a payment of the shop: noted on its order, and handed to DigiCommerce Pro, which prepares the evidence.
+	 *
+	 * @param object $event Stripe webhook event object.
+	 */
+	private function handle_dispute_event( $event ) {
+		global $wpdb;
+		$dispute = $event->data->object;
+		$intent  = (string) ( $dispute->payment_intent ?? '' );
+		if ( '' === $intent ) {
+			return;
+		}
+		$order_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT order_id FROM {$wpdb->prefix}digicommerce_order_meta WHERE meta_key IN ('_stripe_payment_intent_id', '_stripe_initial_payment_intent_id') AND meta_value = %s AND order_id > 0 LIMIT 1", $intent ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( ! $order_id ) {
+			return;
+		}
+
+		$orders = DigiCommerce_Orders::instance();
+		$known  = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_dispute_status'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( (string) $known !== (string) $dispute->status ) {
+			$wpdb->delete( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+			$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_dispute_status', 'meta_value' => (string) $dispute->status ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+			if ( ! $known ) {
+				$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => $order_id, 'meta_key' => '_stripe_dispute_id', 'meta_value' => (string) $dispute->id ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+			}
+			$orders->add_order_note(
+				$order_id,
+				sprintf(
+					/* translators: 1: dispute status, 2: reason given by the bank */
+					__( 'Card dispute in Stripe: %1$s (reason: %2$s).', 'digicommerce' ),
+					str_replace( '_', ' ', (string) $dispute->status ),
+					str_replace( '_', ' ', (string) ( $dispute->reason ?? '' ) )
+				)
+			);
+		}
+
+		/**
+		 * A dispute was opened, changed or closed on an order paid with Stripe.
+		 *
+		 * @param object $dispute  Stripe dispute.
+		 * @param int    $order_id Order ID.
+		 * @param string $type     Stripe event type.
+		 */
+		do_action( 'digicommerce_stripe_dispute', $dispute, $order_id, $event->type );
 	}
 
 	/**
