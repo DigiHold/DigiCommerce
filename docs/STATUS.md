@@ -48,7 +48,14 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - Free 1.1.0 on WordPress.org (SVN revision 3849695). Pro 1.1.0 on digihold.me: product 18 serves the new `digicommerce-pro.zip` (6,611,050 bytes, plugin folder at its root), version 1.1.0 on top of `digi_files[0].versions` with the whole changelog. Backups of the 1.0.5 zip and both metas: `/root/backup-2026-12-07-commerce-consent-1.1.0/` on the server.
 - The coach demo store sees Pro 1.1.0 through its license and receives this exact zip. The five demo stores and digihold.me were not updated by hand: the nightly `wp-maintenance.sh` (04:30) runs `plugin update --all`. digihold.me cannot update its own Pro through the license, so its Pro needs `sudo -u digihold wp plugin install <zip> --force` when the owner wants it; until then it runs free 1.1.0 with Pro 1.0.5, a pair tested here (the Pro tabs ask for the update, every setting keeps working).
 
+## Released (2026-12-09)
+
+- Free 1.2.0 on WordPress.org (SVN revision 3856854, tag 1.2.0, 857 files, Plugin Check without errors). Pro 1.2.0 on digihold.me: product 18 serves the new `digicommerce-pro.zip` (6,757,170 bytes), version 1.2.0 on top of `digi_files[0].versions` with the whole changelog, tested 7.2. Backups (database, both plugins, the 1.1.1 product zip): `/root/backup-2026-12-09-digicommerce-1.2.0/` on the server.
+- digihold.me runs free and Pro 1.2.0 (installed from the zips); module tables at 1.2.0; Apple Pay, Google Pay and Link active on digihold.me in live and test; the live checkout loads the Payment Element and shows the refusal of a test card without creating anything; license verify and updates answer from a demo store. The seven digidemo stores run 1.2.0, updated through WordPress.org and their license.
+- Ten documentation pages published under `digihold.me/docs/digicommerce/` from `docs/site-documentation.txt`.
+
 ## Next
 
-- Pro 1.1.1 (same day): the program, lesson and quiz pages print the header and footer template parts of block themes (`DigiCommerce_Pro_Programs_CPT::page_header()` and `page_footer()`), `get_header()` on classic themes. Product 18 serves it, the 1.1.0 zip is kept in the backup folder.
-- Offer the owner: the list screens (orders, coupons, subscriptions, license keys, reviews, affiliates, students, bookings) and the product editor boxes in the new look; the request reads of the product metaboxes left without `wp_unslash()` on purpose (`update_post_meta()` unslashes again).
+- A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
+- Decisions for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected), trial orders recorded at the full price, renewals that create no order.
+- Offer the owner: the list screens and the product editor boxes in the new look.
