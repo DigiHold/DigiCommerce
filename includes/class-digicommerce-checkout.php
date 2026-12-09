@@ -948,27 +948,18 @@ class DigiCommerce_Checkout {
 
 			global $wpdb;
 
-			// Get the original order amount from completed order
-			$original_payment = $wpdb->get_var( $wpdb->prepare( "SELECT subtotal FROM {$wpdb->prefix}digicommerce_orders WHERE id = %d AND status = 'completed'", $license['order_id'] ) ); // phpcs:ignore
-
-			// Get upgrade order IDs from the upgrade_orders column
+			// What was paid for this product, in the first order and each upgrade, without the other products of those orders and after their discount.
 			$upgrade_orders = ! empty( $license['upgrade_orders'] ) ? json_decode( $license['upgrade_orders'], true ) : array();
+			$paid_orders    = array_merge( array( (int) $license['order_id'] ), array_map( 'intval', is_array( $upgrade_orders ) ? $upgrade_orders : array() ) );
+			$total_paid     = (float) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					"SELECT SUM( i.price - i.discount_amount ) FROM {$wpdb->prefix}digicommerce_order_items i JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = i.order_id WHERE o.status = 'completed' AND i.product_id = %d AND i.order_id IN (" . implode( ',', $paid_orders ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Order IDs are integers.
+					$license['product_id']
+				)
+			);
 
-			// Get all completed upgrade payments using the upgrade_orders IDs
-			$upgrade_payments = array();
-			if ( ! empty( $upgrade_orders ) ) {
-				$upgrade_payments = $wpdb->get_col( "SELECT subtotal FROM {$wpdb->prefix}digicommerce_orders WHERE id IN ( " . implode(',', array_map( 'intval', $upgrade_orders ) ) . " ) AND status = 'completed'" ); // phpcs:ignore
-			}
-
-			$all_payments = array_merge( [ $original_payment ], $upgrade_payments ); // phpcs:ignore
-
-			// Calculate total amount paid from completed orders
-			$total_paid = array_sum( array_map( 'floatval', $all_payments ) );
-
-			// Get target variation price
-			$upgrade_price = ! empty( $target_variation['salePrice'] ) ?
-				floatval( $target_variation['salePrice'] ) :
-				floatval( $target_variation['price'] );
+			// Get target variation price, the sale price only when it is lower.
+			$upgrade_price = $this->pick_price( $target_variation['price'] ?? 0, $target_variation['salePrice'] ?? 0 );
 
 			// Calculate final price with proration considering total paid
 			$final_price = $selected_path['prorate'] ?
@@ -983,6 +974,9 @@ class DigiCommerce_Checkout {
 					$final_price -= floatval( $selected_path['discount_amount'] );
 				}
 			}
+
+			// An upgrade never costs less than nothing.
+			$final_price = max( 0, round( $final_price, 2 ) );
 
 			// Get target variation subscription details
 			$is_subscription = ! empty( $target_variation['subscription_enabled'] );
