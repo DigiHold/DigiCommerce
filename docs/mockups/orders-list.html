@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce orders (mockup)</title>
+<link rel="stylesheet" href="wp-chrome.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="orders.css">
+</head>
+<body>
+
+<div class="wpmock-bar"><span>W</span><span>My store</span><span>Howdy, admin</span></div>
+<ul class="wpmock-menu">
+	<li>Dashboard</li>
+	<li>Posts</li>
+	<li>Media</li>
+	<li>Pages</li>
+	<li class="is-open">DigiCommerce</li>
+	<li class="is-sub">Settings</li>
+	<li class="is-sub is-current">Orders</li>
+	<li class="is-sub">Reports</li>
+	<li class="is-sub">Import and export</li>
+	<li class="is-sub">License</li>
+	<li>Products</li>
+	<li>Appearance</li>
+	<li>Plugins</li>
+	<li>Users</li>
+</ul>
+
+<div class="wpmock-content">
+<div class="wrap digicommerce-admin-wrap">
+
+	<header class="digicommerce-header">
+		<div class="digicommerce-header-logo"><img src="logo.svg" alt="DigiCommerce"></div>
+		<nav class="digicommerce-header-nav" aria-label="DigiCommerce screens">
+			<a href="#">Settings</a>
+			<a href="#" class="is-current" aria-current="page">Orders</a>
+			<a href="#">Reports</a>
+			<a href="#">Import and export</a>
+			<a href="#">License</a>
+		</nav>
+		<div class="digicommerce-header-help">
+			<a href="#">Documentation</a>
+			<a href="#">Support</a>
+		</div>
+	</header>
+
+	<div class="digicommerce-sheet digicommerce-list">
+
+		<div class="digicommerce-list-head">
+			<h1>Orders</h1>
+			<details class="digicommerce-menu">
+				<summary class="digicommerce-button-secondary">Export</summary>
+				<div class="digicommerce-menu-list">
+					<a href="#">Orders as a CSV file</a>
+					<a href="#">Customers as a CSV file</a>
+				</div>
+			</details>
+		</div>
+
+		<div class="digicommerce-list-bar">
+			<ul class="digicommerce-list-views">
+				<li><a href="#" class="is-current" aria-current="page">All <span>196</span></a></li>
+				<li><a href="#">Completed <span>181</span></a></li>
+				<li><a href="#">Processing <span>1</span></a></li>
+				<li><a href="#">Refunded <span>12</span></a></li>
+				<li><a href="#">Cancelled <span>2</span></a></li>
+			</ul>
+			<input type="search" class="digicommerce-list-search" placeholder="Search by order, name or email" aria-label="Search orders">
+		</div>
+
+		<div class="digicommerce-list-bulk" hidden>
+			<span class="digicommerce-list-selected">2 selected</span>
+			<button type="button" class="digicommerce-link-button">Mark completed</button>
+			<button type="button" class="digicommerce-link-button">Refund</button>
+			<button type="button" class="digicommerce-link-button">Move to trash</button>
+			<button type="button" class="digicommerce-link-button is-quiet">Clear</button>
+		</div>
+
+
+
+		<table class="digicommerce-table">
+			<colgroup>
+				<col class="is-check"><col class="is-order"><col class="is-product"><col class="is-customer"><col class="is-date"><col class="is-payment"><col class="is-status"><col class="is-total">
+			</colgroup>
+			<thead>
+				<tr>
+					<th><input type="checkbox" aria-label="Select all orders"></th>
+					<th>Order</th>
+					<th>Product</th>
+					<th>Customer</th>
+					<th>Date</th>
+					<th>Payment</th>
+					<th>Status</th>
+					<th>Total</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0196"></td>
+					<td><a href="#" class="digicommerce-order-link">#0196</a></td>
+					<td class="is-product-cell is-quiet">DigiCommerce Pro, 1 site</td>
+					<td>Claire Martin</td>
+					<td class="is-hide-phone">Dec 9 <span class="is-time">14:32</span></td>
+					<td class="is-hide-phone is-quiet">Stripe</td>
+					<td><span class="digicommerce-status is-completed">Completed</span></td>
+					<td class="is-figure">$70.80</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0195"></td>
+					<td><a href="#" class="digicommerce-order-link">#0195</a></td>
+					<td class="is-product-cell is-quiet">DigiBundle, 10 sites</td>
+					<td>Jonas Weber</td>
+					<td class="is-hide-phone">Dec 9 <span class="is-time">11:05</span></td>
+					<td class="is-hide-phone is-quiet">Stripe</td>
+					<td><span class="digicommerce-status is-completed">Completed</span></td>
+					<td class="is-figure">$129.00</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0194"></td>
+					<td><a href="#" class="digicommerce-order-link">#0194</a></td>
+					<td class="is-product-cell is-quiet">DigiCommerce Pro, 1 site</td>
+					<td>Marcus Reed</td>
+					<td class="is-hide-phone">Dec 8 <span class="is-time">22:47</span></td>
+					<td class="is-hide-phone is-quiet">PayPal</td>
+					<td><span class="digicommerce-status is-processing">Processing</span></td>
+					<td class="is-figure">$59.00</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0193"></td>
+					<td><a href="#" class="digicommerce-order-link">#0193</a></td>
+					<td class="is-product-cell is-quiet">Renewal of SUB-0031</td>
+					<td>Sofia Rossi</td>
+					<td class="is-hide-phone">Dec 8 <span class="is-time">09:12</span></td>
+					<td class="is-hide-phone is-quiet">Stripe</td>
+					<td><span class="digicommerce-status is-completed">Completed</span></td>
+					<td class="is-figure">$72.57</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0192"></td>
+					<td><a href="#" class="digicommerce-order-link">#0192</a></td>
+					<td class="is-product-cell is-quiet">DigiFlash Pro, 1 site</td>
+					<td>Lucas Bernard</td>
+					<td class="is-hide-phone">Dec 7 <span class="is-time">18:20</span></td>
+					<td class="is-hide-phone is-quiet">Stripe</td>
+					<td><span class="digicommerce-status is-refunded">Refunded</span></td>
+					<td class="is-figure"><span class="is-strike">$58.80</span></td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0191"></td>
+					<td><a href="#" class="digicommerce-order-link">#0191</a></td>
+					<td class="is-product-cell is-quiet">WordPress security checklist</td>
+					<td>Emma Laurent</td>
+					<td class="is-hide-phone">Dec 7 <span class="is-time">16:03</span></td>
+					<td class="is-hide-phone is-quiet">Free</td>
+					<td><span class="digicommerce-status is-completed">Completed</span></td>
+					<td class="is-figure">$0.00</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0190"></td>
+					<td><a href="#" class="digicommerce-order-link">#0190</a></td>
+					<td class="is-product-cell is-quiet">DigiBundle, 500 sites</td>
+					<td>Noah Fischer</td>
+					<td class="is-hide-phone">Dec 6 <span class="is-time">10:41</span></td>
+					<td class="is-hide-phone is-quiet">PayPal</td>
+					<td><span class="digicommerce-status is-completed">Completed</span></td>
+					<td class="is-figure">$399.00</td>
+				</tr>
+				<tr>
+					<td><input type="checkbox" aria-label="Select order 0189"></td>
+					<td><a href="#" class="digicommerce-order-link">#0189</a></td>
+					<td class="is-product-cell is-quiet">DigiUpdates Pro, 10 sites</td>
+					<td>Chloé Dubois</td>
+					<td class="is-hide-phone">Dec 5 <span class="is-time">08:55</span></td>
+					<td class="is-hide-phone is-quiet">Stripe</td>
+					<td><span class="digicommerce-status is-cancelled">Cancelled</span></td>
+					<td class="is-figure is-quiet">$154.80</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<div class="digicommerce-list-foot">
+			<span>1 to 8 of 196 orders</span>
+			<div class="digicommerce-list-pages">
+				<a href="#" class="digicommerce-button-secondary" aria-label="Previous page" aria-disabled="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg></a>
+				<a href="#" class="digicommerce-button-secondary" aria-label="Next page"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>
+			</div>
+		</div>
+
+	</div>
+</div>
+</div>
+
+<script>
+// Mockup only: the bulk actions show once an order is selected.
+document.addEventListener('change', () => {
+	const n = document.querySelectorAll('tbody input[type=checkbox]:checked').length;
+	const bulk = document.querySelector('.digicommerce-list-bulk');
+	bulk.hidden = 0 === n;
+	document.querySelectorAll('tbody tr').forEach((row) => row.classList.toggle('is-selected', row.querySelector('input').checked));
+	bulk.querySelector('.digicommerce-list-selected').textContent = n + ' selected';
+});
+</script>
+</body>
+</html>

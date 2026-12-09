@@ -1,0 +1,680 @@
+/**
+ * DigiCommerce admin, list screens (orders first). Uses the tokens of admin.css only.
+ */
+
+.digicommerce-list {
+    overflow: hidden;
+}
+
+/* Title, one sentence, and the actions that act on the whole list. */
+.digicommerce-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: var(--da-pad) var(--da-pad) 0;
+
+    align-items: center;
+
+    h1 {
+        margin: 0;
+        padding: 0;
+        color: var(--da-ink);
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+}
+
+.digicommerce-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Statuses as underlined links, with their count. */
+.digicommerce-list-views {
+    display: flex;
+    gap: 24px;
+    margin: 16px 0 0;
+    padding: 0 var(--da-pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--da-line);
+    list-style: none;
+
+    li {
+        margin: 0;
+    }
+
+    a {
+        display: inline-flex;
+        gap: 6px;
+        align-items: baseline;
+        padding: 0 0 12px;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        color: var(--da-muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            color: var(--da-ink);
+        }
+
+        &.is-current {
+            border-bottom-color: var(--da-mark);
+            color: var(--da-ink);
+        }
+
+        span {
+            color: var(--da-muted);
+            font-size: 12.5px;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+}
+
+/* Search, bulk actions and pages, on one line above the table. */
+.digicommerce-list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 16px var(--da-pad);
+
+    .digicommerce-list-search {
+        flex: 0 1 300px;
+    }
+
+    .digicommerce-list-bulk {
+        display: flex;
+        gap: 8px;
+
+        select {
+            width: 170px;
+        }
+    }
+}
+
+.digicommerce-list-pages {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-inline-start: auto;
+    color: var(--da-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+
+    .digicommerce-button-secondary {
+        justify-content: center;
+        width: 32px;
+        padding: 0;
+    }
+
+    [aria-disabled="true"] {
+        color: #c4c4cc;
+        pointer-events: none;
+    }
+}
+
+/* The table: no box inside the box, a soft line between rows, figures on the right. */
+.digicommerce-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+
+    th {
+        padding: 10px 12px;
+        border-top: 1px solid var(--da-line);
+        border-bottom: 1px solid var(--da-line);
+        color: var(--da-muted);
+        font-size: 12.5px;
+        font-weight: 500;
+        text-align: start;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid var(--da-line-soft);
+        color: var(--da-text);
+        vertical-align: top;
+    }
+
+    th:first-child,
+    td:first-child {
+        width: 20px;
+        padding-inline-start: var(--da-pad);
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-inline-end: var(--da-pad);
+        text-align: end;
+    }
+
+    tbody tr:hover td {
+        background: var(--da-ground);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    input[type="checkbox"] {
+        margin: 2px 0 0;
+    }
+
+    .is-figure {
+        color: var(--da-ink);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .is-second {
+        display: block;
+        margin-top: 2px;
+        color: var(--da-muted);
+        font-size: 12.5px;
+    }
+
+    .digicommerce-order-link {
+        color: var(--da-ink);
+        font-weight: 600;
+        text-decoration: none;
+        font-variant-numeric: tabular-nums;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .is-strike {
+        color: var(--da-muted);
+        text-decoration: line-through;
+    }
+}
+
+/* A status is a word. Only what needs a look gets a colour. */
+.digicommerce-status {
+    color: var(--da-ink);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &.is-completed {
+        color: var(--da-text);
+        font-weight: 400;
+    }
+
+    &.is-processing {
+        color: var(--da-ink);
+        font-weight: 600;
+    }
+
+    &.is-refunded,
+    &.is-cancelled {
+        color: var(--da-muted);
+    }
+}
+
+.digicommerce-list-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 14px var(--da-pad);
+    border-top: 1px solid var(--da-line);
+    color: var(--da-muted);
+    font-size: 13px;
+}
+
+/* Phones: each order becomes a block of three lines. */
+@media screen and (max-width: 782px) {
+    .digicommerce-list-head,
+    .digicommerce-list-toolbar,
+    .digicommerce-list-foot {
+        padding-inline: 16px;
+    }
+
+    .digicommerce-list-views {
+        padding-inline: 16px;
+    }
+
+    .digicommerce-list-toolbar .digicommerce-list-search {
+        flex: 1 1 100%;
+    }
+
+    .digicommerce-list-pages {
+        margin-inline-start: 0;
+    }
+
+    .digicommerce-table {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: 24px 1fr auto;
+            gap: 2px 8px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--da-line-soft);
+        }
+
+        td {
+            padding: 0;
+            border: 0;
+            text-align: start;
+        }
+
+        td:first-child {
+            grid-column: 1;
+            grid-row: 1 / span 3;
+            padding: 0;
+        }
+
+        td:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        td:nth-child(3) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        td:nth-child(6) {
+            grid-column: 2 / span 2;
+            grid-row: 3;
+        }
+
+        td:last-child {
+            grid-column: 3;
+            grid-row: 1;
+            padding: 0;
+        }
+
+        .is-hide-phone {
+            display: none;
+        }
+
+        tbody tr:hover td {
+            background: none;
+        }
+    }
+}
+
+/* The search field looks like the other fields. */
+.digicommerce-admin-wrap input[type="search"] {
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    background-color: var(--da-panel);
+    border: 1px solid var(--da-field-line);
+    border-radius: var(--da-radius);
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    color: var(--da-ink);
+    font-size: 14px;
+
+    &::placeholder {
+        color: #a1a1aa;
+    }
+
+    &:focus {
+        border-color: var(--da-mark);
+        box-shadow: 0 0 0 3px var(--da-ring);
+        outline: 0;
+    }
+}
+
+.digicommerce-table input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--da-mark);
+}
+
+/* Column widths: one line per order, figures on the right. */
+.digicommerce-table {
+    table-layout: fixed;
+
+    .is-check {
+        width: 52px;
+    }
+
+    .is-order {
+        width: 9%;
+    }
+
+    .is-product {
+        width: 26%;
+    }
+
+    .is-customer {
+        width: 17%;
+    }
+
+    .is-date {
+        width: 14%;
+    }
+
+    .is-payment {
+        width: 10%;
+    }
+
+    .is-status {
+        width: 11%;
+    }
+
+    .is-total {
+        width: 13%;
+    }
+
+    td {
+        padding-block: 13px;
+        vertical-align: middle;
+    }
+
+    .is-time {
+        color: var(--da-muted);
+    }
+
+    .is-note {
+        margin-inline-start: 6px;
+        color: var(--da-muted);
+        font-size: 12.5px;
+    }
+
+    td:not(:first-child):not(:last-child) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    tbody tr.is-selected td {
+        background: #f4f3f9;
+    }
+}
+
+.digicommerce-list-toolbar .digicommerce-list-bulk {
+    align-items: center;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.digicommerce-list-selected {
+    color: var(--da-ink);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* A small menu for the exports. */
+.digicommerce-menu {
+    position: relative;
+
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: "";
+            width: 14px;
+            height: 14px;
+            margin-inline-start: 6px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2371717a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 14px no-repeat;
+        }
+    }
+}
+
+.digicommerce-menu-list {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: 10;
+    min-width: 220px;
+    margin-top: 4px;
+    padding: 6px;
+    background: var(--da-panel);
+    border: 1px solid var(--da-field-line);
+    border-radius: var(--da-radius);
+
+    a {
+        display: block;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: var(--da-ink);
+        font-size: 13.5px;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--da-ground);
+        }
+    }
+}
+
+/* Phones: three short lines per order, the order and its total first. */
+@media screen and (max-width: 782px) {
+    .digicommerce-list-head {
+        flex-wrap: nowrap;
+    }
+
+    .digicommerce-table {
+        display: block;
+        table-layout: auto;
+
+        colgroup {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tr {
+            grid-template-columns: 24px 1fr auto;
+            gap: 3px 10px;
+            padding: 12px 16px;
+        }
+
+        td,
+        td:not(:first-child):not(:last-child) {
+            padding: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        td:first-child {
+            grid-column: 1;
+            grid-row: 1 / span 3;
+        }
+
+        td:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        td:last-child {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        td:nth-child(4) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        td:nth-child(5) {
+            display: block;
+            grid-column: 3;
+            grid-row: 2;
+            color: var(--da-muted);
+            font-size: 12.5px;
+            text-align: end;
+        }
+
+        td:nth-child(3) {
+            grid-column: 2;
+            grid-row: 3;
+            color: var(--da-muted);
+            font-size: 12.5px;
+        }
+
+        td:nth-child(7) {
+            grid-column: 3;
+            grid-row: 3;
+            font-size: 12.5px;
+            text-align: end;
+        }
+
+        td:nth-child(6),
+        .is-note,
+        .is-time {
+            display: none;
+        }
+    }
+}
+
+/* Round four: tabs and search share one line, the bulk actions are words, quiet cells step back. */
+.digicommerce-list-bar {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 0 var(--da-pad);
+    border-bottom: 1px solid var(--da-line);
+
+    .digicommerce-list-views {
+        margin: 0;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .digicommerce-list-search {
+        flex: 0 1 280px;
+        margin-bottom: 10px;
+    }
+}
+
+.digicommerce-list-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    align-items: center;
+    padding: 10px var(--da-pad);
+    background: #f4f3f9;
+    border-bottom: 1px solid var(--da-line);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.digicommerce-link-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--da-ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &.is-quiet {
+        margin-inline-start: auto;
+        color: var(--da-muted);
+        font-weight: 400;
+    }
+}
+
+.digicommerce-table {
+    th {
+        border-top: 0;
+        font-size: 12px;
+    }
+
+    .is-quiet {
+        color: var(--da-muted);
+    }
+}
+
+.digicommerce-status.is-processing {
+    font-weight: 500;
+}
+
+.digicommerce-menu-list {
+    min-width: 0;
+    margin-top: 6px;
+    border-color: #a1a1aa;
+    white-space: nowrap;
+}
+
+.digicommerce-list-foot {
+    justify-content: space-between;
+
+    .digicommerce-list-pages {
+        margin-inline-start: 0;
+    }
+}
+
+@media screen and (max-width: 782px) {
+    .digicommerce-list-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 0;
+        border-bottom: 0;
+
+        .digicommerce-list-views {
+            padding: 0 16px;
+            border-bottom: 1px solid var(--da-line);
+            flex-wrap: nowrap;
+            /* A faded end shows the tabs go on. */
+            mask-image: linear-gradient(to right, #000 85%, transparent);
+        }
+
+        .digicommerce-list-search {
+            flex: none;
+            width: calc(100% - 32px);
+            margin: 0 16px 4px;
+        }
+    }
+
+    .digicommerce-list-bulk {
+        padding-inline: 16px;
+    }
+
+    .digicommerce-list-foot {
+        flex-wrap: nowrap;
+    }
+}
+
+/* Final fixes: the search keeps its place on the grid, the normal status steps back. */
+.digicommerce-admin-wrap .digicommerce-list-bar .digicommerce-list-search {
+    width: 280px;
+    margin: 0 0 12px;
+}
+
+.digicommerce-status.is-completed {
+    color: var(--da-muted);
+}
+
+@media screen and (max-width: 782px) {
+    .digicommerce-admin-wrap .digicommerce-list-bar .digicommerce-list-search {
+        width: calc(100% - 32px);
+        margin: 0 16px 8px;
+    }
+}
