@@ -448,63 +448,16 @@ class DigiCommerce_Account {
 				throw new Exception( $user_id->get_error_message() );
 			}
 
-			// Create a mapping of user meta fields to order table fields
-			$field_mapping = array(
-				'billing_first_name' => 'first_name',
-				'billing_last_name'  => 'last_name',
-				'billing_email'      => 'email',
-				'billing_phone'      => 'phone',
-				'billing_company'    => 'company',
-				'billing_address'    => 'address',
-				'billing_postcode'   => 'postcode',
-				'billing_city'       => 'city',
-				'billing_state'      => 'state',
-				'billing_country'    => 'country',
-				'billing_vat_number' => 'vat_number',
-			);
-
-			// Initialize arrays
-			$billing_fields     = array();
-			$order_billing_data = array();
-
-			// Populate both arrays using the mapping
-			foreach ( $field_mapping as $meta_key => $order_key ) {
-				$sanitized_value = 'billing_email' === $meta_key
-					? sanitize_email( $_POST[ $meta_key ] ) // phpcs:ignore
-					: sanitize_text_field( $_POST[ $meta_key ] ); // phpcs:ignore
-
-				$billing_fields[ $meta_key ]      = $sanitized_value;
-				$order_billing_data[ $order_key ] = $sanitized_value;
-			}
-
-			// Update user meta
-			foreach ( $billing_fields as $key => $value ) {
-				update_user_meta( $user_id, $key, $value );
-			}
-
-			// Get all orders for this user and update them
-			global $wpdb;
-			$orders = $wpdb->get_results( // phpcs:ignore
-				$wpdb->prepare(
-					"SELECT id FROM {$wpdb->prefix}digicommerce_orders WHERE user_id = %d",
-					$user_id
-				),
-				ARRAY_A
-			);
-
-			// Update billing details for each order
-			if ( ! empty( $orders ) ) {
-				foreach ( $orders as $order ) {
-					$wpdb->update( // phpcs:ignore
-						$wpdb->prefix . 'digicommerce_order_billing',
-						$order_billing_data,
-						array( 'order_id' => $order['id'] ),
-						array_fill( 0, count( $order_billing_data ), '%s' ),
-						array( '%d' )
-					);
+			// Billing details of the account; fields the form did not send (hidden in minimal mode) keep their value.
+			$billing_keys = array( 'billing_first_name', 'billing_last_name', 'billing_email', 'billing_phone', 'billing_company', 'billing_address', 'billing_postcode', 'billing_city', 'billing_state', 'billing_country', 'billing_vat_number' );
+			foreach ( $billing_keys as $key ) {
+				if ( isset( $_POST[ $key ] ) ) {
+					$value = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized on the next line.
+					update_user_meta( $user_id, $key, 'billing_email' === $key ? sanitize_email( $value ) : sanitize_text_field( $value ) );
 				}
 			}
 
+			// Past orders keep the billing details they were invoiced with.
 			wp_send_json_success(
 				array(
 					'message' => esc_html__( 'Your information has been successfully updated.', 'digicommerce' ),

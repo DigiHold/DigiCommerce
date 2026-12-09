@@ -27,7 +27,6 @@ class DigiCommerce_Emails {
 	 */
 	private function __construct() {
 		add_action( 'init', array( $this, 'init_mailer' ) );
-		add_filter( 'wp_mail_content_type', array( $this, 'set_html_content_type' ) );
 	}
 
 	/**
