@@ -1,6 +1,7 @@
 // Pays on the checkout page in a real browser with a Stripe test card, and times each step.
 // Usage: NODE_PATH=~/Documents/GitHub/DigiBlocks/node_modules node docs/tools/checkout.cjs <checkout url> [card] [country] [vat number]
-// Cards: 4242424242424242 (success), 4000002760003184 (3D Secure), 4000000000009995 (declined).
+// Cards: 4242424242424242 (success), 4000002760003184 (3D Secure), 4000000000009995 (declined), none (a free order).
+// COUPON=<code> applies a DigiCommerce Pro coupon before paying.
 const { chromium } = require('playwright');
 
 (async () => {
@@ -54,6 +55,16 @@ const { chromium } = require('playwright');
 	}, { country, vat });
 	await page.waitForTimeout(300);
 
+	let coupon = '';
+	if (process.env.COUPON) {
+		await page.locator('.coupon-text a').click();
+		await page.fill('#coupon_code', process.env.COUPON);
+		await page.click('#apply-coupon');
+		await page.locator('#coupon-message:not(.hidden), .applied-coupon-wrap:not(.hidden)').first().waitFor({ timeout: 10000 }).catch(() => {});
+		await page.waitForTimeout(800);
+		coupon = ((await page.locator('#coupon-message').textContent().catch(() => '')) || (await page.locator('#applied-coupon').textContent().catch(() => '')) || '').trim();
+	}
+
 	const total = await page.locator('#cart-total .total-price .price').first().textContent().catch(() => '?');
 	// Types the card, and types it again if Stripe swallowed keys while it was still busy.
 	const type = async (name, value) => {
@@ -106,7 +117,7 @@ const { chromium } = require('playwright');
 			}
 		}
 		if (process.env.DEBUG) console.error(page.frames().map((f) => f.url().slice(0, 90)).filter((u) => u.includes('stripe')).join(' | '));
-		const failed = await page.locator('#checkout-message:not(.hidden)').count().catch(() => 0);
+		const failed = await page.locator('#checkout-message.bg-red-500:not(.hidden)').count().catch(() => 0);
 		if (failed && !threeds) break;
 		await page.waitForTimeout(500);
 	}
@@ -116,6 +127,7 @@ const { chromium } = require('playwright');
 
 	console.log(JSON.stringify({
 		total,
+		coupon,
 		outcome,
 		threeds,
 		page_load_ms: loaded - started,

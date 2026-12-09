@@ -195,7 +195,7 @@ if ( isset( $_GET['updated'] ) && '1' === trim( sanitize_text_field( $_GET['upda
 											// translators: %1$s: discount code, %2$s: discount amount
 											esc_html__( 'Coupon (%1$s%2$s)', 'digicommerce' ),
 											esc_html( $order['discount_code'] ),
-											'percentage' === $order['discount_type'] ? ' - ' . esc_attr( $order['discount_amount'] ) . '%' : ''
+											'percentage' === $order['discount_type'] && (float) $order['subtotal'] > 0 ? ' - ' . esc_html( round( (float) $order['discount_amount'] / (float) $order['subtotal'] * 100, 2 ) ) . '%' : ''
 										);
 										?>
 									</th>
@@ -203,8 +203,9 @@ if ( isset( $_GET['updated'] ) && '1' === trim( sanitize_text_field( $_GET['upda
 								</tr>
 								<tr>
 									<th colspan="2"><?php esc_html_e( 'Final Total', 'digicommerce' ); ?></th>
-									<th colspan="2"><?php echo wp_kses_post( $product->format_price( $total_base_price, 'price' ) ); ?></th>
-									<th><?php echo wp_kses_post( $product->format_price( $total_with_vat - $order['discount_amount'], 'total' ) ); ?></th>
+									<th colspan="2"><?php echo wp_kses_post( $product->format_price( max( 0, $total_base_price - (float) $order['discount_amount'] ), 'price' ) ); ?></th>
+									<?php // The total recorded with the order is what the buyer paid: since 1.2.0 the VAT is counted after the discount. ?>
+									<th><?php echo wp_kses_post( $product->format_price( $order['total'], 'total' ) ); ?></th>
 								</tr>
 								<?php endif; ?>
 							</tfoot>

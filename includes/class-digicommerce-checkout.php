@@ -1739,10 +1739,15 @@ class DigiCommerce_Checkout {
 		 * @param string $email      Email of the buyer.
 		 */
 		$discount = apply_filters( 'digicommerce_checkout_discount', $session_data['discount'], $this->get_cart_items(), (string) $email );
+		if ( $discount === $session_data['discount'] ) {
+			return;
+		}
 		if ( empty( $discount ) ) {
 			unset( $session_data['discount'] );
-			$this->save_session( $this->get_current_session_key(), $session_data );
+		} else {
+			$session_data['discount'] = $discount;
 		}
+		$this->save_session( $this->get_current_session_key(), $session_data );
 	}
 
 	/**

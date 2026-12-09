@@ -60,39 +60,54 @@ const DigiStripe = {
 	busy: false,
 	elements: null,
 	expressElements: null,
+	payment: null,
+	express: null,
 	mode: null,
 
 	init(form) {
 		this.form = form;
 		this.stripe = Stripe(digicommerceVars.publishableKey);
+		this.container = document.getElementById('payment-element') || document.getElementById('card-element');
+		this.setMode(this.quote());
 
-		const quote = this.quote();
-		this.mode = quote.total > 0 ? 'payment' : (quote.hasSubscription ? 'setup' : null);
+		// Totals move with the country, the VAT number and coupons.
+		document.addEventListener('digicommerce:totals', () => this.setMode(this.quote()));
+	},
 
-		const container = document.getElementById('payment-element') || document.getElementById('card-element');
-		if (!this.mode) {
-			// Nothing to pay: the order is created without asking for a payment method.
-			if (container) container.closest('div').style.display = 'none';
+	// The form the total needs: a payment, a card saved for a subscription that starts free, or nothing to ask.
+	setMode(quote) {
+		const mode = quote.total > 0 ? 'payment' : (quote.hasSubscription ? 'setup' : null);
+		if (mode === this.mode && (this.elements || !mode)) {
+			if ('payment' === mode) {
+				const amount = this.toMinor(quote.total);
+				this.elements.update({ amount });
+				this.expressElements?.update({ amount });
+			}
 			return;
 		}
 
+		// Stripe does not promise that a mode changes in place, so the form is built again.
+		this.payment?.destroy();
+		this.express?.destroy();
+		this.elements = this.expressElements = this.payment = this.express = null;
+		this.mode = mode;
+
+		const box = document.getElementById('express-checkout-element');
+		if (box) box.hidden = true;
+		if (this.container) this.container.closest('div').style.display = mode ? '' : 'none';
+		this.showError('');
+		// Nothing to pay: the order is created without asking for a payment method.
+		if (!mode || !this.container) return;
+
 		this.elements = this.stripe.elements(this.elementsOptions(quote));
-		const payment = this.elements.create('payment', {
+		this.payment = this.elements.create('payment', {
 			layout: 'tabs',
 			fields: { billingDetails: { name: 'never', email: 'never', phone: 'never', address: 'never' } }
 		});
-		payment.mount(container);
-		payment.on('change', (event) => this.showError(event.error?.message));
+		this.payment.mount(this.container);
+		this.payment.on('change', (event) => this.showError(event.error?.message));
 
 		this.initExpress(quote);
-
-		// Totals move with the country and the VAT number.
-		document.addEventListener('digicommerce:totals', () => {
-			if ('payment' !== this.mode) return;
-			const amount = this.toMinor(this.quote().total);
-			this.elements.update({ amount });
-			this.expressElements?.update({ amount });
-		});
 	},
 
 	elementsOptions(quote) {
@@ -119,12 +134,13 @@ const DigiStripe = {
 		}
 
 		this.expressElements = this.stripe.elements(this.elementsOptions(quote));
-		const express = this.expressElements.create('expressCheckout', { emailRequired: true, billingAddressRequired: true });
+		const express = this.express = this.expressElements.create('expressCheckout', { emailRequired: true, billingAddressRequired: true });
 		express.mount(box);
 		box.hidden = true;
 
 		express.on('ready', ({ availablePaymentMethods }) => {
-			box.hidden = !availablePaymentMethods;
+			// A form replaced since then stays hidden.
+			if (this.express === express) box.hidden = !availablePaymentMethods;
 		});
 
 		express.on('click', (event) => {

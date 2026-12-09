@@ -4,7 +4,7 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/checkout/payment-success.php
  *
- * @version 1.0.0
+ * @version 1.2.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -86,6 +86,17 @@ $business_country = DigiCommerce()->get_option( 'business_country' );
 $buyer_country    = $billing_country;
 $vat_rate         = isset( $order_data['vat_rate'] ) ? floatval( $order_data['vat_rate'] ) : 0.00;
 
+// The discount of the order, taken before VAT like the payment: a percentage keeps its share, a fixed amount stays within the subtotal.
+$discount_amount = 0;
+$order_discount  = floatval( $order_data['discount_amount'] ?? 0 );
+$order_subtotal  = floatval( $order_data['subtotal'] ?? 0 );
+if ( $order_discount > 0 ) {
+	$discount_amount = ( 'percentage' === ( $order_data['discount_type'] ?? '' ) && $order_subtotal > 0 )
+		? round( $subtotal * $order_discount / $order_subtotal, 2 )
+		: min( $order_discount, (float) $subtotal );
+}
+$taxable = $subtotal - $discount_amount;
+
 // Initialize VAT amount
 $vat       = 0;
 $apply_vat = false;
@@ -95,47 +106,20 @@ if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
 	if ( $buyer_country === $business_country ) {
 		// Domestic sale: Always charge seller's country VAT
 		$apply_vat = true;
-		$vat       = round( $subtotal * $vat_rate, 2 );
+		$vat       = round( $taxable * $vat_rate, 2 );
 	} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
 		// EU cross-border sale
 		if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
 			// No valid VAT number - charge buyer's country rate
 			$apply_vat = true;
-			$vat       = round( $subtotal * $vat_rate, 2 );
+			$vat       = round( $taxable * $vat_rate, 2 );
 		}
 		// With valid VAT number - no VAT (vat remains 0)
 	}
 	// Non-EU sale - no VAT (vat remains 0)
 }
 
-// Calculate total with VAT
-$total_with_vat = $subtotal + $vat;
-
-// Calculate discount if present
-$discount_amount = 0;
-if ( ! empty( $order_data['discount_code'] ) ) {
-	global $wpdb;
-	$coupon = $wpdb->get_row( // phpcs:ignore
-		$wpdb->prepare(
-			"SELECT * FROM {$wpdb->prefix}digicommerce_coupons 
-        WHERE code = %s AND status = 'active'",
-			$order_data['discount_code']
-		)
-	);
-
-	if ( $coupon ) {
-		if ( 'percentage' === $coupon->discount_type ) {
-			// Apply percentage discount to total with VAT
-			$discount_amount = round( ( $total_with_vat * floatval( $coupon->amount ) ) / 100, 2 );
-		} else {
-			// Fixed amount discount
-			$discount_amount = min( floatval( $coupon->amount ), $total_with_vat );
-		}
-	}
-}
-
-// Calculate final total (VAT-inclusive amount minus discount)
-$total = $total_with_vat - $discount_amount;
+$total = $taxable + $vat;
 
 // Format all amounts
 $vat   = number_format( $vat, 2, '.', '' );

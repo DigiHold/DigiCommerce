@@ -242,28 +242,22 @@ class DigiCommerce_Orders {
 			if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
 				if ( $buyer_country === $business_country ) {
 					// Domestic sale: Always charge seller's country VAT
-					$tax_rate   = $countries[ $business_country ]['tax_rate'] ?? 0;
-					$vat_amount = $order_data['subtotal'] * $tax_rate;
+					$tax_rate = $countries[ $business_country ]['tax_rate'] ?? 0;
 				} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
 					// EU cross-border sale
 					if ( empty( $vat_number ) || ! $this->validate_vat_number( $vat_number, $buyer_country ) ) {
 						// No valid VAT number - charge buyer's country rate
-						$tax_rate   = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-						$vat_amount = $order_data['subtotal'] * $tax_rate;
+						$tax_rate = $countries[ $buyer_country ]['tax_rate'] ?? 0;
 					}
 					// With valid VAT number - no VAT (vat_amount and tax_rate remain 0)
 				}
 				// Non-EU sale - no VAT (vat_amount and tax_rate remain 0)
 			}
 
-			// Calculate total with VAT
-			$total_with_vat = $order_data['subtotal'] + $vat_amount;
-
-			// Apply discount if it exists
-			$discount_amount = $order_data['discount_amount'] ?? 0;
-			if ( $discount_amount > 0 ) {
-				$total_with_vat -= $discount_amount;
-			}
+			// Discount first, then VAT on what is left: the amount Stripe and PayPal charged.
+			$discount_amount = min( (float) ( $order_data['discount_amount'] ?? 0 ), (float) $order_data['subtotal'] );
+			$vat_amount      = round( ( $order_data['subtotal'] - $discount_amount ) * $tax_rate, 2 );
+			$total_with_vat  = $order_data['subtotal'] - $discount_amount + $vat_amount;
 
 			$vat_number = null;
 			if ( ! empty( $order_data['billing_details']['vat_number'] ) ) {

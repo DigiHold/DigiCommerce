@@ -4,7 +4,7 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/checkout/form-checkout.php
  *
- * @version 1.0.0
+ * @version 1.2.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +23,16 @@ $order_agreement    = DigiCommerce()->get_option( 'order_agreement', '' );
 
 $cart_items = DigiCommerce_Checkout::instance()->get_cart_items();
 $subtotal   = 0;
+
+// A coupon already applied in this session shows in the totals, as the payment charges it: discount first, then VAT.
+$checkout_session = DigiCommerce_Checkout::instance()->get_session( DigiCommerce_Checkout::instance()->get_current_session_key() );
+$cart_discount    = ! empty( $checkout_session['discount']['type'] ) ? $checkout_session['discount'] : null;
+$discount_off     = static function ( $subtotal ) use ( $cart_discount ) {
+	if ( ! $cart_discount ) {
+		return 0;
+	}
+	return 'percentage' === $cart_discount['type'] ? round( $subtotal * (float) $cart_discount['amount'] / 100, 2 ) : min( (float) $cart_discount['amount'], $subtotal );
+};
 
 $countries = DigiCommerce()->get_countries();
 $tax_rates = array();
@@ -668,7 +678,7 @@ if ( ! $minimal_style ) {
 														if ( ! empty( $country_code ) && isset( $countries[ $country_code ] ) ) {
 															$tax_rate = $countries[ $country_code ]['tax_rate'];
 														}
-														$vat_amount = $tax_rate > 0 ? round( $subtotal * $tax_rate, 2 ) : 0;
+														$vat_amount = $tax_rate > 0 ? round( ( $subtotal - $discount_off( $subtotal ) ) * $tax_rate, 2 ) : 0;
 														?>
 														<!-- VAT -->
 														<div id="vat_section" class="flex justify-between">
@@ -707,7 +717,7 @@ if ( ! $minimal_style ) {
 															<?php
 															$total = apply_filters(
 																'digicommerce_calculate_total',
-																$subtotal + $vat_amount,
+																$subtotal - $discount_off( $subtotal ) + $vat_amount,
 																array(
 																	'subtotal' => $subtotal,
 																	'vat' => $vat_amount,
@@ -715,7 +725,7 @@ if ( ! $minimal_style ) {
 																)
 															);
 															?>
-															<span id="cart-total" data-current-total="<?php echo esc_attr( $total ); ?>">
+															<span id="cart-total" data-current-total="<?php echo esc_attr( $total ); ?>"<?php if ( $cart_discount ) : ?> data-discount-raw="<?php echo esc_attr( $cart_discount['amount'] ); ?>" data-discount-type="<?php echo esc_attr( $cart_discount['type'] ); ?>"<?php endif; ?>>
 																<?php
 																echo wp_kses(
 																	$product->format_price(
@@ -995,7 +1005,7 @@ if ( ! $minimal_style ) {
 										if ( ! empty( $country_code ) && isset( $countries[ $country_code ] ) ) {
 											$tax_rate = $countries[ $country_code ]['tax_rate'];
 										}
-										$vat_amount = $tax_rate > 0 ? round( $subtotal * $tax_rate, 2 ) : 0;
+										$vat_amount = $tax_rate > 0 ? round( ( $subtotal - $discount_off( $subtotal ) ) * $tax_rate, 2 ) : 0;
 										?>
 										<!-- VAT -->
 										<div id="vat_section" class="flex justify-between">
@@ -1034,7 +1044,7 @@ if ( ! $minimal_style ) {
 											<?php
 											$total = apply_filters(
 												'digicommerce_calculate_total',
-												$subtotal + $vat_amount,
+												$subtotal - $discount_off( $subtotal ) + $vat_amount,
 												array(
 													'subtotal' => $subtotal,
 													'vat' => $vat_amount,
@@ -1042,7 +1052,7 @@ if ( ! $minimal_style ) {
 												)
 											);
 											?>
-											<span id="cart-total" data-current-total="<?php echo esc_attr( $total ); ?>">
+											<span id="cart-total" data-current-total="<?php echo esc_attr( $total ); ?>"<?php if ( $cart_discount ) : ?> data-discount-raw="<?php echo esc_attr( $cart_discount['amount'] ); ?>" data-discount-type="<?php echo esc_attr( $cart_discount['type'] ); ?>"<?php endif; ?>>
 												<?php
 												echo wp_kses(
 													$product->format_price(
