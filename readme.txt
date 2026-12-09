@@ -315,7 +315,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 
 == Changelog ==
 
-= 1.3.0 - December 9, 2026 =
+= 1.3.0 - December 10, 2026 =
 * Updated: Orders, Reports and Import and export now share the look of the settings, with the header of DigiCommerce on each screen.
 * Updated: The list of orders shows the product, the customer, the date with its time, the payment service and the status of each order on one line. The actions on the checked orders show above the list as soon as you check one.
 * Updated: The search of the orders also finds the email of the buyer, and its results come with their own count and pages.
