@@ -1039,7 +1039,7 @@ class DigiCommerce_Product_Metaboxes {
 							$decoded_files = json_decode( stripslashes( $variation['files'] ), true );
 							if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded_files ) ) {
 								foreach ( $decoded_files as $file ) {
-									if ( ! empty( $file['file'] ) ) {
+									if ( ! empty( $file['file'] ) && false === strpos( (string) $file['file'], '..' ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
 										$files[] = array(
 											'id'       => $file['id'] ?? uniqid(),
 											'name'     => sanitize_text_field( $file['name'] ?? '' ),
@@ -1047,7 +1047,7 @@ class DigiCommerce_Product_Metaboxes {
 											'type'     => sanitize_text_field( $file['type'] ?? '' ),
 											'size'     => intval( $file['size'] ?? 0 ),
 											'itemName' => sanitize_text_field( $file['itemName'] ?? '' ),
-											's3'       => ( $file['s3'] === 'true' || $file['s3'] === '1' || $file['s3'] === true ),
+											's3'       => isset( $file['s3'] ) && ( 'true' === $file['s3'] || '1' === $file['s3'] || true === $file['s3'] ),
 											'versions' => isset( $file['versions'] ) && is_array( $file['versions'] ) ? $file['versions'] : array(),
 										);
 									}
@@ -1088,7 +1088,8 @@ class DigiCommerce_Product_Metaboxes {
 				if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded_files ) ) {
 					$files = array();
 					foreach ( $decoded_files as $file ) {
-						if ( ! empty( $file['file'] ) ) {
+						// A stored path never leaves the files folder.
+						if ( ! empty( $file['file'] ) && false === strpos( (string) $file['file'], '..' ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
 							$files[] = array(
 								'id'       => $file['id'] ?? uniqid(),
 								'name'     => sanitize_text_field( $file['name'] ?? '' ),
@@ -1096,7 +1097,7 @@ class DigiCommerce_Product_Metaboxes {
 								'type'     => sanitize_text_field( $file['type'] ?? '' ),
 								'size'     => intval( $file['size'] ?? 0 ),
 								'itemName' => sanitize_text_field( $file['itemName'] ?? '' ),
-								's3'       => $s3_enabled,
+								's3'       => isset( $file['s3'] ) ? ( 'true' === $file['s3'] || '1' === $file['s3'] || true === $file['s3'] ) : $s3_enabled,
 								'versions' => isset( $file['versions'] ) && is_array( $file['versions'] ) ? $file['versions'] : array(),
 							);
 						}

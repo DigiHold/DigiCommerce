@@ -48,6 +48,7 @@ class DigiCommerce_Product {
 
 		// Register REST API endpoints.
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+		add_filter( 'rest_prepare_digi_product', array( $this, 'hide_private_meta' ), 10, 2 );
 	}
 
 	/**
@@ -830,6 +831,22 @@ class DigiCommerce_Product {
 	}
 
 	/**
+	 * Removes the file paths and every other product meta from REST answers for people who cannot edit the product.
+	 *
+	 * @param WP_REST_Response $response Response.
+	 * @param WP_Post          $post     Product.
+	 * @return WP_REST_Response
+	 */
+	public function hide_private_meta( $response, $post ) {
+		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
+			$data = $response->get_data();
+			unset( $data['meta'] );
+			$response->set_data( $data );
+		}
+		return $response;
+	}
+
+	/**
 	 * Register REST API routes
 	 */
 	public function register_rest_routes() {
@@ -840,8 +857,8 @@ class DigiCommerce_Product {
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'handle_file_deletion' ),
 				'permission_callback' => function ( $request ) {
-					// First check if user can edit posts
-					if ( ! current_user_can( 'edit_posts' ) ) {
+					// Deleting a file from the server is for people who manage every product, not for contributors.
+					if ( ! current_user_can( 'edit_others_posts' ) || ! current_user_can( 'upload_files' ) ) {
 						return false;
 					}
 
@@ -866,8 +883,14 @@ class DigiCommerce_Product {
 	 */
 	public function handle_file_deletion( $request ) {
 		$file = $request->get_param( 'file' );
-		if ( empty( $file ) ) {
+		if ( empty( $file ) || ! is_array( $file ) || empty( $file['file'] ) || ! is_string( $file['file'] ) ) {
 			return new WP_Error( 'no_file', __( 'No file information provided', 'digicommerce' ) );
+		}
+
+		// Only a file inside the DigiCommerce files folder, or an S3 key without a way out of it.
+		$name = wp_normalize_path( $file['file'] );
+		if ( false !== strpos( $name, '..' ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
+			return new WP_Error( 'invalid_file', __( 'This file cannot be deleted.', 'digicommerce' ), array( 'status' => 400 ) );
 		}
 
 		// If S3 is enabled, skip local filesystem check
@@ -888,7 +911,12 @@ class DigiCommerce_Product {
 		}
 
 		// For local storage, check if file exists in the filesystem
-		$file_path = trailingslashit( wp_upload_dir()['basedir'] ) . 'digicommerce-files/' . $file['file'];
+		$folder    = trailingslashit( wp_upload_dir()['basedir'] ) . 'digicommerce-files/';
+		$file_path = $folder . $name;
+		$real      = realpath( $file_path );
+		if ( false !== $real && 0 !== strpos( wp_normalize_path( $real ), wp_normalize_path( (string) realpath( $folder ) ) . '/' ) ) {
+			return new WP_Error( 'invalid_file', __( 'This file cannot be deleted.', 'digicommerce' ), array( 'status' => 400 ) );
+		}
 
 		// If the file doesn't exist physically, consider it already deleted
 		if ( ! file_exists( $file_path ) ) {

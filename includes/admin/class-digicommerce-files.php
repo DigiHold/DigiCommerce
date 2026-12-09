@@ -123,6 +123,17 @@ class DigiCommerce_Files {
 	}
 
 	/**
+	 * Whether a file lives on S3: its own flag when it has one, the S3 setting for files saved before the flag existed.
+	 *
+	 * @param array $file_info File.
+	 * @return bool
+	 */
+	private function stored_on_s3( $file_info ) {
+		$on_s3 = array_key_exists( 's3', $file_info ) ? ! empty( $file_info['s3'] ) : true;
+		return $on_s3 && $this->is_s3_enabled();
+	}
+
+	/**
 	 * Get S3 instance
 	 */
 	public function get_s3_instance() {
@@ -298,7 +309,7 @@ Options -Indexes
 				}
 	
 				// Handle the file download
-				if ( $this->is_s3_enabled() ) {
+				if ( $this->stored_on_s3( $file_info ) ) {
 					$this->handle_s3_download( $file_info, $token_data );
 				} else {
 					$this->handle_local_download( $file_info, $token_data );
@@ -322,6 +333,13 @@ Options -Indexes
 				}
 			}
 	
+			// A refund or a cancellation since the link was made closes it.
+			if ( ! $this->order_allows_file( $token_data['order_id'], $token_data['file_id'] ) ) {
+				delete_transient( 'digicommerce_download_' . $token );
+				wp_die( esc_html__( 'This file is not available for this order anymore.', 'digicommerce' ) );
+				return;
+			}
+
 			// Get file information for regular downloads
 			$file_info = $this->get_file_info( $token_data['file_id'] );
 	
@@ -332,7 +350,7 @@ Options -Indexes
 			}
 	
 			// Handle the file download based on storage type
-			if ( $this->is_s3_enabled() ) {
+			if ( $this->stored_on_s3( $file_info ) ) {
 				$this->handle_s3_download( $file_info, $token_data );
 			} else {
 				$this->handle_local_download( $file_info, $token_data );
@@ -391,9 +409,9 @@ Options -Indexes
 	 * Handle local file downloads
 	 */
 	private function handle_local_download( $file_info, $token_data ) {
-		$file_path = trailingslashit( $this->upload_dir ) . $file_info['file'];
+		$file_path = $this->safe_path( $file_info['file'] ?? '' );
 	
-		if ( ! file_exists( $file_path ) ) {
+		if ( ! $file_path ) {
 			throw new Exception( 'Local file not found' );
 		}
 	
@@ -684,14 +702,82 @@ Options -Indexes
 	}
 
 	/**
+	 * Full path of a stored file, only when it is a real file inside the DigiCommerce files folder.
+	 *
+	 * @param string $name Path stored for the file, relative to the folder.
+	 * @return string|false
+	 */
+	private function safe_path( $name ) {
+		$this->initialize_directory();
+		$name = wp_normalize_path( (string) $name );
+		if ( '' === $name || false !== strpos( $name, '..' ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
+			return false;
+		}
+		$real   = realpath( trailingslashit( $this->upload_dir ) . $name );
+		$folder = realpath( $this->upload_dir );
+		if ( false === $real || false === $folder || 0 !== strpos( wp_normalize_path( $real ), trailingslashit( wp_normalize_path( $folder ) ) ) || ! is_file( $real ) ) {
+			return false;
+		}
+		return $real;
+	}
+
+	/**
+	 * Whether an order may download a file: the order is paid and one of its products, options or bundled products holds the file.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $file_id  File ID.
+	 * @return bool
+	 */
+	public function order_allows_file( $order_id, $file_id ) {
+		$order = $order_id ? DigiCommerce_Orders::instance()->get_order( (int) $order_id ) : false;
+		if ( ! $order || ! in_array( $order['status'], array( 'completed', 'processing' ), true ) || '' === (string) $file_id ) {
+			return false;
+		}
+
+		$ids = static function ( $files ) {
+			return is_array( $files ) ? array_map( 'strval', wp_list_pluck( array_filter( $files, 'is_array' ), 'id' ) ) : array();
+		};
+		foreach ( (array) $order['items'] as $item ) {
+			$product_id = (int) $item['product_id'];
+			$allowed    = $ids( get_post_meta( $product_id, 'digi_files', true ) );
+			foreach ( (array) get_post_meta( $product_id, 'digi_price_variations', true ) as $variation ) {
+				if ( is_array( $variation ) && ( $variation['name'] ?? null ) === ( $item['variation_name'] ?? '' ) ) {
+					$allowed = array_merge( $allowed, $ids( $variation['files'] ?? array() ) );
+				}
+			}
+			foreach ( array_filter( (array) get_post_meta( $product_id, 'digi_bundle_products', true ) ) as $bundled ) {
+				$allowed = array_merge( $allowed, $ids( get_post_meta( (int) $bundled, 'digi_files', true ) ) );
+			}
+
+			/**
+			 * Files an order item may download.
+			 *
+			 * @param string[] $allowed File IDs.
+			 * @param array    $item    Order item.
+			 * @param array    $order   Order.
+			 */
+			$allowed = (array) apply_filters( 'digicommerce_order_item_files', $allowed, $item, $order );
+			if ( in_array( (string) $file_id, $allowed, true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Generate secure download URL with context-aware expiration
 	 */
 	public function generate_secure_download_url( $file_id, $order_id, $is_email = false, $order_token = null, $license_key = null ) {
+		// An order only opens the files it bought, while it is paid.
+		if ( ! $license_key && ! $this->order_allows_file( $order_id, $file_id ) ) {
+			return false;
+		}
+
 		// Generate token
 		$token = bin2hex( random_bytes( 32 ) );
 
-		// Determine expiration based on context
-		$expiry = $license_key ? ( 24 * HOUR_IN_SECONDS ) : $this->token_expiry; // 24 hours for license updates
+		// License updates last a day, links in emails a week, buttons on the site two hours.
+		$expiry = $license_key ? DAY_IN_SECONDS : ( $is_email ? WEEK_IN_SECONDS : $this->token_expiry );
 
 		// Prepare token data
 		$token_data = array(
@@ -714,8 +800,8 @@ Options -Indexes
 	 * Delete physical file with improved S3 support
 	 */
 	public function delete_physical_file( $result, $file ) {
-		// If S3 is enabled, use S3 methods for deletion
-		if ( $this->is_s3_enabled() ) {
+		// A file on S3 is deleted there, a local one from the folder.
+		if ( $this->stored_on_s3( (array) $file ) ) {
 			try {
 				if ( ! isset( $file['file'] ) ) {
 					return false;
@@ -740,9 +826,9 @@ Options -Indexes
 			return false;
 		}
 
-		$file_path = trailingslashit( $this->upload_dir ) . $file['file'];
+		$file_path = $this->safe_path( $file['file'] );
 
-		if ( file_exists( $file_path ) && is_file( $file_path ) ) {
+		if ( $file_path ) {
 			$deleted = @unlink( $file_path ); // phpcs:ignore
 
 			if ( $deleted ) {
