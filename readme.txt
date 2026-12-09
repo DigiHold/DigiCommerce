@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,16 @@ DigiCommerce has been engineered from the ground up with one mission: to help yo
 * **Templates & Resources**: Offer downloadable templates, themes, and digital resources.
 * **Premium Content**: Monetize newsletters, reports, and exclusive digital content.
 
+### Selling Tools in the Free Version
+
+* **[Name Your Price](https://digihold.me/docs/digicommerce/name-your-price/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Let buyers choose what they pay above a minimum you set, with a suggested amount filled in for them.
+* **[Give a Product for an Email](https://digihold.me/docs/digicommerce/free-for-an-email/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Hand out a free product for an email address, with the download link sent by email and limits that stop abuse.
+* **[Sign In With a Link](https://digihold.me/docs/digicommerce/sign-in-with-a-link/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Customers sign in with a link sent by email that works once, and accounts that manage the site keep their password.
+* **[Apple Pay, Google Pay and Link](https://digihold.me/docs/digicommerce/card-payments-apple-pay-google-pay/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: The buttons show at the top of the checkout once your Stripe keys are saved.
+* **[Connect AI Apps](https://digihold.me/docs/digicommerce/connect-ai-apps/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Claude, Cursor and other MCP apps read your products, orders and sales, and change only what you allow.
+* **[Products in AI Search](https://digihold.me/docs/digicommerce/products-in-ai-search/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Product data on each product page, plus your products in llms.txt and a product feed when you turn it on.
+* **[Export to CSV](https://digihold.me/docs/digicommerce/export-orders-and-customers/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Download your orders and your customers as files that open in Excel, Numbers or Google Sheets.
+
 ### 📊 Powerful Business Tools
 
 * **[Subscriptions](https://digihold.me/docs/digicommerce/subscriptions/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create recurring revenue streams with flexible subscription options.
@@ -56,6 +66,8 @@ DigiCommerce has been engineered from the ground up with one mission: to help yo
 * **[E-Learning Platform](https://digihold.me/docs/digicommerce/programs/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build and sell online courses with lessons, quizzes, and certificates.
 * **[License Management](https://digihold.me/docs/digicommerce/license/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Generate and manage software license keys with verification capabilities.
 * **[Affiliate System](https://digihold.me/docs/digicommerce/affiliation/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Grow your sales through partner marketing with built-in affiliate tracking.
+* **[One Click Offer After Payment](https://digihold.me/docs/digicommerce/one-click-offer-after-payment/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Offer another product on the thank you page at a special price, paid in one click with the card the buyer just used, and never charged twice.
+* **[Dispute Defense](https://digihold.me/docs/digicommerce/dispute-defense/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: When a buyer disputes a payment, the evidence your shop recorded (downloads, license activations, lessons completed) is saved in the Stripe dispute for you to review, or sent to you by email for PayPal.
 
 ### 🛒 Enhanced Shopping Experience
 
@@ -203,6 +215,8 @@ DigiCommerce Pro unlocks powerful features including:
 - Customer reviews system
 - Amazon S3 integration for large files
 - Email marketing platform integration
+- One click offer on the thank you page, paid with the card the buyer just used
+- Dispute evidence gathered from what your shop recorded, ready in Stripe or by email
 
 = How secure are the digital downloads? =
 
@@ -298,6 +312,43 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.2.0 - December 9, 2026 =
+* Added: Buyers can name their price on a product, above a minimum you set, and a choice of 0 gets the product without a card.
+* Added: A free product can ask only for an email address and send the download link there, with limits per visitor and per address.
+* Added: Customers can sign in with a link sent by email, once you turn it on in the General tab.
+* Added: Apple Pay, Google Pay and Link buttons at the top of the checkout, and DigiCommerce registers your domain at Stripe when you save the Payment tab.
+* Added: AI apps such as Claude and Cursor can read your shop through MCP, and change products, orders or refunds only where you allow it, with a daily cap on refunds.
+* Added: Product data on product pages for search engines, and your products in llms.txt and a product feed when you turn it on.
+* Added: Export your orders and your customers to CSV from the Orders screen.
+* Added: Each download is written in its order, with its date and the address of the visitor.
+* Added: A refund made in Stripe or PayPal reaches its order, and a partial refund is noted without revoking licenses or ending the subscription.
+* Added: A dispute opened in Stripe or PayPal is noted on its order.
+* Updated: The card form of the checkout is the Stripe Payment Element, which shows the payment methods Stripe offers in the country of the buyer.
+* Updated: Your server creates and captures each PayPal order, and checks the amount before the order exists.
+* Updated: An order records the VAT after the discount, as the payment charged it, and the thank you page and the order screen show the amount paid.
+* Updated: A download link in an email works for seven days and five complete downloads, and the account page keeps the files available.
+* Updated: The welcome email links to a page where the customer chooses a password, instead of sending one.
+* Security: A download serves only the files the paid order bought, and a file path can never leave the files folder.
+* Security: Only users who can upload files may add product files, and SVG files are accepted for products only.
+* Security: Abandoned cart links carry a signed token instead of the email address.
+* Security: Another site can no longer sign your customers out, and order actions need a shop manager.
+* Security: The lost password form gives the same answer for an account that doesn't exist.
+* Security: A coupon is checked again at payment, on the cart that is charged.
+* Fixed: The password fields of the account and checkout pages work again, and Weak, Medium and Strong can be translated.
+* Fixed: Login and admin redirects follow their settings and let the screens of WordPress through.
+* Fixed: Changing a profile no longer rewrites past invoices, and DigiCommerce no longer forces HTML on every email of the site.
+* Fixed: A download that resumes after a cut connection gets the exact bytes it asks for.
+* Fixed: Renewals extend the licenses of their subscription and never bring back a revoked license.
+* Fixed: Stripe and PayPal subscriptions follow the payment service, so a pause stays paused, an unknown status no longer cancels, and an end decided there ends course access.
+* Fixed: A renewal is noted once per invoice, and a webhook never brings a subscription back from the trash.
+* Fixed: One refund runs at a time per order, and never for more than what is left on the charge.
+* Fixed: PayPal explains why it can't take a cart that mixes a subscription with other products.
+* Fixed: Activation reconnects the shop pages an earlier install left, in English or translated.
+* Fixed: Deleting the plugin with the data setting on removes every shop table, the settings and the scheduled tasks, and keeps products, courses, pages and the files sold.
+* Fixed: The import writes files through WordPress and keeps the alt text of images.
+* Fixed: Reports and new orders never call a module of DigiCommerce Pro that is turned off.
+* Note: Update DigiCommerce Pro to 1.2.0 at the same time to get the offer after payment and the dispute evidence.
 
 = 1.1.0 - December 7, 2026 =
 * Added: A new settings screen, with the tabs in groups and each tab saved on its own, so saving one tab never touches another.

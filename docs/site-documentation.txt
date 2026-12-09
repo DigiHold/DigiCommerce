@@ -145,7 +145,7 @@ The offer shows on the thank you page during the 30 minutes after a card payment
 
 ## The payment
 
-The buyer clicks the button and pays the offer price plus the same VAT as the first order. When the bank asks for a confirmation, its window opens on the thank you page. The offer gets its own order, with its files and licenses and its own email. A double click or a second request never charges twice.
+The buyer clicks the button and pays the offer price plus the same VAT as the first order. When the bank asks for a confirmation, its window opens on the thank you page. The offer gets its own order, with its files and licenses and its own email. A double click or a second request never charges twice, and if the buyer closes the page during the bank's check, the order is still made once the payment goes through.
 
 @@ dispute-defense | Prepare your answer to a dispute | Pro
 When a buyer disputes a payment with their bank, you have a few days to send evidence. DigiCommerce Pro gathers what your shop recorded about the order, so your answer is ready to review.
