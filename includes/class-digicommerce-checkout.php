@@ -2463,6 +2463,17 @@ class DigiCommerce_Checkout {
 						continue;
 					}
 					$item['price'] = $price;
+				} else {
+					/**
+					 * Current price of a cart item that is not a product, such as a program of DigiCommerce Pro. Null keeps the price set when it was added.
+					 *
+					 * @param float|null $price Price.
+					 * @param array      $item  Cart item.
+					 */
+					$price = apply_filters( 'digicommerce_cart_item_price', null, $item );
+					if ( null !== $price ) {
+						$item['price'] = (float) $price;
+					}
 				}
 			}
 			$priced[] = $item;
