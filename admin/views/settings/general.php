@@ -213,7 +213,7 @@ $ui::toggle(
 	array(
 		'key'         => 'delete_data_on_uninstall',
 		'label'       => __( 'Delete everything when the plugin is deleted', 'digicommerce' ),
-		'description' => __( 'The settings, the orders and the carts are removed for good, while products and pages stay.', 'digicommerce' ),
+		'description' => __( 'The settings and every record of the shop (orders, subscriptions, licenses, bookings, carts) are removed for good. Products, courses, pages and the files you sell stay.', 'digicommerce' ),
 		'checked'     => ! empty( $options['delete_data_on_uninstall'] ),
 	)
 );

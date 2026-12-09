@@ -20,40 +20,24 @@ function digicommerce_uninstall_site() {
 		return;
 	}
 
-	foreach ( array( 'digicommerce', 'digicommerce_orders', 'digicommerce_order_items', 'digicommerce_order_billing', 'digicommerce_order_meta', 'digicommerce_order_notes', 'digicommerce_sessions' ) as $name ) {
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$name}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Removes the plugin tables on request.
+	// Every table of the shop, those of DigiCommerce Pro included: orders, subscriptions, licenses, bookings, carts.
+	$tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'digicommerce' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $tables as $name ) {
+		$wpdb->query( "DROP TABLE IF EXISTS `{$name}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Names listed from this site's own DigiCommerce tables.
 	}
 
-	// Products with their meta and terms.
-	foreach ( get_posts( array( 'post_type' => 'digi_product', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $product_id ) {
-		wp_delete_post( $product_id, true );
-	}
-	// The taxonomies are not registered while uninstalling, so their terms go by query.
-	$terms = $wpdb->get_col( "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy IN ( 'digi_product_cat', 'digi_product_tag' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( "DELETE r FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id WHERE t.taxonomy IN ( 'digi_product_cat', 'digi_product_tag' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( "DELETE FROM {$wpdb->term_taxonomy} WHERE taxonomy IN ( 'digi_product_cat', 'digi_product_tag' )" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	foreach ( array_map( 'intval', $terms ) as $term_id ) {
-		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE term_id = %d", $term_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->delete( $wpdb->terms, array( 'term_id' => $term_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->delete( $wpdb->termmeta, array( 'term_id' => $term_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		}
-	}
+	// Products, courses, pages and the files sold stay, as the setting says.
 
 	// Options and transients of the plugin. Billing details of users stay: other shop plugins share those keys.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( 'digicommerce_' ) . '%', $wpdb->esc_like( '_transient_digicommerce_' ) . '%', $wpdb->esc_like( '_transient_timeout_digicommerce_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
-	// Files sold by the shop.
-	$folder = trailingslashit( wp_upload_dir()['basedir'] ) . 'digicommerce-files';
-	if ( is_dir( $folder ) ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		if ( WP_Filesystem() ) {
-			global $wp_filesystem;
-			$wp_filesystem->rmdir( $folder, true );
+	// Scheduled tasks of DigiCommerce and DigiCommerce Pro.
+	foreach ( (array) _get_cron_array() as $events ) {
+		foreach ( array_keys( (array) $events ) as $hook ) {
+			if ( 0 === strpos( $hook, 'digicommerce_' ) ) {
+				wp_unschedule_hook( $hook );
+			}
 		}
-	}
-
-	foreach ( array( 'digicommerce_cleanup_sessions', 'digicommerce_daily_tasks' ) as $hook ) {
-		wp_clear_scheduled_hook( $hook );
 	}
 }
 
