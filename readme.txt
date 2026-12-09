@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -291,6 +291,8 @@ DigiCommerce connects to these services only when you set them up in its setting
 
 **Google reCAPTCHA**, to block bots on the forms of the account page, the password reset page, the login on the checkout and the product reviews, once you enter reCAPTCHA keys. Those pages load the reCAPTCHA script from www.google.com for visitors who are not logged in, and your site sends the token of each form to Google to check it. [Terms](https://policies.google.com/terms), [privacy policy](https://policies.google.com/privacy).
 
+**VIES**, the VAT number register of the European Commission, only when a buyer in another EU country types a VAT number at checkout. Your site sends the country code and the VAT number to ec.europa.eu to check it's registered, along with your own VAT number when you set one in the General tab. [VIES](https://ec.europa.eu/taxation_customs/vies/), [legal notice](https://commission.europa.eu/legal-notice_en), [privacy policy](https://commission.europa.eu/privacy-policy-websites-managed-european-commission_en).
+
 **digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms/), [privacy policy](https://digihold.me/privacy-policy/).
 
 == Credits ==
@@ -312,6 +314,13 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.2.2 - December 9, 2026 =
+* Security: A buyer in another EU country pays no VAT only when VIES, the free register of the European Commission, confirms the VAT number exists. Before, a made up number in the right format was enough.
+* Added: The checkout checks the VAT number while the buyer fills in the rest of the form, and says under the field whether it's verified, so the payment almost never waits for it.
+* Added: When VIES doesn't answer within 10 seconds, VAT is charged and the buyer can type the number again to retry.
+* Added: The answer of VIES is saved in each order sold without VAT, as proof for your tax records, with the consultation number of VIES when your own VAT number is set in the General tab.
+* Fixed: Greek VAT numbers, which start with EL, are now accepted.
 
 = 1.2.1 - December 9, 2026 =
 * Updated: A subscription order now records what the buyer paid that day, which is nothing during a free trial, and the subscription keeps the price it renews at.
