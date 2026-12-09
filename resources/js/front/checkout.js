@@ -587,8 +587,17 @@ document.addEventListener('DOMContentLoaded', function () {
 				DigiUI.toggleLoading(document.getElementById('loading-overlay'), false);
 			};
 		
-			// Always render PayPal buttons - let backend validation handle unsupported scenarios
-			paypal.Buttons(paypalConfig).render('#paypal-button-container');
+			// PayPal takes a subscription only alone in the cart: the buyer reads why instead of buttons that cannot work.
+			if (paypalCanHandleCart) {
+				paypal.Buttons(paypalConfig).render('#paypal-button-container');
+			} else {
+				const paypalBox = document.getElementById('paypal-button-container');
+				if (paypalBox) {
+					paypalBox.textContent = subscriptionItems.length > 1
+						? digicommerceVars.i18n.multiple_subscriptions_error
+						: digicommerceVars.i18n.mixed_cart_error;
+				}
+			}
 			
 			// Add payment method change handler to show PayPal limitations when PayPal is selected
 			const paypalRadio = document.getElementById('payment_method_paypal');

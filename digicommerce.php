@@ -218,6 +218,11 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 			dbDelta( $sql );
 
+			// A new shop has nothing to carry over from older versions: its settings start from the current defaults.
+			if ( '' === (string) get_option( 'digicommerce_upgraded_to', '' ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table_name WHERE option_name = %s", 'digicommerce_options' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				update_option( 'digicommerce_upgraded_to', '1.2.0' );
+			}
+
 			// Check if the flag exists in the custom table.
 			if ( ! $this->get_flag( 'pages_created' ) ) {
 				$this->create_pages(); // Create pages only if not already created.
