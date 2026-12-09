@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Sign in with a link sent by email.
+    const magicForm = document.getElementById('digicommerce-magic-link-form');
+    if (magicForm) {
+        magicForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = magicForm.querySelector('button[type="submit"]');
+            const message = document.getElementById('magic-link-message');
+            const data = new FormData(magicForm);
+            data.append('action', 'digicommerce_magic_link');
+            button.disabled = true;
+            try {
+                const result = await (await fetch(digicommerceVars.ajaxurl, { method: 'POST', body: data, credentials: 'same-origin' })).json();
+                message.textContent = result.data?.message || '';
+            } catch (error) {
+                message.textContent = digicommerceVars.i18n?.error || '';
+            }
+            button.disabled = false;
+        });
+    }
+
     // DOM elements
     const loginForm = document.getElementById('digicommerce-login-form');
     const registerForm = document.getElementById('digicommerce-register-form');

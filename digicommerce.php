@@ -102,6 +102,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			// Login handler.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/front/class-digicommerce-login-handler.php';
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/front/class-digicommerce-magic-link.php';
 
 			// Checkout.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-checkout.php';

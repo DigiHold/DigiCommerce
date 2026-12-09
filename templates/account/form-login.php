@@ -115,6 +115,8 @@ defined( 'ABSPATH' ) || exit;
 				</div>
 			<?php endif; ?>
 		</form>
+
+		<?php echo DigiCommerce_Magic_Link::form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?>
 		
 		<?php
 		if ( DigiCommerce()->get_option( 'register_form' ) ) {

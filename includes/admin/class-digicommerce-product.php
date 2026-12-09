@@ -771,7 +771,7 @@ class DigiCommerce_Product {
 			);
 		}
 		return sprintf(
-			'<form class="digicommerce-free-email" data-product="%1$d"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><p class="digicommerce-free-email__message" role="status"></p></form>',
+			'<form class="digicommerce-free-email" data-product="%1$d"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><div class="digicommerce-free-email__message" role="status"></div></form>',
 			(int) $product_id,
 			esc_attr( wp_create_nonce( 'digicommerce_free_for_email' ) ),
 			esc_html__( 'Your email, where the download link goes', 'digicommerce' ),

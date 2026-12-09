@@ -519,6 +519,7 @@ class DigiCommerce_Settings {
 			'num_decimals'                => DigiCommerce()->get_option( 'num_decimals', '2' ),
 			'block_admin'                 => DigiCommerce()->get_option( 'block_admin', false ),
 			'redirect_login'              => DigiCommerce()->get_option( 'redirect_login', false ),
+			'magic_link_login'            => DigiCommerce()->get_option( 'magic_link_login', false ),
 			'redirect_after_logout'       => DigiCommerce()->get_option( 'redirect_after_logout', '' ),
 			'register_form'               => DigiCommerce()->get_option( 'register_form', false ),
 			'register_text'               => wp_kses_post(

@@ -200,6 +200,30 @@ class DigiCommerce_Emails {
 	}
 
 	/**
+	 * Sends a sign-in link.
+	 *
+	 * @param string $user_email Address of the account.
+	 * @param string $sign_in_url Link that signs in once.
+	 * @return bool
+	 */
+	public function send_magic_link( $user_email, $sign_in_url ) {
+		$subject = apply_filters(
+			'digicommerce_magic_link_subject',
+			sprintf(
+				/* translators: %s: Site name */
+				esc_html__( 'Your sign-in link for %s', 'digicommerce' ),
+				get_bloginfo( 'name' )
+			)
+		);
+
+		ob_start();
+		DigiCommerce()->get_template( 'emails/magic-link.php', array( 'sign_in_url' => $sign_in_url ) );
+		$message = ob_get_clean();
+
+		return wp_mail( $user_email, $subject, $message, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	}
+
+	/**
 	 * Send order cancelled notification
 	 *
 	 * @param int $order_id Order ID.

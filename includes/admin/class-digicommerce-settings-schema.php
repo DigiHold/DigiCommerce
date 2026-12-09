@@ -50,6 +50,7 @@ class DigiCommerce_Settings_Schema {
 				),
 				'block_admin'           => $bool,
 				'redirect_login'        => $bool,
+				'magic_link_login'      => $bool,
 				'redirect_after_logout' => $page,
 				'register_form'         => $bool,
 				'register_text'         => $html,
