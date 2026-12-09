@@ -47,8 +47,10 @@ class DigiCommerce_Account {
 		// Page redirections
 		add_action( 'init', array( $this, 'handle_login_redirects' ) );
 		add_action( 'wp_logout', array( $this, 'handle_logout_redirect' ) );
-		add_filter( 'login_url', array( $this, 'custom_login_url' ), 10, 2 );
-		add_filter( 'lostpassword_url', array( $this, 'custom_lostpassword_url' ), 10, 2 );
+		if ( DigiCommerce()->get_option( 'redirect_login' ) ) {
+			add_filter( 'login_url', array( $this, 'custom_login_url' ), 10, 2 );
+			add_filter( 'lostpassword_url', array( $this, 'custom_lostpassword_url' ), 10, 2 );
+		}
 
 		// Add this to bypass logout confirmation
 		add_action( 'login_form_logout', array( $this, 'handle_logout_redirect' ) );
@@ -579,44 +581,35 @@ class DigiCommerce_Account {
 			return;
 		}
 
-		$current_url = $_SERVER['REQUEST_URI']; // phpcs:ignore
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH );
 
-		// Handle wp-login.php access
-		if ( strpos( $current_url, 'wp-login.php' ) !== false ) {
-			// Don't interfere with logout
-			if ( isset( $_GET['action'] ) && 'logout' === $_GET['action'] ) { // phpcs:ignore
-				return;
-			}
-
-			$redirect_to = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
-			wp_safe_redirect( $redirect_to );
+		// The login page of WordPress leads to the account page when the shop asks for it.
+		if ( DigiCommerce()->get_option( 'redirect_login' ) && 'wp-login.php' === basename( $path ) && ! self::core_login_action() ) {
+			wp_safe_redirect( get_permalink( DigiCommerce()->get_option( 'account_page_id' ) ) );
 			exit;
 		}
 
-		// Redirect non-admins from wp-admin (but allow WordPress core endpoints)
-		if ( strpos( $current_url, '/wp-admin' ) !== false &&
-			! ( current_user_can( 'manage_options' ) ||
-				current_user_can( 'edit_posts' ) ||
-				current_user_can( 'edit_pages' ) )
-			) {
-			
-			// Allow WordPress core endpoints that frontend needs
-			$allowed_endpoints = array(
-				'/wp-admin/admin-post.php',  // Frontend form processing
-				'/wp-admin/admin-ajax.php',  // AJAX requests
-				'/wp-admin/async-upload.php' // File uploads
-			);
-			
-			foreach ( $allowed_endpoints as $endpoint ) {
-				if ( strpos( $current_url, $endpoint ) !== false ) {
-					return; // Allow access to these endpoints
-				}
-			}
-			
-			// Block access to actual admin pages
+		// Customers who cannot write posts go back to the shop, when the shop asks for it. Signed out visitors meet the login instead.
+		if ( DigiCommerce()->get_option( 'block_admin' ) && is_user_logged_in() && false !== strpos( $path, '/wp-admin' )
+			&& ! in_array( basename( $path ), array( 'admin-post.php', 'admin-ajax.php', 'async-upload.php' ), true )
+			&& ! ( current_user_can( 'manage_options' ) || current_user_can( 'edit_posts' ) || current_user_can( 'edit_pages' ) ) ) {
 			wp_safe_redirect( home_url() );
 			exit;
 		}
+	}
+
+	/**
+	 * Whether a wp-login.php request is one the account page cannot replace: logout, a protected post password, a privacy confirmation, a set password link, the admin session login, or a form being sent.
+	 *
+	 * @return bool
+	 */
+	public static function core_login_action() {
+		// phpcs:disable WordPress.Security.NonceVerification -- Only reads which screen is asked for.
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		return in_array( $action, array( 'logout', 'postpass', 'confirmaction', 'rp', 'resetpass', 'confirm_admin_email' ), true )
+			|| isset( $_REQUEST['interim-login'] )
+			|| ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] );
+		// phpcs:enable WordPress.Security.NonceVerification
 	}
 
 	/**

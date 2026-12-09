@@ -406,7 +406,32 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			if ( $row ) {
 				$this->options = maybe_unserialize( $row->option_value );
+				$this->options = is_array( $this->options ) ? $this->options : array();
+				$this->upgrade();
 			}
+		}
+
+		/**
+		 * One time changes for shops updating from an older version, run before anything reads the settings.
+		 */
+		private function upgrade() {
+			$done = (string) get_option( 'digicommerce_upgraded_to', '' );
+			if ( version_compare( $done, '1.2.0', '>=' ) ) {
+				return;
+			}
+
+			// Before 1.2.0 the login page and the admin were always redirected, whatever these settings said: shops that never set them keep that behavior.
+			$keep = array();
+			foreach ( array( 'redirect_login', 'block_admin' ) as $key ) {
+				if ( ! array_key_exists( $key, $this->options ) ) {
+					$keep[ $key ] = '1';
+				}
+			}
+			if ( $keep ) {
+				$this->set_options( $keep );
+			}
+
+			update_option( 'digicommerce_upgraded_to', '1.2.0' );
 		}
 
 		/**

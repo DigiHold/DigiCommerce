@@ -54,8 +54,8 @@ class DigiCommerce_Login_Handler {
 			return;
 		}
 
-		// Don't redirect if this is a logout request
-		if ( 'wp-login.php' === $pagenow && isset( $_GET['action'] ) && 'logout' === $_GET['action'] ) {
+		// Core screens the account page cannot replace, and forms other plugins send to admin-post.php.
+		if ( ( 'wp-login.php' === $pagenow && DigiCommerce_Account::core_login_action() ) || 'admin-post.php' === $pagenow ) {
 			return;
 		}
 
