@@ -450,7 +450,8 @@ class DigiCommerce_Stripe_Webhook {
 				)
 			);
 
-			if ( ! $subscription_id ) {
+			// A subscription in the trash is left alone: Stripe events never bring it back.
+			if ( ! $subscription_id || 'trash' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				return;
 			}
 
@@ -536,7 +537,8 @@ class DigiCommerce_Stripe_Webhook {
 				)
 			);
 
-			if ( ! $subscription_id ) {
+			// A subscription in the trash is left alone: Stripe events never bring it back.
+			if ( ! $subscription_id || 'trash' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				return;
 			}
 

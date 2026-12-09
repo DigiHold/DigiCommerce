@@ -823,7 +823,8 @@ class DigiCommerce_PayPal_Webhook {
 				)
 			);
 
-			if ( ! $local_subscription_id ) {
+			// A subscription in the trash is left alone: PayPal events never bring it back.
+			if ( ! $local_subscription_id || 'trash' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $local_subscription_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				return false;
 			}
 
@@ -990,6 +991,9 @@ class DigiCommerce_PayPal_Webhook {
 
 			$local_subscription_id = $subscription_data->subscription_id;
 			$current_status        = $subscription_data->current_status;
+			if ( 'trash' === $current_status ) {
+				return false;
+			}
 
 			// Map PayPal status to local status
 			$status_map = array(
