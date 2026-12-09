@@ -86,21 +86,15 @@ class DigiCommerce_Account {
 
 			// Get and sanitize login data
 			$username = isset( $_POST['username'] ) ? sanitize_user( $_POST['username'] ) : ''; // phpcs:ignore
-			$password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+			// A password is never cleaned: it is checked exactly as typed, as WordPress does.
+			$password = isset( $_POST['password'] ) ? (string) $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$remember = isset( $_POST['remember'] ) ? (bool) $_POST['remember'] : false;
 
 			if ( empty( $username ) || empty( $password ) ) {
 				throw new Exception( esc_html__( 'Please enter both username and password.', 'digicommerce' ) );
 			}
 
-			// Attempt login
-			$creds = array(
-				'user_login'    => $username,
-				'user_password' => $password,
-				'remember'      => $remember,
-			);
-
-			$user = wp_signon( $creds, false );
+			$user = $this->security->signon( $username, $password, $remember );
 
 			if ( is_wp_error( $user ) ) {
 				$this->security->increment_rate_limit( 'login', $ip_address );
@@ -111,8 +105,7 @@ class DigiCommerce_Account {
 			wp_set_auth_cookie( $user->ID, $remember );
 			wp_set_current_user( $user->ID );
 
-			// Reset failed login attempts on successful login
-			$this->security->reset_rate_limit( 'login', $ip_address );
+			// Failed attempts are not cleared by a success, so signing into one account never opens more guesses on another.
 
 			// Check for redirect_to URL first
 			$redirect_url = '';
@@ -292,9 +285,15 @@ class DigiCommerce_Account {
 				$user = get_user_by( 'login', $user_email );
 			}
 
+			// Every request counts, and the answer is the same whether the account exists or not.
+			$this->security->increment_rate_limit( 'password_reset', $ip_address );
 			if ( ! $user ) {
-				$this->security->increment_rate_limit( 'password_reset', $ip_address );
-				throw new Exception( esc_html__( 'Invalid email address.', 'digicommerce' ) );
+				wp_send_json_success(
+					array(
+						'message'      => esc_html__( 'Check your email for the confirmation link.', 'digicommerce' ),
+						'redirect_url' => null,
+					)
+				);
 			}
 
 			// Get password reset key
@@ -305,9 +304,6 @@ class DigiCommerce_Account {
 
 			// Send lost password email
 			DigiCommerce_Emails::instance()->send_password_reset( $user->user_email, $key, $user->user_login );
-
-			// Reset the rate limit counter on successful email send
-			$this->security->reset_rate_limit( 'password_reset', $ip_address );
 
 			wp_send_json_success(
 				array(
@@ -339,7 +335,7 @@ class DigiCommerce_Account {
 
 			$rp_key   = isset( $_POST['rp_key'] ) ? sanitize_text_field( wp_unslash( $_POST['rp_key'] ) ) : '';
 			$rp_login = isset( $_POST['rp_login'] ) ? sanitize_user( wp_unslash( $_POST['rp_login'] ) ) : '';
-			$password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+			$password = isset( $_POST['password'] ) ? (string) $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- A password is stored as typed, as WordPress does.
 
 			// Check if reset link has expired
 			$expires = isset( $_POST['expires'] ) ? (int) $_POST['expires'] : 0;

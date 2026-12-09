@@ -79,7 +79,6 @@ class DigiCommerce_Files {
 		add_action( 'template_redirect', array( $this, 'handle_download_request' ), 1 );
 		add_action( 'wp_ajax_digicommerce_upload_file', array( $this, 'handle_upload_ajax' ) );
 		add_filter( 'digicommerce_before_remove_file', array( $this, 'delete_physical_file' ), 10, 2 );
-		add_filter( 'upload_mimes', array( $this, 'add_svg_mime_type' ) );
 
 		// Initialize object cache group
 		wp_cache_add_non_persistent_groups( $this->cache_group );
@@ -568,7 +567,7 @@ Options -Indexes
 
 		check_ajax_referer( 'digicommerce_upload', 'upload_nonce' );
 
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'edit_posts' ) || ! current_user_can( 'upload_files' ) ) {
 			wp_send_json_error(
 				array(
 					'message' => esc_html__( 'Permission denied', 'digicommerce' ),
@@ -616,12 +615,13 @@ Options -Indexes
 			return new WP_Error( 'invalid_type', esc_html__( 'Invalid file type', 'digicommerce' ) );
 		}
 
-		// Generate unique ID and filename
-		$file_id = wp_generate_uuid4();
-		$year    = date( 'Y' ); // phpcs:ignore
-		$month   = date( 'm' ); // phpcs:ignore
+		// Generate unique ID and filename, unique in its month folder so two products never share a file.
+		$file_id  = wp_generate_uuid4();
+		$year     = current_time( 'Y' );
+		$month    = current_time( 'm' );
+		$filename = sanitize_file_name( $file['name'] );
+		$filename = $this->is_s3_enabled() ? substr( $file_id, 0, 8 ) . '-' . $filename : wp_unique_filename( trailingslashit( $this->upload_dir ) . $year . '/' . $month, $filename );
 
-		$filename      = wp_unique_filename( '', $file['name'] );
 		$relative_path = 'digicommerce/' . $year . '/' . $month . '/' . $filename;
 
 		// If S3 is enabled, upload directly to S3
@@ -673,8 +673,11 @@ Options -Indexes
 			wp_mkdir_p( $month_dir );
 		}
 
-		// Use WordPress functions to handle upload
-		$upload_overrides = array( 'test_form' => false );
+		// The types a product may ship, SVG included, for this upload only.
+		$upload_overrides = array(
+			'test_form' => false,
+			'mimes'     => array_merge( get_allowed_mime_types(), array( 'svg' => 'image/svg+xml' ) ),
+		);
 		$moved_file       = wp_handle_upload( $file, $upload_overrides );
 
 		if ( ! $moved_file || isset( $moved_file['error'] ) ) {
@@ -1020,13 +1023,6 @@ Options -Indexes
 		unset( self::$product_file_cache[ 'file_path_' . $file_id ] );
 	}
 
-	/**
-	 * Add SVG to allowed MIME types
-	 */
-	public function add_svg_mime_type( $mimes ) {
-		$mimes['svg'] = 'image/svg+xml';
-		return $mimes;
-	}
 
 	/**
 	 * Function to manually flush rewrite rules

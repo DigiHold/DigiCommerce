@@ -616,7 +616,7 @@ class DigiCommerce_Checkout {
 
 			// Get and sanitize login data
 			$username = isset( $_POST['username'] ) ? sanitize_user( $_POST['username'] ) : ''; // phpcs:ignore
-			$password = isset( $_POST['password'] ) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';
+			$password = isset( $_POST['password'] ) ? (string) $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- A password is checked as typed, as WordPress does.
 
 			if ( empty( $username ) || empty( $password ) ) {
 				throw new Exception( esc_html__( 'Please enter both username and password.', 'digicommerce' ) );
@@ -626,13 +626,7 @@ class DigiCommerce_Checkout {
 			$guest_session_key = $this->get_current_session_key();
 			$guest_session     = $this->get_session( $guest_session_key );
 
-			// Attempt login
-			$creds = array(
-				'user_login'    => $username,
-				'user_password' => $password,
-			);
-
-			$user = wp_signon( $creds, false );
+			$user = $security->signon( $username, $password );
 
 			if ( is_wp_error( $user ) ) {
 				$security->increment_rate_limit( 'login', $ip_address );
@@ -665,8 +659,6 @@ class DigiCommerce_Checkout {
 				$this->clear_session_cookie();
 			}
 
-			// Reset failed login attempts
-			$security->reset_rate_limit( 'login', $ip_address );
 
 			// Determine redirect URL
 			$redirect_url = home_url();

@@ -238,6 +238,38 @@ class DigiCommerce_Security {
 	}
 
 	/**
+	 * Signs a user in with the password exactly as posted, the way WordPress itself stores passwords. Passwords saved by older DigiCommerce versions, which cleaned them first, still work.
+	 *
+	 * @param string $login    Username or email.
+	 * @param string $password Password from $_POST, still slashed.
+	 * @param bool   $remember Remember the user.
+	 * @return WP_User|WP_Error
+	 */
+	public function signon( $login, $password, $remember = false ) {
+		$user = wp_signon(
+			array(
+				'user_login'    => $login,
+				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+
+		$legacy = sanitize_text_field( wp_unslash( $password ) );
+		if ( is_wp_error( $user ) && $legacy !== $password && '' !== $legacy ) {
+			$user = wp_signon(
+				array(
+					'user_login'    => $login,
+					'user_password' => $legacy,
+					'remember'      => $remember,
+				),
+				is_ssl()
+			);
+		}
+		return $user;
+	}
+
+	/**
 	 * Check password strength
 	 *
 	 * @param string $password Password.
