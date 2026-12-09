@@ -307,16 +307,14 @@ Options -Indexes
 					return;
 				}
 	
+				$this->log_download( $token_data['file_id'], 0, 0 );
+
 				// Handle the file download
 				if ( $this->stored_on_s3( $file_info ) ) {
 					$this->handle_s3_download( $file_info, $token_data );
 				} else {
 					$this->handle_local_download( $file_info, $token_data );
 				}
-	
-				// Log and cleanup
-				$this->log_download( $token_data['file_id'], 0, 0 );
-				delete_transient( 'digicommerce_download_' . $token );
 				exit;
 			} elseif ( ! empty( $token_data['order_token'] ) ) {
 				// Thank you page context
@@ -348,16 +346,15 @@ Options -Indexes
 				return;
 			}
 	
+			// Logged before the file leaves, since serving it ends the request.
+			$this->log_download( $token_data['file_id'], $token_data['order_id'], $token_data['user_id'] ?? 0 );
+
 			// Handle the file download based on storage type
 			if ( $this->stored_on_s3( $file_info ) ) {
 				$this->handle_s3_download( $file_info, $token_data );
 			} else {
 				$this->handle_local_download( $file_info, $token_data );
 			}
-	
-			// Log and cleanup after successful download
-			$this->log_download( $token_data['file_id'], $token_data['order_id'], $token_data['user_id'] ?? 0 );
-			delete_transient( 'digicommerce_download_' . $token );
 	
 		} catch ( Exception $e ) {
 			wp_die( esc_html__( 'An error occurred. Please try again.', 'digicommerce' ) );
@@ -965,26 +962,19 @@ Options -Indexes
 			set_transient( $rate_limit_key, $download_count + 1, HOUR_IN_SECONDS );
 		}
 
-		// Get existing logs with cache check
-		$cache_key     = 'download_logs_' . $order_id;
-		$download_logs = wp_cache_get( $cache_key, $this->cache_group );
-
-		if ( false === $download_logs ) {
-			$download_logs = get_post_meta( $order_id, '_download_logs', true );
-			if ( ! is_array( $download_logs ) ) {
-				$download_logs = array();
-			}
+		// One row per download in the order meta, so nothing is read or rewritten and the log serves as evidence later.
+		if ( $order_id ) {
+			global $wpdb;
+			$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prefix . 'digicommerce_order_meta',
+				array(
+					'order_id'   => (int) $order_id,
+					'meta_key'   => '_download', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value' => wp_json_encode( $log ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				),
+				array( '%d', '%s', '%s' )
+			);
 		}
-
-		// Add new log at the beginning
-		array_unshift( $download_logs, $log );
-
-		// Keep only last 100 logs
-		$download_logs = array_slice( $download_logs, 0, 100 );
-
-		// Update logs
-		update_post_meta( $order_id, '_download_logs', $download_logs );
-		wp_cache_set( $cache_key, $download_logs, $this->cache_group, 3600 );
 
 		// Track total downloads
 		$this->increment_download_count( $file_id );
@@ -1004,6 +994,20 @@ Options -Indexes
 		++$count;
 		wp_cache_set( $cache_key, $count, $this->cache_group, 3600 );
 		update_option( 'digicommerce_download_count_' . $file_id, $count, false );
+	}
+
+	/**
+	 * Downloads of an order, newest first: file, time, address and browser of each.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return array[]
+	 */
+	public function get_download_log( $order_id ) {
+		global $wpdb;
+		$rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_download' ORDER BY id DESC LIMIT 500", $order_id )
+		);
+		return array_values( array_filter( array_map( static fn( $row ) => json_decode( $row, true ), $rows ) ) );
 	}
 
 	/**

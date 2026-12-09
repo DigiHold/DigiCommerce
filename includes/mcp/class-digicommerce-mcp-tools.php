@@ -469,9 +469,10 @@ class DigiCommerce_MCP_Tools {
 		unset( $order['token'], $order['token_expiry'], $order['session_key'] );
 
 		$order['payment_references'] = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key LIKE %s", $order['id'], $wpdb->esc_like( '_' ) . '%' ),
+			$wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key LIKE %s AND meta_key <> '_download'", $order['id'], $wpdb->esc_like( '_' ) . '%' ),
 			ARRAY_A
 		);
+		$order['download_log'] = class_exists( 'DigiCommerce_Files' ) ? DigiCommerce_Files::instance()->get_download_log( (int) $order['id'] ) : array();
 
 		/**
 		 * Extra facts about an order for AI apps, such as the download log or licenses.
