@@ -944,6 +944,21 @@ class DigiCommerce_Orders {
 		);
 
 		// If status is being changed to refunded, process the refund first
+		$refund_lock = '';
+		if ( 'refunded' === $status && 'refunded' !== $current_status ) {
+			// One refund per order at a time: a second click waits, then finds the order refunded.
+			$refund_lock = 'digicommerce_refund_' . (int) $order_id;
+			if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 30 )', $refund_lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				return false;
+			}
+			$current_status = $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$this->table_orders} WHERE id = %d", $order_id ) ); // phpcs:ignore
+		}
+
+		if ( 'refunded' === $status && 'refunded' === $current_status && $refund_lock ) {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $refund_lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return true;
+		}
+
 		if ( 'refunded' === $status && 'refunded' !== $current_status ) {
 			try {
 				// Get order details
@@ -1039,6 +1054,7 @@ class DigiCommerce_Orders {
 				}
 			} catch ( Exception $e ) {
 				$this->add_order_note( $order_id, 'Refund failed: ' . $e->getMessage() );
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $refund_lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				return false;
 			}
 		}
@@ -1054,6 +1070,10 @@ class DigiCommerce_Orders {
 			array( '%s', '%s' ),
 			array( '%d' )
 		);
+
+		if ( $refund_lock ) {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $refund_lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
 
 		if ( $updated ) {
 			do_action( 'digicommerce_order_status_updated', $order_id, $status, $current_status );

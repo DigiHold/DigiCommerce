@@ -874,6 +874,9 @@ class DigiCommerce_Stripe {
 		if ( $charge->refunded ) {
 			throw new Exception( 'Charge has already been refunded' );
 		}
+		if ( $amount && $this->convert_to_cents( $amount ) > (int) $charge->amount - (int) $charge->amount_refunded ) {
+			$amount = $this->convert_from_cents( (int) $charge->amount - (int) $charge->amount_refunded );
+		}
 
 		if ( 'succeeded' !== $charge->status ) {
 			throw new Exception( 'Charge status is not succeeded: ' . $charge->status ); // phpcs:ignore
