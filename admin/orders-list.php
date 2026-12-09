@@ -8,6 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 <div class="wrap">
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Orders', 'digicommerce' ); ?></h1>
+	<a class="page-title-action" href="<?php echo esc_url( DigiCommerce_CSV_Export::url( 'orders', array( 'status' => isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads the filter shown. ?>"><?php esc_html_e( 'Export orders (CSV)', 'digicommerce' ); ?></a>
+	<a class="page-title-action" href="<?php echo esc_url( DigiCommerce_CSV_Export::url( 'customers' ) ); ?>"><?php esc_html_e( 'Export customers (CSV)', 'digicommerce' ); ?></a>
 	<hr class="wp-header-end">
 
 	<h2 class="screen-reader-text"><?php esc_html_e( 'Filter orders list', 'digicommerce' ); ?></h2>

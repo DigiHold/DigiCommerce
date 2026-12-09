@@ -106,6 +106,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Checkout.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-checkout.php';
 
+			// CSV exports of orders and customers.
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-csv-export.php';
+
 			// Catalog readable by AI search.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-ai-catalog.php';
 
