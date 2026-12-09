@@ -120,6 +120,8 @@ const DigiStripe = {
 		if ('payment' === this.mode) {
 			options.amount = this.toMinor(quote.total);
 			if (quote.hasSubscription) options.setupFutureUsage = 'off_session';
+			// An offer follows the payment: the server keeps the card for the thank you page, the form says the same.
+			else if (digicommerceVars.stripeSaveCard) options.setupFutureUsage = 'on_session';
 		}
 		return options;
 	},

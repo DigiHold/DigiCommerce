@@ -796,6 +796,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						$localized_vars['stripeCurrency']   = $stripe->currency();
 						$localized_vars['stripeExcluded']   = $stripe->excluded_methods();
 						$localized_vars['stripeAmountMode'] = $stripe->amount_mode();
+						$localized_vars['stripeSaveCard']   = $stripe->save_card_on_session( DigiCommerce_Checkout::instance()->get_cart_items() );
 						$localized_vars['stripeReturnUrl']  = add_query_arg( 'digicommerce_stripe_return', '1', get_permalink( $this->get_option( 'checkout_page_id' ) ) );
 						$localized_vars['stripeAppearance'] = apply_filters( 'digicommerce_stripe_appearance', array( 'theme' => 'stripe' ) );
 					}

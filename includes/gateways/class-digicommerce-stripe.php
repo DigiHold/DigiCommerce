@@ -166,6 +166,9 @@ class DigiCommerce_Stripe {
 				);
 				if ( $amounts['has_subscription'] ) {
 					$params['setup_future_usage'] = 'off_session';
+				} elseif ( $this->save_card_on_session( $cart_items ) ) {
+					// An offer follows the payment: the card stays usable while the buyer is on the thank you page.
+					$params['setup_future_usage'] = 'on_session';
 				}
 				$intent = \Stripe\PaymentIntent::create( $params );
 			} else {
@@ -378,7 +381,7 @@ class DigiCommerce_Stripe {
 	 * @param \Stripe\Exception\ApiErrorException $e Error from Stripe.
 	 * @return string
 	 */
-	private function api_error_message( $e ) {
+	public function api_error_message( $e ) {
 		return $this->is_test_mode ? $e->getMessage() : __( 'The payment could not be started. Try again in a moment.', 'digicommerce' );
 	}
 
@@ -1103,6 +1106,23 @@ class DigiCommerce_Stripe {
 				'meta_value' => maybe_serialize( $log_data ), // phpcs:ignore
 			)
 		);
+	}
+
+	/**
+	 * Whether a one time payment keeps its card for a payment the buyer makes right after, such as an offer on the thank you page.
+	 * The checkout form is built with the same answer, since Stripe wants both to match.
+	 *
+	 * @param array $cart_items Cart items.
+	 * @return bool
+	 */
+	public function save_card_on_session( $cart_items ) {
+		/**
+		 * Whether the card of this cart stays usable for a payment the buyer makes right after. DigiCommerce Pro says yes when an offer follows.
+		 *
+		 * @param bool  $save       False by default.
+		 * @param array $cart_items Cart items.
+		 */
+		return (bool) apply_filters( 'digicommerce_stripe_save_card', false, (array) $cart_items );
 	}
 
 	/**

@@ -75,6 +75,12 @@ class DigiCommerce_Success_Message_Block {
 			'class' => 'digicommerce-success-message',
 		) );
 
+		// What follows the thank you message on block themes too: DigiCommerce Pro shows its offer here.
+		ob_start();
+		/** This action is documented in templates/checkout/payment-success.php */
+		do_action( 'digicommerce_payment_success_after_thanks', $order_data );
+		$after = ob_get_clean();
+
 		return sprintf(
 			'<div %1$s>
 				<h2 class="digicommerce-success-title">%2$s</h2>
@@ -83,7 +89,7 @@ class DigiCommerce_Success_Message_Block {
 			$wrapper_attributes,
 			wp_kses_post( $success_title ),
 			wp_kses_post( $success_message )
-		);
+		) . $after;
 	}
 
 	/**

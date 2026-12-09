@@ -141,6 +141,15 @@ $total = number_format( $total, 2, '.', '' );
 			</p>
 			<p class="text-medium m-0 no-margin"><?php esc_html_e( 'View the details of your order below.', 'digicommerce' ); ?></p>
 		</div>
+
+		<?php
+		/**
+		 * After the thank you message, before the receipt. DigiCommerce Pro shows its offer here.
+		 *
+		 * @param array $order_data Order.
+		 */
+		do_action( 'digicommerce_payment_success_after_thanks', $order_data );
+		?>
 		
 		<div id="digicommerce-receipt" class="border border-solid border-[#ddd] rounded-md overflow-hidden">
 			<div class="flex flex-col gap-12 p-8">
