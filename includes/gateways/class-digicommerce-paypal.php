@@ -173,8 +173,10 @@ class DigiCommerce_PayPal {
 
 			$subscription_item = $subscription_items[0];
 
-			// Get base price and VAT information
-			$base_price = floatval( $subscription_item['price'] );
+			// Get base price and VAT information. An upgrade pays the prorated price once, then renews at the full price of its option.
+			$is_upgrade  = ! empty( $subscription_item['meta']['subscription_upgrade'] ) && ! empty( $subscription_item['meta']['variation_price'] );
+			$first_price = floatval( $subscription_item['price'] );
+			$base_price  = $is_upgrade ? floatval( $subscription_item['meta']['variation_price'] ) : $first_price;
 			$signup_fee = ! empty( $subscription_item['subscription_signup_fee'] ) ?
 				floatval( $subscription_item['subscription_signup_fee'] ) : 0;
 
@@ -221,23 +223,23 @@ class DigiCommerce_PayPal {
 			}
 
 			// Apply discount if exists (only to first payment)
-			$has_discount             = false;
+			$has_discount             = $is_upgrade;
 			$final_subscription_price = $subscription_price;
-			$discounted_first_payment = $subscription_price;
+			$discounted_first_payment = $is_upgrade ? $first_price * ( 1 + $vat_rate ) : $subscription_price;
 
 			if ( ! empty( $session_data['discount'] ) ) {
 				$has_discount = true;
 				$discount     = $session_data['discount'];
 
 				// The discount comes off before VAT, as on the checkout page and with Stripe.
-				$discounted = $signup_fee > 0 ? $signup_fee : $base_price;
+				$discounted = $signup_fee > 0 ? $signup_fee : $first_price;
 				$discount_amount = 'percentage' === $discount['type']
 					? ( $discounted * floatval( $discount['amount'] ) ) / 100
 					: min( floatval( $discount['amount'] ), $discounted );
 				if ( $signup_fee > 0 ) {
 					$final_signup_fee = ( $signup_fee - $discount_amount ) * ( 1 + $vat_rate );
 				} else {
-					$discounted_first_payment = ( $base_price - $discount_amount ) * ( 1 + $vat_rate );
+					$discounted_first_payment = ( $first_price - $discount_amount ) * ( 1 + $vat_rate );
 				}
 			}
 
