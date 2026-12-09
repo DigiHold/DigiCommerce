@@ -3,7 +3,7 @@
 #
 # One block per page: a line "@@ slug | Title | Topic", then the text. "## " opens a section,
 # "- " is a list item. Same format as the DigiSecurity and DigiUpdates documentation.
-# Not published yet: publishing on digihold.me waits for the owner.
+# Published on digihold.me on 2026-12-09, under docs/digicommerce/<slug>/.
 
 @@ card-payments-apple-pay-google-pay | Card payments, Apple Pay, Google Pay and Link | Payments
 DigiCommerce takes card payments through the Stripe payment form, and it can show Apple Pay, Google Pay and Link buttons above the checkout. You set nothing more than your Stripe keys, and this page explains what happens behind the buttons.
