@@ -161,7 +161,10 @@ const DigiStripe = {
 			const overlay = document.getElementById('loading-overlay');
 			DigiUI.toggleLoading(overlay, true);
 			try {
+				// The buyer approved this total in the wallet: if a VAT number check changes it, the payment stops.
+				const approved = this.quote().total;
 				await window.vatCalculator?.settled?.();
+				if (Math.abs(this.quote().total - approved) > 0.001) throw new Error(digicommerceVars.i18n.vat_total_changed);
 				const fields = this.fields(event.billingDetails);
 				const { error: submitError } = await this.expressElements.submit();
 				if (submitError) throw new Error(submitError.message);

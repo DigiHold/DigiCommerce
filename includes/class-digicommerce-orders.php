@@ -251,7 +251,7 @@ class DigiCommerce_Orders {
 					if ( empty( $vat_number ) || ! $this->validate_vat_number( $vat_number, $buyer_country ) ) {
 						// No valid VAT number - charge buyer's country rate
 						$tax_rate = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-					} else {
+					} elseif ( DigiCommerce_Vies::enabled() ) {
 						// The answer of VIES stays with the order, as the proof of a sale without VAT.
 						$order_data['order_meta']['_vies_check'] = wp_json_encode( DigiCommerce_Vies::check( $buyer_country, $vat_number ) );
 					}
@@ -267,7 +267,7 @@ class DigiCommerce_Orders {
 
 			$vat_number = null;
 			if ( ! empty( $order_data['billing_details']['vat_number'] ) ) {
-				$vat_number = strtoupper( preg_replace( '/[^A-Z0-9]/', '', $order_data['billing_details']['vat_number'] ) );
+				$vat_number = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', $order_data['billing_details']['vat_number'] ) );
 			}
 
 			// Create token for order access
@@ -382,6 +382,11 @@ class DigiCommerce_Orders {
 
 			$wpdb->query( 'COMMIT' ); // phpcs:ignore
 			$committed = true;
+
+			// The purchase is over: its VAT answer is no longer held for it.
+			if ( ! empty( $order_data['billing_details']['vat_number'] ) ) {
+				DigiCommerce_Vies::forget( $buyer_country, $order_data['billing_details']['vat_number'] );
+			}
 
 			// Handle subscriptions if the subscriptions module of DigiCommerce Pro is loaded
 			if ( class_exists( 'DigiCommerce_Pro_Subscriptions' ) ) {
@@ -1617,12 +1622,7 @@ class DigiCommerce_Orders {
 			return false;
 		}
 
-		/**
-		 * Whether VAT numbers are checked with VIES. Turning it off trusts any number in the right format.
-		 *
-		 * @param bool $check Default true.
-		 */
-		if ( ! apply_filters( 'digicommerce_check_vat_with_vies', true ) ) {
+		if ( ! DigiCommerce_Vies::enabled() ) {
 			return true;
 		}
 		return 'valid' === DigiCommerce_Vies::check( $country_code, $vat_number )['state'];

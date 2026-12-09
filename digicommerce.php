@@ -928,6 +928,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				'vat_verified'          => esc_html__( 'VAT number verified with the EU register: no VAT is charged.', 'digicommerce' ),
 				'vat_not_registered'    => esc_html__( 'This VAT number is not registered in the EU register, so VAT is charged.', 'digicommerce' ),
 				'vat_no_answer'         => esc_html__( 'The EU register did not answer, so VAT is charged. Type the number again in a moment to retry.', 'digicommerce' ),
+				'vat_total_changed'     => esc_html__( 'Your VAT number was just checked and the total changed. Look at the new total, then pay again.', 'digicommerce' ),
 				'downloading'           => esc_html__( 'Downloading...', 'digicommerce' ),
 				'download_failed'       => esc_html__( 'Download failed', 'digicommerce' ),
 				'select_option'         => esc_html__( 'Select an option', 'digicommerce' ),

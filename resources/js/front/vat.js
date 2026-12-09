@@ -51,7 +51,7 @@ class VATCalculator {
             this.vatNumberInput.addEventListener('input', () => {
                 this.updateFromSubtotal();
                 clearTimeout(this.timer);
-                this.timer = setTimeout(() => this.checkWithVies(), 700);
+                this.timer = setTimeout(() => { this.timer = null; this.checkWithVies(); }, 700);
             });
             this.vatNumberInput.addEventListener('blur', () => this.checkWithVies());
         }
@@ -102,7 +102,7 @@ class VATCalculator {
         // Never waits forever: past 15 seconds the check gives up and VAT stays on the total.
         const stop = new AbortController();
         const limit = setTimeout(() => stop.abort(), 15000);
-        this.checking = fetch(digicommerceVars.ajaxurl, { method: 'POST', body, signal: stop.signal })
+        const request = fetch(digicommerceVars.ajaxurl, { method: 'POST', body, signal: stop.signal })
             .then((response) => response.json())
             .then((result) => { this.vies[key] = result?.data?.state || 'unknown'; })
             .catch(() => { this.vies[key] = 'unknown'; })
@@ -111,16 +111,25 @@ class VATCalculator {
                 // A number that VIES could not check is asked again on the next try.
                 if ('unknown' === this.vies[key]) delete this.vies[key];
                 const state = this.vies[key] || 'unknown';
-                this.checking = null;
+                // Only the newest check frees the payment.
+                if (this.checking === request) this.checking = null;
                 if (key === this.viesKey(this.countrySelect?.value)) this.showVies(state);
                 this.updateFromSubtotal();
             });
-        return this.checking;
+        this.checking = request;
+        return request;
     }
 
-    // Resolves once no check is running, so a payment starts on the final total.
-    settled() {
-        return this.checking || Promise.resolve();
+    // Resolves once no check is running or waiting to start, so a payment starts on the final total.
+    async settled() {
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+            this.checkWithVies();
+        }
+        while (this.checking) {
+            await this.checking;
+        }
     }
 
     showVies(state) {
