@@ -59,6 +59,11 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - Free and Pro 1.2.1, asked by the owner after the 1.2.0 report: a subscription order records what was paid that day (free trial 0, signup fee with the first period, coupon before VAT), the checkout page shows it, PayPal plans charge it as Stripe does (checked in the sandbox: plain, trial, fee, trial and fee, three coupons), each paid renewal from Stripe or PayPal becomes one order in Pro (lock, key saved with the order, WP-Cron retries, then note and email), PayPal renewal refunds, upgrade credit on the period only. WordPress.org SVN revision 3857038; product 18 serves the 1.2.1 zip; digihold.me, the seven digidemo stores and GitHub updated. Backups in `/root/backup-2026-12-09-digicommerce-1.2.1/`.
 - The Pro update check of client sites is cached in the transient `digicommerce_pro_update_check`, not an option.
 
+## Released (2026-12-09, night)
+
+- Free 1.2.3 (1.2.2 never shipped): a buyer in another EU country goes without VAT only when VIES confirms the VAT number; checked in the background while the buyer types, answer kept a week (valid), a day (invalid), two minutes (no answer), the answer a payment used stays for the whole purchase, VAT charged when VIES does not answer within 10 seconds, retries when a register is busy, one check at a time and twenty every ten minutes per visitor, proof saved in the order (`_vies_check`, with the VIES consultation number when the shop VAT number is set), Greek numbers (EL) accepted. WordPress.org SVN revision 3857280; digihold.me runs it, VAT turned on there the same day.
+- digihold.me: DigiFlash snippet 1048 hides only the WordPress version now, so plugin files keep `?ver=` and Cloudflare serves each update at once; DigiCommerce scripts excluded from WP Rocket minification.
+
 ## Next
 
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
