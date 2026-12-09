@@ -178,6 +178,13 @@ class DigiCommerce_Login_Handler {
 	 * Handle logout redirection
 	 */
 	public function handle_logout_redirect() {
+		global $pagenow;
+
+		// Only the logout page of WordPress is redirected; a logout inside an Ajax call or another plugin keeps its own answer.
+		if ( 'wp-login.php' !== $pagenow || wp_doing_ajax() ) {
+			return;
+		}
+
 		// Get the selected page ID from options
 		$redirect_page_id = DigiCommerce()->get_option( 'redirect_after_logout' );
 		$account_page_id  = DigiCommerce()->get_option( 'account_page_id' );
