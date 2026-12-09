@@ -152,7 +152,7 @@ class DigiCommerce_Magic_Link {
 		wp_set_current_user( $user->ID );
 		wp_set_auth_cookie( $user->ID, false, is_ssl() );
 		// Sign in logs and other plugins see it as any login.
-		do_action( 'wp_login', $user->user_login, $user );
+		do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The WordPress login action, fired as any login fires it.
 		wp_safe_redirect( $account );
 		exit;
 	}
