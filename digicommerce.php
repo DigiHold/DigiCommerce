@@ -96,6 +96,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			// Orders post type.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-orders.php';
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-vies.php';
 
 			// Shortcodes.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-shortcodes.php';
@@ -840,6 +841,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				$localized_vars['enableSideCart'] = (bool) $this->get_option( 'enable_side_cart', false );
 				$localized_vars['autoOpen']       = (bool) $this->get_option( 'side_cart_trigger', false );
 				$localized_vars['removeTaxes']    = $this->get_option( 'remove_taxes' );
+				$localized_vars['vatNonce']       = wp_create_nonce( 'digicommerce_check_vat' );
 
 				// Single localization for all scripts.
 				if ( ! $localized && ! empty( $localized_vars ) ) {
@@ -922,6 +924,10 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				'vat_number'            => esc_html__( 'VAT number must start with your country code', 'digicommerce' ),
 				'vat_short'             => esc_html__( 'VAT number is too short', 'digicommerce' ),
 				'vat_invalid'           => esc_html__( 'Invalid VAT number format. Please check the country code and format.', 'digicommerce' ),
+				'vat_checking'          => esc_html__( 'Checking your VAT number with the EU register...', 'digicommerce' ),
+				'vat_verified'          => esc_html__( 'VAT number verified with the EU register: no VAT is charged.', 'digicommerce' ),
+				'vat_not_registered'    => esc_html__( 'This VAT number is not registered in the EU register, so VAT is charged.', 'digicommerce' ),
+				'vat_no_answer'         => esc_html__( 'The EU register did not answer, so VAT is charged. Type the number again in a moment to retry.', 'digicommerce' ),
 				'downloading'           => esc_html__( 'Downloading...', 'digicommerce' ),
 				'download_failed'       => esc_html__( 'Download failed', 'digicommerce' ),
 				'select_option'         => esc_html__( 'Select an option', 'digicommerce' ),

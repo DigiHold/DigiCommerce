@@ -161,6 +161,7 @@ const DigiStripe = {
 			const overlay = document.getElementById('loading-overlay');
 			DigiUI.toggleLoading(overlay, true);
 			try {
+				await window.vatCalculator?.settled?.();
 				const fields = this.fields(event.billingDetails);
 				const { error: submitError } = await this.expressElements.submit();
 				if (submitError) throw new Error(submitError.message);
@@ -183,6 +184,8 @@ const DigiStripe = {
 
 	// Pays with the Payment Element, or creates a free order.
 	async pay() {
+		// A VAT number still being checked with the EU register decides the total first.
+		await window.vatCalculator?.settled?.();
 		const fields = this.fields();
 		if (!this.mode) return this.send(fields);
 
@@ -425,6 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			if (hasSubscription && paypalCanHandleCart) {
 				// Handle subscription flow - only if PayPal can handle it
 				paypalConfig.createSubscription = async (data, actions) => {
+					await window.vatCalculator?.settled?.();
 					try {
 						if (!checkoutForm) {
 							throw new Error(digicommerceVars.i18n.checkout_form_not_found);
@@ -492,6 +496,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		
 			// The server creates the PayPal order for the total it computes.
 			async function createOneTimeOrder() {
+				await window.vatCalculator?.settled?.();
 				const formData = new FormData(checkoutForm);
 				const result = await digiPost({
 					action: 'digicommerce_paypal_checkout_order',

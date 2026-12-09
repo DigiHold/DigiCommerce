@@ -251,6 +251,9 @@ class DigiCommerce_Orders {
 					if ( empty( $vat_number ) || ! $this->validate_vat_number( $vat_number, $buyer_country ) ) {
 						// No valid VAT number - charge buyer's country rate
 						$tax_rate = $countries[ $buyer_country ]['tax_rate'] ?? 0;
+					} else {
+						// The answer of VIES stays with the order, as the proof of a sale without VAT.
+						$order_data['order_meta']['_vies_check'] = wp_json_encode( DigiCommerce_Vies::check( $buyer_country, $vat_number ) );
 					}
 					// With valid VAT number - no VAT (vat_amount and tax_rate remain 0)
 				}
@@ -1602,14 +1605,42 @@ class DigiCommerce_Orders {
 	}
 
 	/**
-	 * Validate VAT number
+	 * Whether a VAT number lets a sale to another EU country go without VAT: its format is right and VIES, the register
+	 * of the European Commission, says it exists. When VIES does not answer, the sale keeps its VAT.
 	 *
 	 * @param string $vat_number VAT number.
-	 * @param string $country_code Country code.
+	 * @param string $country_code Country of the buyer.
+	 * @return bool
 	 */
 	public function validate_vat_number( $vat_number, $country_code ) {
+		if ( ! $this->vat_number_format( $vat_number, $country_code ) ) {
+			return false;
+		}
+
+		/**
+		 * Whether VAT numbers are checked with VIES. Turning it off trusts any number in the right format.
+		 *
+		 * @param bool $check Default true.
+		 */
+		if ( ! apply_filters( 'digicommerce_check_vat_with_vies', true ) ) {
+			return true;
+		}
+		return 'valid' === DigiCommerce_Vies::check( $country_code, $vat_number )['state'];
+	}
+
+	/**
+	 * Whether a VAT number has the format of its EU country.
+	 *
+	 * @param string $vat_number VAT number.
+	 * @param string $country_code Country of the buyer.
+	 * @return bool
+	 */
+	public function vat_number_format( $vat_number, $country_code ) {
 		// Remove any spaces or special characters
-		$vat_number = strtoupper( preg_replace( '/[^A-Z0-9]/', '', $vat_number ) );
+		$vat_number = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', (string) $vat_number ) );
+
+		// Greek numbers start with EL.
+		$country_code = DigiCommerce_Vies::prefix( $country_code );
 
 		// Check if VAT number starts with country code
 		if ( ! str_starts_with( $vat_number, $country_code ) ) {

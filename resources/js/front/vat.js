@@ -13,6 +13,10 @@ class VATCalculator {
         this.subtotalValue = 0;
         this.discountAmount = 0;
         this.businessCountry = digicommerceVars.businessCountry;
+        // What VIES said of each number typed, so a number is checked once.
+        this.vies = {};
+        this.checking = null;
+        this.timer = null;
 
         // Ensure all required elements are present
         if (!this.form || !this.countrySelect || !this.cartSubtotalElement) {
@@ -42,11 +46,17 @@ class VATCalculator {
             });
         }
 
-        // VAT number input event
+        // VAT number input event: the totals follow at once, the EU register is asked once typing pauses.
         if (this.vatNumberInput) {
             this.vatNumberInput.addEventListener('input', () => {
                 this.updateFromSubtotal();
+                clearTimeout(this.timer);
+                this.timer = setTimeout(() => this.checkWithVies(), 700);
             });
+            this.vatNumberInput.addEventListener('blur', () => this.checkWithVies());
+        }
+        if (this.countrySelect) {
+            this.countrySelect.addEventListener('change', () => this.checkWithVies());
         }
     }
 
@@ -67,8 +77,81 @@ class VATCalculator {
         }
     }
 
+    // Greek VAT numbers start with EL.
+    prefix(countryCode) {
+        return 'GR' === countryCode ? 'EL' : countryCode;
+    }
+
+    viesKey(countryCode) {
+        const number = this.vatNumberInput ? this.vatNumberInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+        return number ? countryCode + ':' + number : '';
+    }
+
+    // Asks the shop, which asks VIES, whether the number exists. VAT stays on the total until VIES says yes.
+    checkWithVies() {
+        const country = this.countrySelect?.value;
+        const key = this.viesKey(country);
+        const crossBorder = this.isEUCountry(country) && this.isEUCountry(this.businessCountry) && country !== this.businessCountry;
+        if (!key || !crossBorder || this.vies[key] || !this.formatValid(this.vatNumberInput.value, country)) {
+            this.showVies(this.vies[key]);
+            return this.checking || Promise.resolve();
+        }
+        this.vies[key] = 'pending';
+        this.showVies('pending');
+        const body = new URLSearchParams({ action: 'digicommerce_check_vat', nonce: digicommerceVars.vatNonce || '', country, vat_number: this.vatNumberInput.value });
+        // Never waits forever: past 15 seconds the check gives up and VAT stays on the total.
+        const stop = new AbortController();
+        const limit = setTimeout(() => stop.abort(), 15000);
+        this.checking = fetch(digicommerceVars.ajaxurl, { method: 'POST', body, signal: stop.signal })
+            .then((response) => response.json())
+            .then((result) => { this.vies[key] = result?.data?.state || 'unknown'; })
+            .catch(() => { this.vies[key] = 'unknown'; })
+            .then(() => {
+                clearTimeout(limit);
+                // A number that VIES could not check is asked again on the next try.
+                if ('unknown' === this.vies[key]) delete this.vies[key];
+                const state = this.vies[key] || 'unknown';
+                this.checking = null;
+                if (key === this.viesKey(this.countrySelect?.value)) this.showVies(state);
+                this.updateFromSubtotal();
+            });
+        return this.checking;
+    }
+
+    // Resolves once no check is running, so a payment starts on the final total.
+    settled() {
+        return this.checking || Promise.resolve();
+    }
+
+    showVies(state) {
+        if (!this.vatNumberInput) return;
+        let note = document.getElementById('vat_number_status');
+        if (!note) {
+            note = document.createElement('p');
+            note.id = 'vat_number_status';
+            note.className = 'text-sm m-0 mt-1';
+            note.setAttribute('role', 'status');
+            this.vatNumberInput.insertAdjacentElement('afterend', note);
+        }
+        const texts = {
+            pending: digicommerceVars.i18n.vat_checking,
+            valid: digicommerceVars.i18n.vat_verified,
+            invalid: digicommerceVars.i18n.vat_not_registered,
+            unknown: digicommerceVars.i18n.vat_no_answer,
+        };
+        note.textContent = texts[state] || '';
+    }
+
     isEUCountry(countryCode) {
         return this.taxRates[countryCode]?.eu === true;
+    }
+
+    formatValid(vatNumber, countryCode) {
+        const input = this.vatNumberInput;
+        this.vatNumberInput = null;
+        const valid = this.validateVATNumber(vatNumber, countryCode);
+        this.vatNumberInput = input;
+        return valid;
     }
 
     validateVATNumber(vatNumber, countryCode) {
@@ -82,8 +165,8 @@ class VATCalculator {
             return false;
         }
         
-        // Check if starts with country code
-        if (!vatNumber.startsWith(countryCode)) {
+        // Check if starts with country code (EL for Greece)
+        if (!vatNumber.startsWith(this.prefix(countryCode))) {
             if (this.vatNumberInput) {
                 this.vatNumberInput.setCustomValidity(digicommerceVars.i18n.vat_number);
                 this.vatNumberInput.reportValidity();
@@ -132,8 +215,9 @@ class VATCalculator {
         };
         
         // If we have a specific format for this country, validate against it
-        if (countryFormats[countryCode]) {
-            if (!countryFormats[countryCode].test(vatNumber)) {
+        const format = countryFormats[this.prefix(countryCode)];
+        if (format) {
+            if (!format.test(vatNumber)) {
                 if (this.vatNumberInput) {
                     this.vatNumberInput.setCustomValidity(digicommerceVars.i18n.vat_invalid + countryCode);
                     this.vatNumberInput.reportValidity();
@@ -159,7 +243,8 @@ class VATCalculator {
 		// EU rules apply only between two EU countries, as on the server.
 		if (this.isEUCountry(buyerCountry) && this.isEUCountry(this.businessCountry)) {
 			const vatNumber = this.vatNumberInput ? this.vatNumberInput.value.trim() : '';
-			if (!(vatNumber && this.validateVATNumber(vatNumber, buyerCountry))) {
+			// No VAT only for a number the EU register confirmed, as the server decides.
+			if (!(vatNumber && this.validateVATNumber(vatNumber, buyerCountry) && 'valid' === this.vies[this.viesKey(buyerCountry)])) {
 				return parseFloat(this.taxRates[buyerCountry]?.rate) || 0;
 			}
 		}

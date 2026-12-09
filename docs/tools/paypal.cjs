@@ -34,6 +34,12 @@ const { chromium } = require('playwright');
 		select.dispatchEvent(new Event('change', { bubbles: true }));
 	}, country);
 	await page.waitForTimeout(300);
+	// VAT=<number> types an EU VAT number and lets the EU register answer.
+	if (process.env.VAT && await page.locator('#vat_number').count()) {
+		await page.fill('#vat_number', process.env.VAT);
+		await page.locator('#vat_number').blur();
+		await page.locator('#vat_number_status').filter({ hasText: /verified|not registered|did not answer/ }).waitFor({ timeout: 20000 }).catch(() => {});
+	}
 	// COUPON=<code> applies a DigiCommerce Pro coupon before paying.
 	if (process.env.COUPON) {
 		await page.locator('.coupon-text a').click();

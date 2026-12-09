@@ -104,6 +104,8 @@ const { chromium } = require('playwright');
 		await page.locator('#payment-element').screenshot({ path: process.env.PE });
 		console.error('VALUES', await frame.locator('input[name="number"]').inputValue(), '|', await frame.locator('input[name="expiry"]').inputValue());
 	}
+	const totalAtPay = await page.locator('#cart-total .total-price .price').first().textContent().catch(() => '?');
+	const vatStatus = await page.locator('#vat_number_status').textContent().catch(() => '');
 	const clicked = Date.now();
 	await page.click('button.digicommerce-checkout-button');
 	if (process.env.SHOT) await page.waitForTimeout(6000).then(() => page.screenshot({ path: process.env.SHOT.replace('.png', '-after.png'), fullPage: false }));
@@ -131,6 +133,8 @@ const { chromium } = require('playwright');
 
 	console.log(JSON.stringify({
 		total,
+		total_at_pay: totalAtPay,
+		vat_status: vatStatus,
 		coupon,
 		outcome,
 		threeds,
