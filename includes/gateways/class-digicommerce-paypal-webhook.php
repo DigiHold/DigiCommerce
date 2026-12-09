@@ -828,6 +828,11 @@ class DigiCommerce_PayPal_Webhook {
 				return false;
 			}
 
+			// PayPal sends an event again when it got no answer in time: a payment already recorded is not counted twice.
+			if ( $capture_id && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_subscription_meta WHERE subscription_id = %d AND meta_key = 'payment_transaction' AND meta_value LIKE %s LIMIT 1", $local_subscription_id, '%' . $wpdb->esc_like( '"' . $capture_id . '"' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				return true;
+			}
+
 			// Get the PayPal instance
 			$paypal = DigiCommerce_PayPal::instance();
 
@@ -876,9 +881,9 @@ class DigiCommerce_PayPal_Webhook {
 				return false;
 			}
 
-			// Calculate next payment date based on billing period
-			$billing_period = $db_subscription->billing_period;
-			$next_payment = date( 'Y-m-d H:i:s', strtotime( "+1 {$billing_period}" ) ); // phpcs:ignore
+			// The next billing date PayPal plans, or one period from now when PayPal does not give it.
+			$next_time    = isset( $subscription['billing_info']['next_billing_time'] ) ? strtotime( $subscription['billing_info']['next_billing_time'] ) : false;
+			$next_payment = $next_time ? gmdate( 'Y-m-d H:i:s', $next_time ) : gmdate( 'Y-m-d H:i:s', strtotime( '+1 ' . $db_subscription->billing_period ) );
 
 			// Begin transaction
 			$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore
@@ -1003,7 +1008,11 @@ class DigiCommerce_PayPal_Webhook {
 				'EXPIRED'   => 'expired',
 			);
 
-			$new_status = isset( $status_map[ $paypal_status ] ) ? $status_map[ $paypal_status ] : 'cancelled';
+			// A status the shop does not know (APPROVAL_PENDING, APPROVED) changes nothing.
+			if ( ! isset( $status_map[ $paypal_status ] ) ) {
+				return true;
+			}
+			$new_status = $status_map[ $paypal_status ];
 
 			// Only update if status actually changed
 			if ( $current_status !== $new_status ) {
@@ -1048,6 +1057,13 @@ class DigiCommerce_PayPal_Webhook {
 					),
 					array( '%d', '%s', '%s' )
 				);
+
+				// An end decided at PayPal ends what the subscription gave, like a cancellation in the shop.
+				if ( 'cancelled' === $new_status ) {
+					do_action( 'digicommerce_subscription_cancelled', $local_subscription_id );
+				} elseif ( 'expired' === $new_status ) {
+					do_action( 'digicommerce_subscription_expired', $local_subscription_id );
+				}
 
 				do_action( 'digicommerce_subscription_updated', $local_subscription_id, $new_status );
 			}
@@ -1104,18 +1120,23 @@ class DigiCommerce_PayPal_Webhook {
 							( isset( $event->resource->amount->currency ) ? $event->resource->amount->currency : '' );
 			}
 
-			// Store failed payment attempt
+			// Store the failed attempt next to the payments of the subscription.
 			$wpdb->insert( // phpcs:ignore
-				$wpdb->prefix . 'digicommerce_subscription_payments',
+				$wpdb->prefix . 'digicommerce_subscription_meta',
 				array(
 					'subscription_id' => $local_subscription_id,
-					'transaction_id'  => $transaction_id,
-					'amount'          => $amount,
-					'currency'        => $currency,
-					'status'          => 'failed',
-					'date_created'    => current_time( 'mysql' ),
+					'meta_key'        => 'payment_transaction', // phpcs:ignore
+					'meta_value'      => wp_json_encode( // phpcs:ignore
+						array(
+							'transaction_id' => $transaction_id,
+							'amount'         => (float) $amount,
+							'currency'       => $currency,
+							'date'           => current_time( 'mysql' ),
+							'status'         => 'failed',
+						)
+					),
 				),
-				array( '%d', '%s', '%f', '%s', '%s', '%s' )
+				array( '%d', '%s', '%s' )
 			);
 
 			// Add subscription note
