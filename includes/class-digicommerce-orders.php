@@ -370,6 +370,13 @@ class DigiCommerce_Orders {
 				);
 			}
 
+			// Meta saved with the order in one transaction, so a key that guards against a second order is never missing.
+			if ( ! empty( $order_data['order_meta'] ) && is_array( $order_data['order_meta'] ) ) {
+				foreach ( $order_data['order_meta'] as $meta_key => $meta_value ) {
+					$wpdb->insert( "{$wpdb->prefix}digicommerce_order_meta", array( 'order_id' => $order_id, 'meta_key' => (string) $meta_key, 'meta_value' => (string) $meta_value ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+				}
+			}
+
 			$wpdb->query( 'COMMIT' ); // phpcs:ignore
 			$committed = true;
 
@@ -384,7 +391,8 @@ class DigiCommerce_Orders {
 								'user_id'                 => $order_data['user_id'],
 								'product_id'              => $item['product_id'],
 								'name'                    => $item['name'],
-								'price'                   => $item['price'],
+								// The price it renews at, while the order line holds what was paid today.
+								'price'                   => $item['subscription_price'] ?? $item['price'],
 								'payment_method'          => $order_data['payment_method'],
 								'billing_details'         => $order_data['billing_details'],
 								'subscription_enabled'    => $item['subscription_enabled'],
@@ -415,8 +423,8 @@ class DigiCommerce_Orders {
 				}
 			}
 
-			// The admin email leaves once the buyer has the answer.
-			if ( DigiCommerce()->get_option( 'email_new_order_admin' ) ) {
+			// The admin email leaves once the buyer has the answer; a renewal is not a new order for the owner.
+			if ( DigiCommerce()->get_option( 'email_new_order_admin' ) && empty( $order_data['renewal_of'] ) ) {
 				DigiCommerce_Checkout::instance()->defer(
 					static function () use ( $order_id ) {
 						DigiCommerce_Emails::instance()->send_new_order_admin( $order_id );

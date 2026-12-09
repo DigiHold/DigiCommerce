@@ -209,39 +209,22 @@ class DigiCommerce_PayPal {
 				// Non-EU sale - no VAT (vat_rate remains 0)
 			}
 
-			// Calculate subscription price (no discount on recurring, only on first payment)
-			$subscription_vat_amount = $base_price * $vat_rate;
-			$subscription_price      = $base_price + $subscription_vat_amount;
+			// Recurring price with its VAT, rounded as the order rounds it.
+			$subscription_price = round( $base_price + round( $base_price * $vat_rate, 2 ), 2 );
 
-			// Calculate signup fee with VAT if exists
-			$signup_fee_with_vat = 0;
-			$final_signup_fee    = 0;
-			if ( $signup_fee > 0 ) {
-				$signup_fee_vat      = $signup_fee * $vat_rate;
-				$signup_fee_with_vat = $signup_fee + $signup_fee_vat;
-				$final_signup_fee    = $signup_fee_with_vat;
-			}
-
-			// Apply discount if exists (only to first payment)
-			$has_discount             = $is_upgrade;
-			$final_subscription_price = $subscription_price;
-			$discounted_first_payment = $is_upgrade ? $first_price * ( 1 + $vat_rate ) : $subscription_price;
-
+			// What is charged today, in the same steps as the checkout, the order and Stripe: the signup fee with the first
+			// period, or the fee alone when a free trial comes first, less the coupon before VAT.
+			$free_trial = (array) ( $subscription_item['subscription_free_trial'] ?? array() );
+			$has_trial  = (int) ( $free_trial['duration'] ?? 0 ) > 0;
+			$today      = $signup_fee + ( $has_trial ? 0 : $first_price );
+			$discount   = 0;
 			if ( ! empty( $session_data['discount'] ) ) {
-				$has_discount = true;
-				$discount     = $session_data['discount'];
-
-				// The discount comes off before VAT, as on the checkout page and with Stripe.
-				$discounted = $signup_fee > 0 ? $signup_fee : $first_price;
-				$discount_amount = 'percentage' === $discount['type']
-					? ( $discounted * floatval( $discount['amount'] ) ) / 100
-					: min( floatval( $discount['amount'] ), $discounted );
-				if ( $signup_fee > 0 ) {
-					$final_signup_fee = ( $signup_fee - $discount_amount ) * ( 1 + $vat_rate );
-				} else {
-					$discounted_first_payment = ( $first_price - $discount_amount ) * ( 1 + $vat_rate );
-				}
+				$discount = 'percentage' === $session_data['discount']['type']
+					? round( $today * floatval( $session_data['discount']['amount'] ) / 100, 2 )
+					: min( floatval( $session_data['discount']['amount'] ), $today );
 			}
+			$today_net     = $today - $discount;
+			$first_payment = round( $today_net + round( $today_net * $vat_rate, 2 ), 2 );
 
 			// Create PayPal plan
 			$plan_name = $subscription_item['name'];
@@ -252,15 +235,12 @@ class DigiCommerce_PayPal {
 			$plan_id = $this->create_plan(
 				$subscription_item['product_id'],
 				$plan_name,
-				$final_subscription_price, // Regular subscription price
+				$subscription_price,
 				array(
-					'subscription_enabled'    => true,
-					'subscription_period'     => $subscription_item['subscription_period'],
-					'subscription_free_trial' => $subscription_item['subscription_free_trial'],
-					'subscription_signup_fee' => $final_signup_fee,
-					'has_discount'            => $has_discount,
-					'regular_price'           => $subscription_price,
-					'discounted_first_payment' => $discounted_first_payment,
+					'subscription_period' => $subscription_item['subscription_period'],
+					'free_trial'          => $has_trial ? $free_trial : array(),
+					'first_payment'       => $first_payment,
+					'regular_price'       => $subscription_price,
 				)
 			);
 
@@ -277,8 +257,8 @@ class DigiCommerce_PayPal {
 				array(
 					'plan_id'           => $plan_id,
 					'has_signup_fee'    => ( $signup_fee > 0 ),
-					'signup_fee_amount' => $final_signup_fee,
-					'has_discount'      => $has_discount,
+					'signup_fee_amount' => $first_payment,
+					'has_discount'      => $discount > 0 || $is_upgrade,
 				)
 			);
 
@@ -587,112 +567,55 @@ class DigiCommerce_PayPal {
 
 			$product_id_paypal = $product_data['id'];
 
-			// Create billing cycles array
+			// PayPal bills each cycle when it starts. A first cycle at another amount (signup fee, coupon, upgrade) or a free
+			// trial, which charges the signup fee at its start, then the regular price: what Stripe charges, on the same days.
+			$currency = strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) );
+			$amount   = static function ( $value ) use ( $currency ) {
+				return array(
+					'fixed_price' => array(
+						'currency_code' => $currency,
+						'value'         => number_format( (float) $value, 2, '.', '' ),
+					),
+				);
+			};
+			$period         = strtoupper( $subscription_data['subscription_period'] ?? 'month' );
+			$regular        = (float) ( $subscription_data['regular_price'] ?? $price );
+			$first          = (float) ( $subscription_data['first_payment'] ?? $regular );
+			$free_trial     = (array) ( $subscription_data['free_trial'] ?? array() );
 			$billing_cycles = array();
-			$sequence       = 1;
-
-			// If has discount but no signup fee, add discounted first payment
-			if ( $subscription_data['has_discount'] && empty( $subscription_data['subscription_signup_fee'] ) ) {
-				// Add discounted first payment
+			if ( (int) ( $free_trial['duration'] ?? 0 ) > 0 ) {
 				$billing_cycles[] = array(
 					'frequency'      => array(
-						'interval_unit'  => strtoupper( $subscription_data['subscription_period'] ),
+						'interval_unit'  => rtrim( strtoupper( (string) ( $free_trial['period'] ?? 'days' ) ), 'S' ),
+						'interval_count' => (int) $free_trial['duration'],
+					),
+					'tenure_type'    => 'TRIAL',
+					'sequence'       => 1,
+					'total_cycles'   => 1,
+					'pricing_scheme' => $amount( $first ),
+				);
+			} elseif ( abs( $first - $regular ) > 0.001 ) {
+				$billing_cycles[] = array(
+					'frequency'      => array(
+						'interval_unit'  => $period,
 						'interval_count' => 1,
 					),
 					'tenure_type'    => 'TRIAL',
-					'sequence'       => $sequence++,
+					'sequence'       => 1,
 					'total_cycles'   => 1,
-					'pricing_scheme' => array(
-						'fixed_price' => array(
-							'currency_code' => strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-							'value'         => number_format( $subscription_data['discounted_first_payment'], 2, '.', '' ), // Discounted price
-						),
-					),
-				);
-
-				// Add regular price for subsequent payments
-				$billing_cycles[] = array(
-					'frequency'      => array(
-						'interval_unit'  => strtoupper( $subscription_data['subscription_period'] ),
-						'interval_count' => 1,
-					),
-					'tenure_type'    => 'REGULAR',
-					'sequence'       => $sequence++,
-					'total_cycles'   => 0,
-					'pricing_scheme' => array(
-						'fixed_price' => array(
-							'currency_code' => strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-							'value'         => number_format( $subscription_data['regular_price'], 2, '.', '' ), // Full price
-						),
-					),
-				);
-			} else {
-				// Handle signup fee if exists
-				if ( ! empty( $subscription_data['subscription_signup_fee'] ) &&
-					floatval( $subscription_data['subscription_signup_fee'] ) > 0 ) {
-
-					$billing_cycles[] = array(
-						'frequency'      => array(
-							'interval_unit'  => 'DAY',
-							'interval_count' => 1,
-						),
-						'tenure_type'    => 'TRIAL',
-						'sequence'       => $sequence++,
-						'total_cycles'   => 1,
-						'pricing_scheme' => array(
-							'fixed_price' => array(
-								'currency_code' => strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-								'value'         => number_format( $subscription_data['subscription_signup_fee'], 2, '.', '' ),
-							),
-						),
-					);
-				}
-
-				// Add free trial if exists
-				if ( ! empty( $subscription_data['subscription_free_trial'] ) &&
-					! empty( $subscription_data['subscription_free_trial']['duration'] ) &&
-					intval( $subscription_data['subscription_free_trial']['duration'] ) > 0 ) {
-
-					$trial_duration = intval( $subscription_data['subscription_free_trial']['duration'] );
-					$trial_period   = strtoupper( $subscription_data['subscription_free_trial']['period'] );
-
-					// Convert plural to singular for PayPal
-					$trial_period = rtrim( $trial_period, 'S' ); // Remove trailing 'S'
-
-					$billing_cycles[] = array(
-						'frequency'      => array(
-							'interval_unit'  => $trial_period,
-							'interval_count' => $trial_duration,
-						),
-						'tenure_type'    => 'TRIAL',
-						'sequence'       => $sequence++,
-						'total_cycles'   => 1,
-						'pricing_scheme' => array(
-							'fixed_price' => array(
-								'currency_code' => strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-								'value'         => '0',
-							),
-						),
-					);
-				}
-
-				// Regular subscription payment
-				$billing_cycles[] = array(
-					'frequency'      => array(
-						'interval_unit'  => strtoupper( $subscription_data['subscription_period'] ),
-						'interval_count' => 1,
-					),
-					'tenure_type'    => 'REGULAR',
-					'sequence'       => $sequence,
-					'total_cycles'   => 0,
-					'pricing_scheme' => array(
-						'fixed_price' => array(
-							'currency_code' => strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-							'value'         => number_format( $subscription_data['regular_price'] ?? $price, 2, '.', '' ),
-						),
-					),
+					'pricing_scheme' => $amount( $first ),
 				);
 			}
+			$billing_cycles[] = array(
+				'frequency'      => array(
+					'interval_unit'  => $period,
+					'interval_count' => 1,
+				),
+				'tenure_type'    => 'REGULAR',
+				'sequence'       => count( $billing_cycles ) + 1,
+				'total_cycles'   => 0,
+				'pricing_scheme' => $amount( $regular ),
+			);
 
 			// Create plan data
 			$plan_data = array(
@@ -956,22 +879,24 @@ class DigiCommerce_PayPal {
 					throw new Exception( 'Failed to cancel subscription: ' . $cancel_response->get_error_message() );
 				}
 			} else { // phpcs:ignore
-				// Handle regular order refund
-				if ( ! empty( $paypal_ids['_paypal_order_id'] ) && $amount > 0 ) {
-					$order_url      = $this->get_api_url() . "/v2/checkout/orders/{$paypal_ids['_paypal_order_id']}";
-					$order_response = wp_remote_get(
-						$order_url,
-						array(
-							'headers' => array(
-								'Authorization' => 'Bearer ' . $access_token,
-								'Content-Type'  => 'application/json',
-							),
-						)
-					);
+				// Handle regular order refund; a renewal order holds its PayPal payment itself, without a PayPal order.
+				if ( ( ! empty( $paypal_ids['_paypal_order_id'] ) || ! empty( $paypal_ids['_paypal_capture_id'] ) ) && $amount > 0 ) {
+					$order_response = array();
+					if ( ! empty( $paypal_ids['_paypal_order_id'] ) ) {
+						$order_response = wp_remote_get(
+							$this->get_api_url() . "/v2/checkout/orders/{$paypal_ids['_paypal_order_id']}",
+							array(
+								'headers' => array(
+									'Authorization' => 'Bearer ' . $access_token,
+									'Content-Type'  => 'application/json',
+								),
+							)
+						);
+					}
 
 					if ( ! is_wp_error( $order_response ) ) {
-						$order_data = json_decode( wp_remote_retrieve_body( $order_response ), true );
-						$capture_id = $order_data['purchase_units'][0]['payments']['captures'][0]['id'] ?? null;
+						$order_data = $order_response ? json_decode( wp_remote_retrieve_body( $order_response ), true ) : array();
+						$capture_id = $order_data['purchase_units'][0]['payments']['captures'][0]['id'] ?? ( $paypal_ids['_paypal_capture_id'] ?? null );
 
 						if ( $capture_id ) {
 							$refund_url = $this->get_api_url() . "/v2/payments/captures/{$capture_id}/refund";

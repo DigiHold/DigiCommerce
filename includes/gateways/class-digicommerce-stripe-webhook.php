@@ -553,6 +553,26 @@ class DigiCommerce_Stripe_Webhook {
 					);
 				}
 
+				// Every paid renewal, so a delivery that failed on the shop side gets its order when Stripe sends it again.
+				if ( 'subscription_create' !== ( $invoice->billing_reason ?? '' ) && (int) $invoice->amount_paid > 0 ) {
+					/**
+					 * A renewal of a subscription was paid. DigiCommerce Pro records it as an order, once per transaction.
+					 *
+					 * @param int   $subscription_id Subscription ID.
+					 * @param array $payment gateway, transaction (Stripe invoice), amount, payment_id (PaymentIntent).
+					 */
+					do_action(
+						'digicommerce_subscription_renewal_paid',
+						$subscription_id,
+						array(
+							'gateway'     => 'stripe',
+							'transaction' => (string) $invoice->id,
+							'amount'      => DigiCommerce_Stripe::instance()->convert_from_cents( (int) $invoice->amount_paid ),
+							'payment_id'  => $this->invoice_payment_intent( $invoice ),
+						)
+					);
+				}
+
 				do_action( 'digicommerce_subscription_payment_success', $subscription_id );
 			} else {
 				do_action( 'digicommerce_subscription_payment_failed', $subscription_id );
@@ -640,6 +660,30 @@ class DigiCommerce_Stripe_Webhook {
 		} catch ( Exception $e ) {
 			throw $e;
 		}
+	}
+
+	/**
+	 * PaymentIntent that paid an invoice, so a refund of a renewal finds its order. Newer Stripe versions keep it in the
+	 * payments of the invoice.
+	 *
+	 * @param object $invoice Stripe invoice.
+	 * @return string
+	 */
+	private function invoice_payment_intent( $invoice ) {
+		if ( ! empty( $invoice->payment_intent ) ) {
+			return is_string( $invoice->payment_intent ) ? $invoice->payment_intent : (string) $invoice->payment_intent->id;
+		}
+		try {
+			foreach ( \Stripe\InvoicePayment::all( array( 'invoice' => $invoice->id, 'limit' => 5 ) )->data as $payment ) {
+				$intent = $payment->payment->payment_intent ?? '';
+				if ( 'paid' === ( $payment->status ?? '' ) && $intent ) {
+					return is_string( $intent ) ? $intent : (string) $intent->id;
+				}
+			}
+		} catch ( Exception $e ) {
+			return '';
+		}
+		return '';
 	}
 
 	/**

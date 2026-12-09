@@ -968,12 +968,22 @@ class DigiCommerce_Checkout {
 			// What was paid for this product, in the first order and each upgrade, without the other products of those orders and after their discount.
 			$upgrade_orders = ! empty( $license['upgrade_orders'] ) ? json_decode( $license['upgrade_orders'], true ) : array();
 			$paid_orders    = array_merge( array( (int) $license['order_id'] ), array_map( 'intval', is_array( $upgrade_orders ) ? $upgrade_orders : array() ) );
-			$total_paid     = (float) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
+			$paid_lines     = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 				$wpdb->prepare(
-					"SELECT SUM( i.price - i.discount_amount ) FROM {$wpdb->prefix}digicommerce_order_items i JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = i.order_id WHERE o.status = 'completed' AND i.product_id = %d AND i.order_id IN (" . implode( ',', array_fill( 0, count( $paid_orders ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per order.
+					"SELECT i.price, i.discount_amount, i.subscription_signup_fee, i.meta FROM {$wpdb->prefix}digicommerce_order_items i JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = i.order_id WHERE o.status = 'completed' AND i.product_id = %d AND i.order_id IN (" . implode( ',', array_fill( 0, count( $paid_orders ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per order.
 					array_merge( array( (int) $license['product_id'] ), $paid_orders )
 				)
 			);
+			$total_paid     = 0.0;
+			foreach ( $paid_lines as $line ) {
+				$paid = (float) $line->price - (float) $line->discount_amount;
+				$meta = maybe_unserialize( $line->meta );
+				// Since 1.2.1 a subscription line holds what was paid that day, signup fee included: only the share of the period counts.
+				if ( is_array( $meta ) && isset( $meta['period_price'] ) && (float) $line->price > 0 ) {
+					$paid *= max( 0.0, (float) $line->price - min( (float) $line->subscription_signup_fee, (float) $line->price ) ) / (float) $line->price;
+				}
+				$total_paid += $paid;
+			}
 
 			// Get target variation price, the sale price only when it is lower.
 			$upgrade_price = $this->pick_price( $target_variation['price'] ?? 0, $target_variation['salePrice'] ?? 0 );
@@ -1809,7 +1819,11 @@ class DigiCommerce_Checkout {
 	 * @return array subtotal, discount_amount, discount_type, discount_code, tax_rate, vat, total.
 	 */
 	public function order_totals( $country, $vat_number, $session_data ) {
-		$subtotal        = $this->get_cart_total();
+		// What the buyer pays today, as Stripe and PayPal charge it: a subscription in its free trial pays nothing yet.
+		$subtotal = 0;
+		foreach ( $this->cart_items as $item ) {
+			$subtotal += $this->amount_today( $item );
+		}
 		$discount_amount = 0;
 		$discount_type   = null;
 		$discount_code   = null;
@@ -2081,7 +2095,9 @@ class DigiCommerce_Checkout {
 				'product_id' => $item['product_id'],
 				'name' => $product->post_title,
 				'variation_name' => $item['variation_name'] ?? '',
-				'price' => $item['price'],
+				// The order line shows what this product cost today; its subscription keeps the price it renews at.
+				'price' => $this->amount_today( $item ),
+				'subscription_price' => $item['price'],
 				'quantity' => 1,
 			);
 	
@@ -2154,6 +2170,12 @@ class DigiCommerce_Checkout {
 			// Add any meta data from cart item
 			if (!empty($item['meta'])) {
 				$item_data['meta'] = $item['meta'];
+			}
+
+			// Marks a line that holds what was paid today, so an upgrade credits only the share of the period, not the signup fee.
+			if ( ! empty( $item['subscription_enabled'] ) ) {
+				$item_data['meta']                 = isset( $item_data['meta'] ) && is_array( $item_data['meta'] ) ? $item_data['meta'] : array();
+				$item_data['meta']['period_price'] = (float) $item['price'];
 			}
 	
 			$items_data[] = $item_data;
@@ -2710,7 +2732,27 @@ class DigiCommerce_Checkout {
 	}
 
 	/**
-	 * Get cart total
+	 * What one cart item costs on the day of the purchase, before the coupon and VAT: a subscription pays its signup fee
+	 * with its first period, or the fee alone when a free trial comes first. Stripe and PayPal charge it this way, and
+	 * the checkout page, the order and its lines use it, so they show what the buyer really paid.
+	 *
+	 * @param array $item Cart item.
+	 * @return float
+	 */
+	public function amount_today( $item ) {
+		$price = (float) ( $item['price'] ?? 0 );
+		if ( empty( $item['subscription_enabled'] ) ) {
+			return $price;
+		}
+		$fee   = max( 0.0, (float) ( $item['subscription_signup_fee'] ?? 0 ) );
+		$trial = ! empty( $item['subscription_free_trial'] ) && is_array( $item['subscription_free_trial'] ) && (int) ( $item['subscription_free_trial']['duration'] ?? 0 ) > 0;
+		return $fee + ( $trial ? 0.0 : $price );
+	}
+
+	/**
+	 * Total of the cart at the prices of its products.
+	 *
+	 * @return float
 	 */
 	public function get_cart_total() {
 		$total = 0;

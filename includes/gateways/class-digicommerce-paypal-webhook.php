@@ -535,7 +535,9 @@ class DigiCommerce_PayPal_Webhook {
 
 			// Process subscription payment if applicable
 			if ( $is_subscription_payment && $billing_agreement_id ) {
-				$this->process_subscription_renewal_payment( $billing_agreement_id, $capture_id );
+				$paid = $resource->amount->total ?? ( $resource->amount->value ?? null );
+				$when = ! empty( $resource->create_time ) ? strtotime( (string) $resource->create_time ) : false;
+				$this->process_subscription_renewal_payment( $billing_agreement_id, $capture_id, null !== $paid ? (float) $paid : null, $when ? $when : time() );
 			}
 
 			return true;
@@ -857,14 +859,57 @@ class DigiCommerce_PayPal_Webhook {
 	}
 
 	/**
+	 * Hands a paid renewal to DigiCommerce Pro, which records it as an order. The checkout order holds the first sale when
+	 * it charged something: a sale made within 12 hours of that order, before any other, is that payment. Every period
+	 * lasts at least a day, so a later sale is a renewal.
+	 *
+	 * @param int    $subscription_id Subscription ID.
+	 * @param string $sale_id PayPal sale.
+	 * @param float  $amount Amount paid.
+	 * @param int    $paid_at When PayPal took it.
+	 */
+	private function renewal_order( $subscription_id, $sale_id, $amount, $paid_at ) {
+		global $wpdb;
+		if ( '' === $sale_id || ! ( (float) $amount > 0 ) ) {
+			return;
+		}
+		$first = $wpdb->get_row( $wpdb->prepare( "SELECT o.id, o.total, o.date_created FROM {$wpdb->prefix}digicommerce_subscription_items si JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = si.order_id WHERE si.subscription_id = %d ORDER BY si.id LIMIT 1", $subscription_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( $first && (float) $first->total > 0 && abs( $paid_at - (int) get_gmt_from_date( $first->date_created, 'U' ) ) < 12 * HOUR_IN_SECONDS ) {
+			// Only completed payments count: a failed first attempt that PayPal retries is still the checkout payment.
+			$other = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}digicommerce_subscription_meta WHERE subscription_id = %d AND meta_key = 'payment_transaction' AND meta_value LIKE %s AND meta_value NOT LIKE %s", $subscription_id, '%' . $wpdb->esc_like( '"status":"completed"' ) . '%', '%' . $wpdb->esc_like( '"' . $sale_id . '"' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( ! $other ) {
+				// The checkout order keeps its own sale, so its refund takes this payment and never a renewal.
+				if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_paypal_capture_id' LIMIT 1", $first->id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$wpdb->insert( $wpdb->prefix . 'digicommerce_order_meta', array( 'order_id' => (int) $first->id, 'meta_key' => '_paypal_capture_id', 'meta_value' => $sale_id ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+				}
+				return;
+			}
+		}
+
+		/** This action is documented in includes/gateways/class-digicommerce-stripe-webhook.php */
+		do_action(
+			'digicommerce_subscription_renewal_paid',
+			$subscription_id,
+			array(
+				'gateway'     => 'paypal',
+				'transaction' => $sale_id,
+				'amount'      => round( (float) $amount, 2 ),
+				'payment_id'  => $sale_id,
+			)
+		);
+	}
+
+	/**
 	 * Process a subscription renewal payment
 	 *
 	 * @param string $billing_agreement_id The PayPal billing agreement ID.
 	 * @param string $capture_id The capture/sale ID for this payment.
+	 * @param float  $amount Amount of the payment, when PayPal sent it.
+	 * @param int    $paid_at When PayPal took the payment, as a Unix time.
 	 * @return bool Success status.
 	 * @throws Exception If it fails.
 	 */
-	private function process_subscription_renewal_payment( $billing_agreement_id, $capture_id ) {
+	private function process_subscription_renewal_payment( $billing_agreement_id, $capture_id, $amount = null, $paid_at = 0 ) {
 		global $wpdb;
 
 		try {
@@ -884,6 +929,9 @@ class DigiCommerce_PayPal_Webhook {
 			if ( ! $local_subscription_id || 'trash' === $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $local_subscription_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				return false;
 			}
+
+			// A paid renewal gets its order on every delivery, whatever PayPal says of the subscription now: the order is made once.
+			$this->renewal_order( (int) $local_subscription_id, (string) $capture_id, $amount, $paid_at ? (int) $paid_at : time() );
 
 			// PayPal sends an event again when it got no answer in time: a payment already recorded is not counted twice.
 			if ( $capture_id && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_subscription_meta WHERE subscription_id = %d AND meta_key = 'payment_transaction' AND meta_value LIKE %s LIMIT 1", $local_subscription_id, '%' . $wpdb->esc_like( '"' . $capture_id . '"' ) . '%' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -1007,6 +1055,7 @@ class DigiCommerce_PayPal_Webhook {
 
 				$wpdb->query( 'COMMIT' ); // phpcs:ignore
 				do_action( 'digicommerce_subscription_renewal_processed', $local_subscription_id, $next_payment );
+
 				return true;
 			} catch ( Exception $e ) {
 				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore

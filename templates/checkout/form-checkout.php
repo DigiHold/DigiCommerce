@@ -481,12 +481,9 @@ if ( ! $minimal_style ) {
 															}
 														}
 
-														// Add to subtotal using signup fee if it's a subscription with signup fee, otherwise use regular price
-														if ( $subscription_enabled && ! empty( $signup_fee ) && $signup_fee > 0 ) {
-															$subtotal += $signup_fee;
-														} else {
-															$subtotal += $item['price'];
-														}
+														// What is paid today, as the payment charges it: a free trial pays nothing yet, a signup fee comes with the first period.
+														$today     = DigiCommerce_Checkout::instance()->amount_today( $item );
+														$subtotal += $today;
 
 														// Check if this is a bundle product
 														$bundle_products_meta = get_post_meta( $item['product_id'], 'digi_bundle_products', true );
@@ -569,15 +566,15 @@ if ( ! $minimal_style ) {
 																				</div>
 
 																				<?php
-																				if ( ! empty( $signup_fee ) ) {
+																				if ( abs( $today - (float) $item['price'] ) > 0.001 ) {
 																					?>
 																					<div class="flex items-center gap-1">
 																						<?php
 																						printf(
-																							// translators: 1: signup fee, 2: recurring price
+																							// translators: 1: amount paid today, 2: recurring price
 																							esc_html__( 'First payment of %1$s then %2$s', 'digicommerce' ),
 																							wp_kses(
-																								$product->format_price( $signup_fee, '' ),
+																								$product->format_price( $today, '' ),
 																								$allowed_html
 																							),
 																							wp_kses(
@@ -617,10 +614,7 @@ if ( ! $minimal_style ) {
 																		}
 
 																		// Determine which price to display
-																		$display_price = $item['price'];
-																		if ( $subscription_enabled && ! empty( $signup_fee ) ) {
-																			$display_price = $signup_fee;
-																		}
+																		$display_price = $today;
 
 																		echo wp_kses(
 																			$product->format_price(
@@ -853,12 +847,9 @@ if ( ! $minimal_style ) {
 											}
 										}
 
-										// Add to subtotal using signup fee if it's a subscription with signup fee, otherwise use regular price
-										if ( $subscription_enabled && ! empty( $signup_fee ) && $signup_fee > 0 ) {
-											$subtotal += $signup_fee;
-										} else {
-											$subtotal += $item['price'];
-										}
+										// What is paid today, as the payment charges it: a free trial pays nothing yet, a signup fee comes with the first period.
+										$today     = DigiCommerce_Checkout::instance()->amount_today( $item );
+										$subtotal += $today;
 										?>
 										<div class="cart-item flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0" data-item-index="<?php echo esc_attr( $index ); ?>">
 											<div class="flex-1">
@@ -897,15 +888,15 @@ if ( ! $minimal_style ) {
 																</div>
 
 																<?php
-																if ( ! empty( $signup_fee ) ) {
+																if ( abs( $today - (float) $item['price'] ) > 0.001 ) {
 																	?>
 																	<div class="flex items-center gap-1">
 																		<?php
 																		printf(
-																			// translators: 1: signup fee, 2: recurring price
+																			// translators: 1: amount paid today, 2: recurring price
 																			esc_html__( 'First payment of %1$s then %2$s', 'digicommerce' ),
 																			wp_kses(
-																				$product->format_price( $signup_fee, '' ),
+																				$product->format_price( $today, '' ),
 																				$allowed_html
 																			),
 																			wp_kses(
@@ -945,10 +936,7 @@ if ( ! $minimal_style ) {
 														}
 
 														// Determine which price to display
-														$display_price = $item['price'];
-														if ( $subscription_enabled && ! empty( $signup_fee ) ) {
-															$display_price = $signup_fee;
-														}
+														$display_price = $today;
 
 														echo wp_kses(
 															$product->format_price(

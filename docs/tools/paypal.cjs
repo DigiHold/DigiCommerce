@@ -33,6 +33,15 @@ const { chromium } = require('playwright');
 		select.value = code;
 		select.dispatchEvent(new Event('change', { bubbles: true }));
 	}, country);
+	await page.waitForTimeout(300);
+	// COUPON=<code> applies a DigiCommerce Pro coupon before paying.
+	if (process.env.COUPON) {
+		await page.locator('.coupon-text a').click();
+		await page.fill('#coupon_code', process.env.COUPON);
+		await page.click('#apply-coupon');
+		await page.locator('#coupon-message:not(.hidden), .applied-coupon-wrap:not(.hidden)').first().waitFor({ timeout: 10000 }).catch(() => {});
+		await page.waitForTimeout(800);
+	}
 	const total = await page.locator('#cart-total .total-price .price').first().textContent().catch(() => '?');
 
 	if (await page.locator('#payment_method_paypal').count()) {
