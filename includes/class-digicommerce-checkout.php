@@ -932,7 +932,8 @@ class DigiCommerce_Checkout {
 			$target_variation  = null;
 
 			foreach ( $price_variations as $variation ) {
-				if ( strpos( $variation['id'], $license['variation_id'] ) === 0 ) {
+				// An empty variation would match every option, since strpos() finds '' at position 0.
+				if ( '' !== (string) $license['variation_id'] && 0 === strpos( (string) $variation['id'], (string) $license['variation_id'] ) ) {
 					$current_variation = $variation;
 				}
 
