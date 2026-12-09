@@ -54,8 +54,13 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - digihold.me runs free and Pro 1.2.0 (installed from the zips); module tables at 1.2.0; Apple Pay, Google Pay and Link active on digihold.me in live and test; the live checkout loads the Payment Element and shows the refusal of a test card without creating anything; license verify and updates answer from a demo store. The seven digidemo stores run 1.2.0, updated through WordPress.org and their license.
 - Ten documentation pages published under `digihold.me/docs/digicommerce/` from `docs/site-documentation.txt`.
 
+## Released (2026-12-09, evening)
+
+- Free and Pro 1.2.1, asked by the owner after the 1.2.0 report: a subscription order records what was paid that day (free trial 0, signup fee with the first period, coupon before VAT), the checkout page shows it, PayPal plans charge it as Stripe does (checked in the sandbox: plain, trial, fee, trial and fee, three coupons), each paid renewal from Stripe or PayPal becomes one order in Pro (lock, key saved with the order, WP-Cron retries, then note and email), PayPal renewal refunds, upgrade credit on the period only. WordPress.org SVN revision 3857038; product 18 serves the 1.2.1 zip; digihold.me, the seven digidemo stores and GitHub updated. Backups in `/root/backup-2026-12-09-digicommerce-1.2.1/`.
+- The Pro update check of client sites is cached in the transient `digicommerce_pro_update_check`, not an option.
+
 ## Next
 
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
-- Decisions for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected), trial orders recorded at the full price, renewals that create no order.
+- Decision for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected); a repair tool is possible.
 - Offer the owner: the list screens and the product editor boxes in the new look.
