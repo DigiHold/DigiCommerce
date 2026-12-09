@@ -157,3 +157,33 @@ $ui::number(
 );
 
 $ui::section_close();
+
+$ui::section_open(
+	__( 'Catalog for AI search', 'digicommerce' ),
+	__( 'Helps ChatGPT, Perplexity, Google and other AI search tools read your products and quote the right price.', 'digicommerce' )
+);
+
+$ui::toggle(
+	array(
+		'key'         => 'product_schema',
+		'label'       => __( 'Product data on product pages', 'digicommerce' ),
+		'description' => __( 'Adds the name, price, currency and seller of each product in a format search engines read. Skipped when Rank Math already adds it.', 'digicommerce' ),
+		'checked'     => $options['product_schema'],
+	)
+);
+
+$ui::toggle(
+	array(
+		'key'         => 'ai_catalog',
+		'label'       => __( 'Products in llms.txt and a product feed', 'digicommerce' ),
+		'description' => sprintf(
+			/* translators: 1: llms.txt address, 2: feed address */
+			__( 'Lists your products in %1$s and at %2$s. A real llms.txt file or the one of another plugin is never replaced; with DigiAgent, the products are added to its file.', 'digicommerce' ),
+			'<code>' . esc_html( home_url( '/llms.txt' ) ) . '</code>',
+			'<code>' . esc_html( rest_url( 'digicommerce/v1/products' ) ) . '</code>'
+		),
+		'checked'     => $options['ai_catalog'],
+	)
+);
+
+$ui::section_close();

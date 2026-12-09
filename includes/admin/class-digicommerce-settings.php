@@ -643,6 +643,8 @@ class DigiCommerce_Settings {
 			$options[ $key ] = (bool) DigiCommerce()->get_option( $key, false );
 		}
 		$options['mcp_refunds_per_day'] = (int) DigiCommerce()->get_option( 'mcp_refunds_per_day', 3 );
+		$options['product_schema']      = (bool) DigiCommerce()->get_option( 'product_schema', true );
+		$options['ai_catalog']          = (bool) DigiCommerce()->get_option( 'ai_catalog', false );
 
 		return apply_filters( 'digicommerce_get_options', $options );
 	}

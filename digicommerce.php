@@ -106,6 +106,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Checkout.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-checkout.php';
 
+			// Catalog readable by AI search.
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-ai-catalog.php';
+
 			// MCP server and abilities for AI apps.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/mcp/class-digicommerce-mcp-tools.php';
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/mcp/class-digicommerce-mcp-server.php';

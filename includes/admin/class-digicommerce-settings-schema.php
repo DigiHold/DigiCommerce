@@ -95,6 +95,8 @@ class DigiCommerce_Settings_Schema {
 					'min'  => 1,
 					'max'  => 50,
 				),
+				'product_schema'      => $bool,
+				'ai_catalog'          => $bool,
 			),
 			'checkout'  => array(
 				'remove_taxes'           => $bool,
