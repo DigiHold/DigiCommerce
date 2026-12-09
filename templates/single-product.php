@@ -303,9 +303,12 @@ $allowed_html = array(
 					<?php else : ?>
 						<input type="hidden" name="product_price" value="<?php echo esc_attr( ( $sale_price && $sale_price < $single_price ) ? $sale_price : $single_price ); ?>">
 					<?php endif; ?>
+					<?php echo $product->name_price_field( $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?>
 					<button type="submit" class="w-full bg-dark-blue border border-solid border-transparent rounded-md py-4 px-8 flex items-center justify-center gap-2 text-base font-medium text-white hover:bg-hover-blue focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-dark-blue" id="add-to-cart-button">
 						<?php
-						if ( 'single' === $price_mode ) {
+						if ( DigiCommerce_Checkout::instance()->chosen_price( $product_id ) ) {
+							esc_html_e( 'Purchase', 'digicommerce' );
+						} elseif ( 'single' === $price_mode ) {
 							// Use sale price if it exists and is lower than regular price
 							$display_price = ( $sale_price && $sale_price < $single_price ) ? $sale_price : $single_price;
 							echo wp_kses(

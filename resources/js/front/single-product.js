@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         product_price: formData.get('product_price') || '',
                         variation_name: formData.get('variation_name') || '',
                         variation_price: formData.get('variation_price') || '',
+                        ...(formData.has('chosen_price') ? { chosen_price: formData.get('chosen_price') } : {}),
                         nonce: formData.get('cart_nonce'),
                     }),
                     headers: {

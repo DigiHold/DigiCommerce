@@ -1541,6 +1541,9 @@
     const ProductSidebar = () => {
         const [price, setPrice] = useState(0);
         const [salePrice, setSalePrice] = useState("");
+        const [pwyw, setPwyw] = useState(false);
+        const [pwywMin, setPwywMin] = useState(0);
+        const [pwywSuggested, setPwywSuggested] = useState(0);
         const [files, setFiles] = useState([]);
         const [priceVariations, setPriceVariations] = useState([]);
         const [priceMode, setPriceMode] = useState('single');
@@ -1565,6 +1568,9 @@
             if (postMeta) {
                 setPrice(postMeta.digi_price || 0);
                 setSalePrice(postMeta.digi_sale_price || "");
+                setPwyw(!!postMeta.digi_pwyw);
+                setPwywMin(postMeta.digi_pwyw_min || 0);
+                setPwywSuggested(postMeta.digi_pwyw_suggested || 0);
                 setFiles(postMeta.digi_files || []);
                 setPriceVariations(postMeta.digi_price_variations || []);
                 setPriceMode(postMeta.digi_price_mode || 'single');
@@ -1844,6 +1850,62 @@
                                     inputMode="decimal"
                                     __nextHasNoMarginBottom={true}
                                 />
+                                <CheckboxControl
+                                    label={__("Buyers name the price", "digicommerce")}
+                                    help={__("Buyers pay what they want, never less than the minimum. The regular and sale prices are then not used.", "digicommerce")}
+                                    checked={pwyw}
+                                    onChange={(checked) => {
+                                        setPwyw(checked);
+                                        editPost({ meta: { digi_pwyw: checked } });
+                                    }}
+                                    __nextHasNoMarginBottom={true}
+                                />
+                                {pwyw && (
+                                    <>
+                                        <TextControl
+                                            label={__("Minimum price", "digicommerce")}
+                                            help={__("0 lets buyers get it free or pay what they like.", "digicommerce")}
+                                            value={pwywMin}
+                                            onChange={(value) => {
+                                                setPwywMin(value);
+                                                const numValue = parseFloat(value);
+                                                if (!isNaN(numValue) && numValue >= 0) {
+                                                    editPost({ meta: { digi_pwyw_min: numValue } });
+                                                }
+                                            }}
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            inputMode="decimal"
+                                            __nextHasNoMarginBottom={true}
+                                        />
+                                        <TextControl
+                                            label={__("Suggested price", "digicommerce")}
+                                            help={__("Filled in for the buyer, who can change it.", "digicommerce")}
+                                            value={pwywSuggested}
+                                            onChange={(value) => {
+                                                setPwywSuggested(value);
+                                                const numValue = parseFloat(value);
+                                                if (!isNaN(numValue) && numValue >= 0) {
+                                                    editPost({ meta: { digi_pwyw_suggested: numValue } });
+                                                }
+                                            }}
+                                            onBlur={() => {
+                                                // The suggestion never sits under the minimum.
+                                                const min = parseFloat(pwywMin) || 0;
+                                                if ((parseFloat(pwywSuggested) || 0) < min) {
+                                                    setPwywSuggested(min);
+                                                    editPost({ meta: { digi_pwyw_suggested: min } });
+                                                }
+                                            }}
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            inputMode="decimal"
+                                            __nextHasNoMarginBottom={true}
+                                        />
+                                    </>
+                                )}
                                 <CustomURLField 
                                     url={wp.url.addQueryArgs(getCheckoutUrl(), { id: postId })}
                                 />

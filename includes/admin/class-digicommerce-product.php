@@ -255,6 +255,48 @@ class DigiCommerce_Product {
 
 		register_post_meta(
 			'digi_product',
+			'digi_pwyw',
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'boolean',
+				'default'       => false,
+				'auth_callback' => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+
+		register_post_meta(
+			'digi_product',
+			'digi_pwyw_min',
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'number',
+				'default'       => 0,
+				'auth_callback' => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+
+		register_post_meta(
+			'digi_product',
+			'digi_pwyw_suggested',
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'number',
+				'default'       => 0,
+				'auth_callback' => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+
+		register_post_meta(
+			'digi_product',
 			'digi_price_variations',
 			array(
 				'show_in_rest'  => array(
@@ -695,6 +737,30 @@ class DigiCommerce_Product {
 	public function get_currency_symbol( $currency_code ) {
 		$currencies = DigiCommerce()->get_currencies();
 		return isset( $currencies[ $currency_code ] ) ? $currencies[ $currency_code ]['symbol'] : $currency_code;
+	}
+
+	/**
+	 * Field where the buyer names the price, for a product sold at the buyer's price; empty for a fixed price.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string HTML.
+	 */
+	public function name_price_field( $product_id ) {
+		$named = DigiCommerce_Checkout::instance()->chosen_price( $product_id );
+		if ( ! $named ) {
+			return '';
+		}
+		$label = $named['min'] > 0
+			/* translators: %s: minimum price */
+			? sprintf( __( 'Name your price, %s or more', 'digicommerce' ), wp_strip_all_tags( $this->format_price( $named['min'] ) ) )
+			: __( 'Name your price', 'digicommerce' );
+		return sprintf(
+			'<p class="digicommerce-name-price"><label for="chosen-price-%1$d">%2$s</label><input type="number" id="chosen-price-%1$d" name="chosen_price" min="%3$s" step="0.01" value="%4$s" inputmode="decimal" required></p>',
+			(int) $product_id,
+			esc_html( $label ),
+			esc_attr( $named['min'] ),
+			esc_attr( $named['suggested'] )
+		);
 	}
 
 	/**

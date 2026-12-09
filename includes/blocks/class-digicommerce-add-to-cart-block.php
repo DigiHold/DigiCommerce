@@ -54,8 +54,9 @@ class DigiCommerce_Add_To_Cart_Block {
 		$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
 		$price_variations = get_post_meta( $product_id, 'digi_price_variations', true );
 
-		// Check if product has valid pricing
-		if ( empty( $single_price ) && empty( $price_variations ) ) {
+		// Check if product has valid pricing; a product sold at the buyer's price may start at zero.
+		$named = DigiCommerce_Checkout::instance()->chosen_price( $product_id );
+		if ( empty( $single_price ) && empty( $price_variations ) && ! $named ) {
 			return '';
 		}
 
@@ -71,7 +72,9 @@ class DigiCommerce_Add_To_Cart_Block {
 
 		// Get default button text if not set
 		if ( empty( $button_text ) ) {
-			if ( 'single' === $price_mode ) {
+			if ( $named ) {
+				$button_text = esc_html__( 'Purchase', 'digicommerce' );
+			} elseif ( 'single' === $price_mode ) {
 				$display_price = ( $sale_price && $sale_price < $single_price ) ? $sale_price : $single_price;
 				if ( $product ) {
 					$allowed_html = array(
@@ -146,6 +149,9 @@ class DigiCommerce_Add_To_Cart_Block {
 		if ( 'variations' === $price_mode && ! empty( $price_variations ) ) {
 			$html .= self::generate_variations_html( $price_variations, $product, $show_variation_labels );
 		}
+
+		// The amount the buyer names, for a product sold at the buyer's price.
+		$html .= DigiCommerce_Product::instance()->name_price_field( $product_id );
 
 		// Add button
 		$html .= '<button type="submit" class="add-to-cart-button wp-element-button" id="add-to-cart-button">';

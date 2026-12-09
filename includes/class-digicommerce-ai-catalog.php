@@ -42,6 +42,15 @@ class DigiCommerce_AI_Catalog {
 				'name'  => $product['seller'],
 			),
 		);
+		if ( $product['name_your_price'] ) {
+			// The buyer names the price: what is shown is the least it costs.
+			$offer['priceSpecification'] = array(
+				'@type'         => 'UnitPriceSpecification',
+				'minPrice'      => self::price_text( $product['price'] ),
+				'price'         => self::price_text( $product['suggested'] ),
+				'priceCurrency' => $product['currency'],
+			);
+		}
 		if ( $product['subscription'] ) {
 			// A subscription price is per billing period.
 			$offer['priceSpecification'] = array(
@@ -180,6 +189,7 @@ class DigiCommerce_AI_Catalog {
 		$lines = array( '## Products', '' );
 		foreach ( self::products( 50 ) as $product ) {
 			$price   = null === $product['high_price'] ? self::price_text( $product['price'] ) : self::price_text( $product['price'] ) . ' to ' . self::price_text( $product['high_price'] );
+			$price   = $product['name_your_price'] ? self::price_text( $product['price'] ) . ' or more, buyer names the price' : $price;
 			$lines[] = '- [' . $product['name'] . '](' . $product['url'] . '): ' . $price . ' ' . $product['currency'] . ( $product['subscription'] ? ' per ' . $product['subscription'] : '' ) . ( '' !== $product['description'] ? '. ' . $product['description'] : '' );
 		}
 		return $lines;
@@ -242,10 +252,11 @@ class DigiCommerce_AI_Catalog {
 	 * Public facts of a product.
 	 *
 	 * @param WP_Post $post Product.
-	 * @return array id, name, description, url, image, price, high_price, options, currency, seller, subscription.
+	 * @return array id, name, description, url, image, price, high_price, options, currency, seller, subscription, name_your_price, suggested.
 	 */
 	private static function product( $post ) {
 		$checkout = DigiCommerce_Checkout::instance();
+		$named    = null;
 		$prices   = array();
 		$options  = 0;
 		$period   = '';
@@ -260,7 +271,8 @@ class DigiCommerce_AI_Catalog {
 				$period = ! empty( $variation['subscription_enabled'] ) && '' === $period ? (string) ( $variation['subscription_period'] ?? 'month' ) : $period;
 			}
 		} else {
-			$prices[] = (float) $checkout->get_product_price( $post->ID );
+			$named    = $checkout->chosen_price( $post->ID );
+			$prices[] = $named ? (float) $named['min'] : (float) $checkout->get_product_price( $post->ID );
 		}
 		$prices = $prices ? $prices : array( 0.0 );
 
@@ -278,6 +290,9 @@ class DigiCommerce_AI_Catalog {
 			'high_price'   => count( array_unique( $prices ) ) > 1 ? max( $prices ) : null,
 			'options'      => $options,
 			'subscription' => '' !== $period ? $period : null,
+			// The buyer names the price: price is the minimum, suggested the amount offered first.
+			'name_your_price' => ! empty( $named ),
+			'suggested'       => ! empty( $named ) ? (float) $named['suggested'] : null,
 			'currency'     => DigiCommerce()->get_option( 'currency', 'USD' ),
 			'seller'       => (string) ( DigiCommerce()->get_option( 'business_name' ) ? DigiCommerce()->get_option( 'business_name' ) : wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) ),
 		);

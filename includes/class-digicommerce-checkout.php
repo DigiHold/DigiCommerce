@@ -459,8 +459,13 @@ class DigiCommerce_Checkout {
 				throw new Exception( esc_html__( 'Invalid product.', 'digicommerce' ) );
 			}
 
-			// The price comes from the product, never from the request.
-			$price = $this->get_product_price( $product_id, $variation_name );
+			// The price comes from the product, never from the request, except the amount a buyer names where the product allows it.
+			$named = $this->chosen_price( $product_id, isset( $_POST['chosen_price'] ) ? sanitize_text_field( wp_unslash( $_POST['chosen_price'] ) ) : null );
+			if ( $named && isset( $_POST['chosen_price'] ) && round( (float) sanitize_text_field( wp_unslash( $_POST['chosen_price'] ) ), 2 ) < $named['min'] ) {
+				/* translators: %s: minimum price */
+				throw new Exception( esc_html( sprintf( __( 'The price of this product is at least %s.', 'digicommerce' ), wp_strip_all_tags( DigiCommerce_Product::instance()->format_price( $named['min'] ) ) ) ) );
+			}
+			$price = $named ? $named['price'] : $this->get_product_price( $product_id, $variation_name );
 			if ( null === $price ) {
 				throw new Exception( esc_html__( 'Choose one of the options of this product.', 'digicommerce' ) );
 			}
@@ -479,7 +484,8 @@ class DigiCommerce_Checkout {
 			// Process existing cart items
 			foreach ( $session_data['cart'] as $cart_item ) {
 				if ( $cart_item['product_id'] === $product_id ) {
-					if ( $has_variations ) {
+					// A new amount named for a product already in the cart replaces the earlier one.
+					if ( $has_variations || $named ) {
 						// Skip this product entirely - we'll add the new variation
 						continue;
 					} else {
@@ -536,6 +542,9 @@ class DigiCommerce_Checkout {
 				'price'          => $price,
 				'variation_name' => $variation_name,
 			);
+			if ( $named ) {
+				$new_item['chosen_price'] = $price;
+			}
 
 			// Add subscription data if enabled
 			if ( ! empty( $subscription_data ) && ! empty( $subscription_data['subscription_enabled'] ) ) {
@@ -1124,6 +1133,9 @@ class DigiCommerce_Checkout {
 				'price'          => $product_data['price'],
 				'variation_name' => $product_data['variation_name'],
 			);
+			if ( isset( $product_data['chosen_price'] ) ) {
+				$cart_item['chosen_price'] = $product_data['chosen_price'];
+			}
 
 			// Add subscription data if subscription is enabled
 			if ( ! empty( $product_data['subscription_data']['subscription_enabled'] ) ) {
@@ -1174,8 +1186,8 @@ class DigiCommerce_Checkout {
 				$key = urldecode( $key );
 				$value = urldecode( $value );
 				
-				// Only capture 'id' and 'variation' parameters
-				if ( in_array( $key, array( 'id', 'variation' ), true ) ) {
+				// Only capture 'id', 'variation' and 'price' (the amount named for a product sold at the buyer's price)
+				if ( in_array( $key, array( 'id', 'variation', 'price' ), true ) ) {
 					$params[] = array(
 						'key' => $key,
 						'value' => $value,
@@ -1196,7 +1208,7 @@ class DigiCommerce_Checkout {
 			if ( 'id' === $param['key'] ) {
 				// Save previous product if exists
 				if ( $current_product !== null ) {
-					$product_data = $this->process_single_product( $current_product['id'], $current_product['variation'] );
+					$product_data = $this->process_single_product( $current_product['id'], $current_product['variation'], $current_product['price'] );
 					if ( $product_data ) {
 						$products[] = $product_data;
 					}
@@ -1206,16 +1218,19 @@ class DigiCommerce_Checkout {
 				$current_product = array(
 					'id' => intval( $param['value'] ),
 					'variation' => -1, // Default: no variation
+					'price' => null,
 				);
 			} elseif ( 'variation' === $param['key'] && $current_product !== null ) {
 				// Set variation for current product (convert to 0-based index)
 				$current_product['variation'] = intval( $param['value'] ) - 1;
+			} elseif ( 'price' === $param['key'] && $current_product !== null ) {
+				$current_product['price'] = sanitize_text_field( $param['value'] );
 			}
 		}
 
 		// Don't forget the last product
 		if ( $current_product !== null ) {
-			$product_data = $this->process_single_product( $current_product['id'], $current_product['variation'] );
+			$product_data = $this->process_single_product( $current_product['id'], $current_product['variation'], $current_product['price'] );
 			if ( $product_data ) {
 				$products[] = $product_data;
 			}
@@ -1229,13 +1244,27 @@ class DigiCommerce_Checkout {
 	 *
 	 * @param int $product_id Product ID
 	 * @param int $variation_index Variation index (-1 for no variation)
+	 * @param string|null $chosen Amount named in the link, for a product sold at the buyer's price.
 	 * @return array|null Product data or null if invalid
 	 */
-	private function process_single_product( $product_id, $variation_index = -1 ) {
+	private function process_single_product( $product_id, $variation_index = -1, $chosen = null ) {
 		$product = get_post( $product_id );
 
 		if ( ! $product || 'digi_product' !== $product->post_type ) {
 			return null;
+		}
+
+		// A product sold at the buyer's price takes the amount of the link, never under its minimum, or its suggested amount.
+		$named = $this->chosen_price( $product_id, $chosen );
+		if ( $named ) {
+			return array(
+				'product_id'        => $product_id,
+				'price'             => $named['price'],
+				'chosen_price'      => $named['price'],
+				'variation_name'    => '',
+				'has_variations'    => false,
+				'subscription_data' => array(),
+			);
 		}
 
 		// Determine price and variation details
@@ -2428,6 +2457,38 @@ class DigiCommerce_Checkout {
 	}
 
 	/**
+	 * For a product sold at the price the buyer names: its minimum, its suggested amount, and the price to charge.
+	 * The price never goes under the minimum, and an amount a card cannot pay is raised to the smallest it can.
+	 *
+	 * @param int        $product_id Product ID.
+	 * @param float|null $chosen     Amount the buyer named, null for the suggested one.
+	 * @return array|null min, suggested, price; null when the product has a fixed price.
+	 */
+	public function chosen_price( $product_id, $chosen = null ) {
+		if ( ! get_post_meta( $product_id, 'digi_pwyw', true ) || 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) ) {
+			return null;
+		}
+		$min       = max( 0, round( (float) get_post_meta( $product_id, 'digi_pwyw_min', true ), 2 ) );
+		$suggested = max( $min, round( (float) get_post_meta( $product_id, 'digi_pwyw_suggested', true ), 2 ) );
+		$price     = null === $chosen || '' === $chosen ? $suggested : min( 999999.99, max( $min, round( (float) $chosen, 2 ) ) );
+
+		/**
+		 * Smallest amount a card payment may charge, in the store currency.
+		 *
+		 * @param float $minimum Amount.
+		 */
+		$card_minimum = (float) apply_filters( 'digicommerce_minimum_charge', 0.5 );
+		if ( $price > 0 && $price < $card_minimum ) {
+			$price = $card_minimum;
+		}
+		return array(
+			'min'       => $min,
+			'suggested' => $suggested,
+			'price'     => $price,
+		);
+	}
+
+	/**
 	 * The sale price when it is set and lower than the regular price, the rule the add to cart block shows.
 	 *
 	 * @param mixed $regular_price Regular price.
@@ -2476,7 +2537,8 @@ class DigiCommerce_Checkout {
 					continue;
 				}
 				if ( 'digi_product' === $post->post_type ) {
-					$price = $this->get_product_price( (int) $item['product_id'], $item['variation_name'] ?? '' );
+					$named = $this->chosen_price( (int) $item['product_id'], $item['chosen_price'] ?? null );
+					$price = $named ? $named['price'] : $this->get_product_price( (int) $item['product_id'], $item['variation_name'] ?? '' );
 					if ( null === $price ) {
 						continue;
 					}

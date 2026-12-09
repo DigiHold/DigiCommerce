@@ -163,6 +163,21 @@ class DigiCommerce_Product_Metaboxes {
 						<input type="number" id="digi_sale_price" name="digi_sale_price" value="<?php echo esc_attr( $sale_price ); ?>" step="0.01" min="0" />
 					</p>
 					<p>
+						<label>
+							<input type="hidden" name="digi_pwyw" value="0" />
+							<input type="checkbox" name="digi_pwyw" value="1" <?php checked( (bool) get_post_meta( $post->ID, 'digi_pwyw', true ) ); ?> />
+							<?php esc_html_e( 'Buyers name the price, never less than the minimum', 'digicommerce' ); ?>
+						</label>
+					</p>
+					<p>
+						<label for="digi_pwyw_min"><?php esc_html_e( 'Minimum price', 'digicommerce' ); ?></label>
+						<input type="number" id="digi_pwyw_min" name="digi_pwyw_min" value="<?php echo esc_attr( (float) get_post_meta( $post->ID, 'digi_pwyw_min', true ) ); ?>" step="0.01" min="0" />
+					</p>
+					<p>
+						<label for="digi_pwyw_suggested"><?php esc_html_e( 'Suggested price', 'digicommerce' ); ?></label>
+						<input type="number" id="digi_pwyw_suggested" name="digi_pwyw_suggested" value="<?php echo esc_attr( (float) get_post_meta( $post->ID, 'digi_pwyw_suggested', true ) ); ?>" step="0.01" min="0" />
+					</p>
+					<p>
 						<label><?php esc_html_e( 'Direct Purchase URL', 'digicommerce' ); ?></label>
 						<div class="digi-url-field-wrapper">
 							<input type="text" class="digi-direct-url" readonly style="cursor: pointer; width: 100%;" />
@@ -1024,6 +1039,14 @@ class DigiCommerce_Product_Metaboxes {
 		if ( isset( $_POST['digi_sale_price'] ) ) {
 			$sale_price = ! empty( $_POST['digi_sale_price'] ) ? floatval( $_POST['digi_sale_price'] ) : '';
 			update_post_meta( $post_id, 'digi_sale_price', $sale_price );
+		}
+
+		// The price buyers name: on or off, its minimum, and a suggestion never under the minimum.
+		if ( isset( $_POST['digi_pwyw'] ) ) {
+			$pwyw_min = isset( $_POST['digi_pwyw_min'] ) ? max( 0, round( floatval( $_POST['digi_pwyw_min'] ), 2 ) ) : 0;
+			update_post_meta( $post_id, 'digi_pwyw', '1' === sanitize_text_field( wp_unslash( $_POST['digi_pwyw'] ) ) );
+			update_post_meta( $post_id, 'digi_pwyw_min', $pwyw_min );
+			update_post_meta( $post_id, 'digi_pwyw_suggested', isset( $_POST['digi_pwyw_suggested'] ) ? max( $pwyw_min, round( floatval( $_POST['digi_pwyw_suggested'] ), 2 ) ) : $pwyw_min );
 		}
 
 		// Save variations
