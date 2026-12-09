@@ -46,7 +46,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php
 				printf(
 					// translators: %s: Site title.
-					esc_html__( 'Thanks for creating an account on %s. Your account has been successfully created, and you can now log in using the following credentials:', 'digicommerce' ),
+					esc_html__( 'Thanks for creating an account on %s. Choose your password with the button below, then log in with your email.', 'digicommerce' ),
 					esc_html( get_bloginfo( 'name' ) )
 				);
 				?>
@@ -54,12 +54,18 @@ defined( 'ABSPATH' ) || exit;
 
 			<div class="credentials-box">
 				<p><strong><?php esc_html_e( 'Email:', 'digicommerce' ); ?></strong> <?php echo esc_html( $email ); ?></p>
-				<p><strong><?php esc_html_e( 'Password:', 'digicommerce' ); ?></strong> <?php echo esc_html( $password ); ?></p>
 			</div>
 
-			<p class="important-note">
-				<?php esc_html_e( 'For your security, we recommend changing your password after your first login.', 'digicommerce' ); ?>
-			</p>
+			<?php if ( ! empty( $set_password_url ) ) : ?>
+				<div class="button-container">
+					<a href="<?php echo esc_url( $set_password_url ); ?>" class="button">
+						<?php esc_html_e( 'Choose your password', 'digicommerce' ); ?>
+					</a>
+				</div>
+				<p class="important-note">
+					<?php esc_html_e( 'This link works for 24 hours. After that, use "Lost your password?" on the login page.', 'digicommerce' ); ?>
+				</p>
+			<?php endif; ?>
 
 			<div class="button-container">
 				<a href="<?php echo esc_url( $login_url ); ?>" class="button">

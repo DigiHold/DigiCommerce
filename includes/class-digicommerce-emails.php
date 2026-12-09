@@ -121,13 +121,27 @@ class DigiCommerce_Emails {
 			)
 		);
 
+		// A link to choose the password, never the password itself in an email.
+		$user             = get_user_by( 'email', $user_email );
+		$key              = $user ? get_password_reset_key( $user ) : '';
+		$set_password_url = ( $user && ! is_wp_error( $key ) ) ? add_query_arg(
+			array(
+				'action'  => 'rp',
+				'key'     => $key,
+				'login'   => rawurlencode( $user->user_login ),
+				'expires' => time() + DAY_IN_SECONDS,
+			),
+			get_permalink( DigiCommerce()->get_option( 'reset_password_page_id' ) )
+		) : '';
+
 		ob_start();
 		DigiCommerce()->get_template(
 			'emails/welcome.php',
 			array(
-				'email'     => $user_email,
-				'password'  => $password,
-				'login_url' => get_permalink( DigiCommerce()->get_option( 'account_page_id' ) ),
+				'email'            => $user_email,
+				'password'         => '',
+				'set_password_url' => $set_password_url,
+				'login_url'        => get_permalink( DigiCommerce()->get_option( 'account_page_id' ) ),
 			)
 		);
 		$message = ob_get_clean();

@@ -32,6 +32,7 @@ class DigiCommerce_Shortcodes {
 		add_shortcode( 'digicommerce_reset_password', array( $this, 'render_reset_password' ) );
 		add_shortcode( 'digicommerce_checkout', array( $this, 'render_checkout' ) );
 		add_shortcode( 'digicommerce_payment_success', array( $this, 'render_payment_success' ) );
+		add_action( 'template_redirect', array( $this, 'redirect_reset_page' ) );
 	}
 
 	/**
@@ -110,6 +111,17 @@ class DigiCommerce_Shortcodes {
 	}
 
 	/**
+	 * Sends signed in customers home from the reset password page, before the theme prints anything.
+	 */
+	public function redirect_reset_page() {
+		$page = (int) DigiCommerce()->get_option( 'reset_password_page_id' );
+		if ( $page && is_page( $page ) && is_user_logged_in() && ! current_user_can( 'manage_options' ) ) {
+			wp_safe_redirect( home_url() );
+			exit;
+		}
+	}
+
+	/**
 	 * Render reset password page
 	 *
 	 * @param array $atts Shortcode attributes.
@@ -136,10 +148,9 @@ class DigiCommerce_Shortcodes {
 			return $output;
 		}
 
-		// Redirect all logged-in non-admin users if they are accessing the page on the frontend
+		// Signed in customers were sent home by redirect_reset_page(), before any output.
 		if ( is_user_logged_in() && ! is_admin() && ! wp_doing_ajax() ) {
-			wp_safe_redirect( home_url() );
-			exit();
+			return '';
 		}
 
 		ob_start();
