@@ -284,7 +284,8 @@ class DigiCommerce_MCP_Tools {
 		try {
 			$data = call_user_func( $tool['callback'], $args );
 		} catch ( Throwable $e ) {
-			return self::error( wp_strip_all_tags( $e->getMessage() ) );
+			// Messages are escaped for HTML when thrown; the app reads plain text.
+			return self::error( html_entity_decode( wp_strip_all_tags( $e->getMessage() ), ENT_QUOTES, 'UTF-8' ) );
 		}
 
 		return array(
