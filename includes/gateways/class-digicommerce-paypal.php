@@ -357,7 +357,13 @@ class DigiCommerce_PayPal {
 				|| abs( (int) round( (float) ( $amount['value'] ?? 0 ) * 100 ) - (int) round( (float) $total * 100 ) ) > 1 ) {
 				throw new Exception( esc_html( $refused ) );
 			}
-			return array( '_paypal_order_id' => (string) $order['id'] );
+			$capture_id = (string) ( $order['purchase_units'][0]['payments']['captures'][0]['id'] ?? '' );
+			return array_filter(
+				array(
+					'_paypal_order_id'   => (string) $order['id'],
+					'_paypal_capture_id' => $capture_id,
+				)
+			);
 		} catch ( Exception $e ) {
 			throw new Exception( esc_html( $refused ) );
 		}

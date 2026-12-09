@@ -220,43 +220,41 @@ class DigiCommerce_Stripe_Webhook {
 				$order_id = $wpdb->get_var( $query ); // phpcs:ignore
 			}
 
-			// If still no order_id, try to find by customer ID
-			if ( ! $order_id && isset( $charge->customer ) ) {
-				$customer_id = $charge->customer;
-
-				$query = $wpdb->prepare(
-					"SELECT o.id 
-					FROM {$wpdb->prefix}digicommerce_orders o
-					JOIN {$wpdb->prefix}digicommerce_order_meta m ON o.id = m.order_id 
-					WHERE m.meta_key = '_stripe_customer_id' 
-					AND m.meta_value = %s 
-					ORDER BY o.date_created DESC 
-					LIMIT 1",
-					$customer_id
-				);
-				$order_id = $wpdb->get_var( $query ); // phpcs:ignore
-			}
-
-			// As a last resort, try to find the order by amount
-			if ( ! $order_id && isset( $charge->amount ) ) {
-				$amount   = DigiCommerce_Stripe::instance()->convert_from_cents( $charge->amount );
-
-				$query    = $wpdb->prepare(
-					"SELECT id FROM {$wpdb->prefix}digicommerce_orders 
-					WHERE total = %f AND date_created > DATE_SUB(NOW(), INTERVAL 30 DAY)
-					ORDER BY date_created DESC 
-					LIMIT 1",
-					$amount
-				);
-				$order_id = $wpdb->get_var( $query ); // phpcs:ignore
-			}
-
+			// Only the order holding this exact payment: a refund of anything else on the same Stripe account changes no order here.
 			if ( ! $order_id ) {
 				return;
 			}
 
-			// Verify the charge is actually refunded
-			if ( empty( $charge->refunded ) || ! $charge->refunded ) {
+			// A partial refund made in Stripe keeps the order, its licenses and its subscription: a note records it once.
+			if ( empty( $charge->refunded ) ) {
+				// Charges no longer carry their refunds since Stripe API version 2022-11-15.
+				$refund = $charge->refunds->data[0] ?? ( \Stripe\Refund::all( array( 'charge' => $charge->id, 'limit' => 1 ) )->data[0] ?? null );
+				if ( $refund && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = '_stripe_refund_id' AND meta_value = %s", $order_id, $refund->id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$wpdb->prefix . 'digicommerce_order_meta',
+						array(
+							'order_id'   => $order_id,
+							'meta_key'   => '_stripe_refund_id', // phpcs:ignore WordPress.DB.SlowDBQuery
+							'meta_value' => $refund->id, // phpcs:ignore WordPress.DB.SlowDBQuery
+						),
+						array( '%d', '%s', '%s' )
+					);
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						$wpdb->prefix . 'digicommerce_order_notes',
+						array(
+							'order_id' => $order_id,
+							'content'  => sprintf(
+								/* translators: 1: refunded amount, 2: Stripe refund ID */
+								__( 'Partial refund of %1$s made in Stripe (refund %2$s). The order, its licenses and its subscription are unchanged.', 'digicommerce' ),
+								wp_strip_all_tags( DigiCommerce_Product::instance()->format_price( DigiCommerce_Stripe::instance()->convert_from_cents( (int) $refund->amount ) ) ),
+								$refund->id
+							),
+							'author'   => 'Stripe',
+							'date'     => current_time( 'mysql' ),
+						),
+						array( '%d', '%s', '%s', '%s' )
+					);
+				}
 				return;
 			}
 

@@ -1394,7 +1394,7 @@ class DigiCommerce_Checkout {
 
 			// The payment is confirmed with Stripe or PayPal before the order exists, because creating the order hands out licenses and downloads.
 			try {
-				$this->verify_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $total, $buyer_country, $vat_number, $session_data );
+				$verified_ids = $this->verify_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $total, $buyer_country, $vat_number, $session_data );
 			} catch ( Exception $e ) {
 				$this->remember_refused_payment( sanitize_text_field( $data['payment_method'] ?? '' ), $email, $total );
 				wp_send_json_error( array( 'message' => $e->getMessage() ) );
@@ -1614,6 +1614,19 @@ class DigiCommerce_Checkout {
 
 					if ( false === $payment_result ) {
 						throw new Exception( esc_html__( 'PayPal payment processing failed.', 'digicommerce' ) );
+					}
+
+					// The capture is what a PayPal refund names, so the refund finds this order.
+					if ( ! empty( $verified_ids['_paypal_capture_id'] ) ) {
+						$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							$wpdb->prefix . 'digicommerce_order_meta',
+							array(
+								'order_id'   => $order_id,
+								'meta_key'   => '_paypal_capture_id', // phpcs:ignore WordPress.DB.SlowDBQuery
+								'meta_value' => $verified_ids['_paypal_capture_id'], // phpcs:ignore WordPress.DB.SlowDBQuery
+							),
+							array( '%d', '%s', '%s' )
+						);
 					}
 					break;
 

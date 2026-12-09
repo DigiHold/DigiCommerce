@@ -620,77 +620,51 @@ class DigiCommerce_PayPal_Webhook {
 				return false;
 			}
 
-			// SIMPLE APPROACH: Find the order by searching for the payment ID in ANY PayPal-related meta field
-			$meta_rows = $wpdb->get_results( // phpcs:ignore
+			// Only the order holding this exact PayPal payment: a refund of anything else (another site on the same PayPal account, a renewal payment) changes no order here.
+			$order_id = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare(
-					"SELECT order_id, meta_key, meta_value 
-					FROM {$wpdb->prefix}digicommerce_order_meta 
-					WHERE meta_value = %s OR meta_value LIKE %s",
-					$payment_id,
-					'%' . $wpdb->esc_like( $payment_id ) . '%'
+					"SELECT order_id FROM {$wpdb->prefix}digicommerce_order_meta WHERE meta_key IN ('_paypal_capture_id', '_paypal_sale_id', '_paypal_order_id') AND meta_value = %s AND order_id > 0 ORDER BY id DESC LIMIT 1",
+					$payment_id
 				)
 			);
-
-			// Also search for payments recently processed
-			$recent_orders = $wpdb->get_results( // phpcs:ignore
-				"SELECT o.id, om.meta_key, om.meta_value 
-				FROM {$wpdb->prefix}digicommerce_orders o
-				JOIN {$wpdb->prefix}digicommerce_order_meta om ON o.id = om.order_id
-				WHERE o.payment_method = 'paypal' 
-				AND o.date_created > DATE_SUB(NOW(), INTERVAL 1 DAY)
-				AND om.meta_key LIKE '%paypal%'
-				ORDER BY o.date_created DESC
-				LIMIT 10"
-			);
-
-			// Find order ID from meta search
-			$order_id = null;
-
-			// Approach 1: Direct search in database
-			if ( ! empty( $meta_rows ) ) {
-				foreach ( $meta_rows as $row ) {
-					if ( $row->order_id > 0 ) {
-						$order_id = $row->order_id;
-						break;
-					}
-				}
-			}
-
-			// Approach 2: Get the most recently updated order with this PayPal ID
-			if ( ! $order_id && ! empty( $recent_orders ) ) {
-				foreach ( $recent_orders as $row ) {
-					if ( $row->id > 0 ) {
-						$order_id = $row->id;
-
-						// Store the payment ID with this order
-						$wpdb->insert( // phpcs:ignore
-							$wpdb->prefix . 'digicommerce_order_meta',
-							array(
-								'order_id'   => $order_id,
-								'meta_key'   => ( 'PAYMENT.CAPTURE.REFUNDED' === $event_type ) ? '_paypal_capture_id' : '_paypal_sale_id', // phpcs:ignore
-								'meta_value' => $payment_id, // phpcs:ignore
-							),
-							array( '%d', '%s', '%s' )
-						);
-						break;
-					}
-				}
-			}
-
 			if ( ! $order_id ) {
-				return false;
+				return true;
 			}
 
-			// Verify order exists
-			$order = $wpdb->get_row( // phpcs:ignore
-				$wpdb->prepare(
-					"SELECT id, status FROM {$wpdb->prefix}digicommerce_orders WHERE id = %d",
-					$order_id
-				)
-			);
+			// PayPal sends an event again when it got no answer in time: a refund already recorded is done.
+			if ( $refund_id && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}digicommerce_order_meta WHERE order_id = %d AND meta_key = 'paypal_refund_id' AND meta_value = %s LIMIT 1", $order_id, $refund_id ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				return true;
+			}
 
-			if ( ! $order ) {
-				return false;
+			// A partial refund made at PayPal keeps the order, its licenses and its subscription: a note records it.
+			$full = $this->fully_refunded( $event_type, $payment_id );
+			if ( true !== $full ) {
+				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$wpdb->prefix . 'digicommerce_order_meta',
+					array(
+						'order_id'   => $order_id,
+						'meta_key'   => 'paypal_refund_id', // phpcs:ignore WordPress.DB.SlowDBQuery
+						'meta_value' => $refund_id, // phpcs:ignore WordPress.DB.SlowDBQuery
+					),
+					array( '%d', '%s', '%s' )
+				);
+				$amount = ( $event->resource->amount->value ?? ( $event->resource->amount->total ?? '?' ) ) . ' ' . ( $event->resource->amount->currency_code ?? ( $event->resource->amount->currency ?? '' ) );
+				$note   = null === $full
+					/* translators: 1: amount and currency, 2: PayPal refund ID */
+					? sprintf( __( 'Refund of %1$s made in PayPal (refund %2$s), but PayPal did not say whether the whole payment is refunded. The order is unchanged: check it in PayPal and mark it refunded here if needed.', 'digicommerce' ), $amount, $refund_id )
+					/* translators: 1: amount and currency, 2: PayPal refund ID */
+					: sprintf( __( 'Partial refund of %1$s made in PayPal (refund %2$s). The order, its licenses and its subscription are unchanged.', 'digicommerce' ), $amount, $refund_id );
+				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$wpdb->prefix . 'digicommerce_order_notes',
+					array(
+						'order_id' => $order_id,
+						'content'  => $note,
+						'author'   => 'PayPal',
+						'date'     => current_time( 'mysql' ),
+					),
+					array( '%d', '%s', '%s', '%s' )
+				);
+				return true;
 			}
 
 			// Start transaction
@@ -797,6 +771,30 @@ class DigiCommerce_PayPal_Webhook {
 		} catch ( Exception $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Whether PayPal refunded the whole payment.
+	 *
+	 * @param string $event_type PAYMENT.CAPTURE.REFUNDED or PAYMENT.SALE.REFUNDED.
+	 * @param string $payment_id Capture or sale ID.
+	 * @return bool|null Null when PayPal could not be asked.
+	 */
+	private function fully_refunded( $event_type, $payment_id ) {
+		$paypal   = DigiCommerce_PayPal::instance();
+		$path     = 'PAYMENT.SALE.REFUNDED' === $event_type ? '/v1/payments/sale/' : '/v2/payments/captures/';
+		$response = wp_remote_get(
+			$paypal->get_api_url() . $path . rawurlencode( $payment_id ),
+			array(
+				'timeout' => 20,
+				'headers' => array( 'Authorization' => 'Bearer ' . $paypal->get_access_token() ),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return null;
+		}
+		$payment = json_decode( wp_remote_retrieve_body( $response ), true );
+		return 'REFUNDED' === strtoupper( (string) ( $payment['status'] ?? ( $payment['state'] ?? '' ) ) );
 	}
 
 	/**
