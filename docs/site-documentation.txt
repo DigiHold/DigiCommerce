@@ -1,0 +1,174 @@
+# Source of the documentation of the features added in DigiCommerce 1.2.0 and DigiCommerce Pro 1.2.0,
+# for digihold.me/docs/digicommerce/.
+#
+# One block per page: a line "@@ slug | Title | Topic", then the text. "## " opens a section,
+# "- " is a list item. Same format as the DigiSecurity and DigiUpdates documentation.
+# Not published yet: publishing on digihold.me waits for the owner.
+
+@@ card-payments-apple-pay-google-pay | Card payments, Apple Pay, Google Pay and Link | Payments
+DigiCommerce takes card payments through the Stripe payment form, and it can show Apple Pay, Google Pay and Link buttons above the checkout. You set nothing more than your Stripe keys, and this page explains what happens behind the buttons.
+
+## What the buyer sees
+
+The checkout shows one payment form for cards and the other methods Stripe offers in the buyer's country. When the buyer's phone or browser offers Apple Pay, Google Pay or Link, those buttons appear at the top of the checkout. A buyer without them never sees the buttons.
+
+## How your domain gets ready
+
+Apple Pay and Google Pay only show on a domain that Stripe knows. When you save the Payment tab with your Stripe keys, DigiCommerce registers your domain with Stripe for you. The row named Apple Pay, Google Pay and Link in that tab then tells you where things stand. Your site needs a public domain name with HTTPS, so the buttons stay off on a local test site.
+
+## Strong authentication
+
+When a bank asks the buyer to confirm a payment, the confirmation window of the bank opens over the checkout. The order is created only once Stripe says the payment went through, so a refused card never leaves an order behind.
+
+@@ connect-ai-apps | Connect AI apps to your shop | AI
+Claude, Cursor and other apps that speak MCP can read your products, orders, customers and sales. They can also change what you allow, such as product prices or order statuses. This page explains how to connect an app and how DigiCommerce keeps it within limits.
+
+## Connect an app
+
+Go to DigiCommerce, then Settings, then the AI apps tab, and click Create the connection. DigiCommerce creates an application password for your account and turns AI apps on. The page then shows the server address and ready to paste settings for Claude Code, Cursor and VS Code. The password shows only once, so copy what your app needs right away. If you lose it, create a new connection and the old password stops working.
+
+## What an app may change
+
+Reading is always allowed once AI apps are on. Each kind of change stays off until you turn it on in the section named What AI apps may change.
+
+- Products lets an app create products and change their titles, descriptions, prices and status.
+- Orders lets an app mark orders completed or cancelled and add notes.
+- Refunds lets an app refund orders in full through Stripe or PayPal.
+- Refunds per day caps how many refunds AI apps can make each day.
+
+## Refunds stay under your limit
+
+A refund moves real money, so DigiCommerce asks the app to repeat the exact order total before it refunds anything. It also counts every refund attempt against the daily limit, even when several requests arrive at the same moment. Once the limit is reached, apps get a message and you can still refund by hand in WordPress.
+
+## Turn it off
+
+Switch off Allow AI apps in the same tab and every connected app loses access at once.
+
+@@ products-in-ai-search | Your products in AI search | AI
+AI search tools such as ChatGPT, Perplexity and Google read your product pages to answer shoppers. DigiCommerce can give them the facts in a format they read, so they quote the right name and price.
+
+## Product data on product pages
+
+This setting is on by default. Each product page then carries its name, description, image, price, currency and seller in the format search engines read. A product sold with several options shows its lowest and highest price. When Rank Math already adds this data to a product, DigiCommerce leaves it alone so the page never carries it twice.
+
+## Products in llms.txt and a product feed
+
+This setting is off by default. Once on, your products are listed in the llms.txt file of your site, with their price and a short description, and in a product feed at the address shown under the setting. If your site already has an llms.txt file, or another plugin answers that address, DigiCommerce never replaces it. With DigiAgent installed, the products are added to the file DigiAgent writes.
+
+Both settings sit in DigiCommerce, then Settings, then the AI apps tab.
+
+@@ export-orders-and-customers | Export orders and customers to CSV | Orders
+You can download your orders and your customers as CSV files that open in Excel, Numbers or Google Sheets.
+
+## Export
+
+Open DigiCommerce, then Orders, and click Export orders (CSV) or Export customers (CSV) at the top of the list. The orders file follows the status filter you have open, so choose Completed first to export only paid orders.
+
+## What the files hold
+
+The orders file has one line per order with its number, date, status, payment method and payment reference, the buyer's name, email, company, country and VAT number, the products, the subtotal, the discount, the VAT and the total. The customers file has one line per customer with the number of orders, the total of completed orders and the dates of the first and last order. Values that start like a spreadsheet formula are written as plain text, so opening the file never runs anything.
+
+@@ name-your-price | Let buyers name the price | Products
+A product can let each buyer choose how much to pay, above a minimum you set. It works for products sold at one price.
+
+## Set it up
+
+Edit the product, open the Pricing panel and tick Buyers name the price. Then fill in the two amounts below.
+
+- Minimum price is the least a buyer can pay, and 0 lets buyers get the product for free.
+- Suggested price is the amount filled in for the buyer, who can change it.
+
+The regular price and the sale price of the product aren't used while this setting is on.
+
+## What the buyer sees
+
+The product page shows a field named Name your price with the suggested amount, and the button reads Purchase. A buyer who types less than the minimum gets a message and the product isn't added. A buyer who chooses 0, when your minimum allows it, gets the product without entering a card.
+
+## Links that set the price
+
+The direct purchase link of the product can carry an amount, such as yoursite.com/checkout/?id=12&price=15 for 15. An amount under the minimum becomes the minimum, and a link without an amount uses the suggested price. Card payments have a smallest amount, so a choice between 0 and 0.50 is raised to 0.50.
+
+@@ free-for-an-email | Give a product for an email | Products
+A free product can ask for nothing but an email address. The visitor types it on the product page and receives the download link by email, without going through the checkout.
+
+## Set it up
+
+Edit a product priced at 0, open the Pricing panel and tick Free for an email. The setting works for products sold at one price, and not for subscriptions or for products where buyers name the price.
+
+## What the visitor sees
+
+The product page shows an email field and a button named Send it to me in place of the purchase button. A few seconds later the visitor gets the order email with the download link. With DigiCommerce Pro and a mailing list connected, a box also offers to subscribe to your news, and the address joins your list only when the visitor ticks it.
+
+## Limits against abuse
+
+Each address gets one order per product, and asking again sends the same link again. Each address can ask three times a day, and each visitor ten times an hour, so nobody can flood an inbox through your shop. A hidden field catches most robots, which get the usual message and nothing else.
+
+@@ sign-in-with-a-link | Sign in with a link by email | Accounts
+Customers can sign in without their password. They type their email on the account page and get a link that signs them in once.
+
+## Turn it on
+
+Go to DigiCommerce, then Settings, then the General tab, and switch on Sign in with a link by email in the Customer accounts section. The login form of the account page then shows a second form to ask for a link.
+
+## How the link is protected
+
+- The link works once, and only during 15 minutes after it was sent.
+- Opening the link shows a Sign in button, so mail scanners that open every link never use it up.
+- The answer is the same whether the address has an account or not.
+- Each address can ask three times an hour, and each visitor five times every 15 minutes.
+
+## Accounts that never get a link
+
+Accounts that can write posts or manage the site always sign in with their password. When DigiSecurity two factor sign in is set up on an account, that account keeps its second step and gets no link either. Signing in any other way cancels a link that was still waiting.
+
+@@ download-links-in-emails | Download links in emails | Orders
+The order email holds a link for each file the buyer bought. Anyone who has the email can use the link, so DigiCommerce limits what it can do.
+
+## How long a link works
+
+An email link works for seven days. It serves five complete downloads, and a download that resumes after a cut connection doesn't count as a new one. After that, the buyer signs in to the account page, where the files stay available for as long as the order allows.
+
+## When a link stops working early
+
+A refund or a cancellation of the order closes its links. A file you remove from the product can no longer be downloaded either. Each download is written in the order, with its date and the address of the visitor.
+
+@@ one-click-offer-after-payment | One click offer after payment | Pro
+With DigiCommerce Pro, a product can offer another product on the thank you page, at a special price. The buyer adds it with one click, paid with the same card as the purchase.
+
+## Set it up
+
+Edit the product that leads to the offer, open the Pricing panel and choose a product in Offer after purchase. Then set the offer price, before VAT and at least 0.50, and the line shown under the product name. The offered product must be sold at one price and must not be a subscription.
+
+## When the offer shows
+
+The offer shows on the thank you page during the 30 minutes after a card payment through Stripe. It doesn't show after PayPal or a free order, nor when the order already holds the offered product, and it disappears once the buyer takes it.
+
+## The payment
+
+The buyer clicks the button and pays the offer price plus the same VAT as the first order. When the bank asks for a confirmation, its window opens on the thank you page. The offer gets its own order, with its files and licenses and its own email. A double click or a second request never charges twice.
+
+@@ dispute-defense | Prepare your answer to a dispute | Pro
+When a buyer disputes a payment with their bank, you have a few days to send evidence. DigiCommerce Pro gathers what your shop recorded about the order, so your answer is ready to review.
+
+## With Stripe
+
+As soon as Stripe reports the dispute, DigiCommerce Pro fills in the evidence fields of the dispute in Stripe and saves them without sending them. You get one email, and the order notes show the deadline and a link to the dispute in your Stripe dashboard. Review the evidence there, add what you know, and submit it yourself.
+
+## With PayPal
+
+PayPal doesn't keep a draft, so the evidence goes into the order notes and into the email you receive. Copy it into the PayPal Resolution Center when you answer the dispute.
+
+## What the evidence holds
+
+The evidence lists the buyer's name, email and billing address, the products, the date and total of the order, and what the buyer did after buying.
+
+- Each download, with its date, the address of the visitor and the browser used.
+- Each site where a license of the order was activated, with its date.
+- Each lesson the buyer completed in a course of the order.
+- A plain statement when no download, activation or lesson was recorded.
+
+DigiCommerce Pro only writes what your shop recorded and never fills a gap with a guess.
+
+## Keep an eye on your share of disputes
+
+The dashboard of WordPress shows a box with the disputes and refunds of the last 30 days against your paid orders. The share turns red from 1.5%.
