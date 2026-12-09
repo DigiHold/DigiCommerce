@@ -34,6 +34,28 @@ class DigiCommerce_Stripe {
 	private $is_test_mode;
 
 	/**
+	 * Payment methods whose payment stays pending for days. The checkout delivers at once, so it never offers them.
+	 */
+	const DELAYED_METHODS = array( 'acss_debit', 'au_becs_debit', 'bacs_debit', 'boleto', 'customer_balance', 'konbini', 'multibanco', 'oxxo', 'sepa_debit', 'us_bank_account' );
+
+	/**
+	 * Currencies Stripe counts in whole units.
+	 */
+	const ZERO_DECIMAL = array( 'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XOF', 'XPF' );
+
+	/**
+	 * Currencies Stripe counts in thousandths, the last digit always 0.
+	 */
+	const THREE_DECIMAL = array( 'BHD', 'JOD', 'KWD', 'OMR', 'TND' );
+
+	/**
+	 * Stripe objects this request already received, so the order check does not fetch them again.
+	 *
+	 * @var array
+	 */
+	private $known = array();
+
+	/**
 	 * Get singleton instance
 	 *
 	 * @return DigiCommerce_Stripe
@@ -65,304 +87,287 @@ class DigiCommerce_Stripe {
 
 		add_action( 'wp_ajax_digicommerce_process_stripe_payment', array( $this, 'handle_stripe_payment' ) );
 		add_action( 'wp_ajax_nopriv_digicommerce_process_stripe_payment', array( $this, 'handle_stripe_payment' ) );
-		add_action( 'wp_ajax_digicommerce_verify_subscription', array( $this, 'verify_subscription_status' ) );
-		add_action( 'wp_ajax_nopriv_digicommerce_verify_subscription', array( $this, 'verify_subscription_status' ) );
+		add_action( 'wp_ajax_digicommerce_stripe_complete', array( $this, 'complete_stripe_payment' ) );
+		add_action( 'wp_ajax_nopriv_digicommerce_stripe_complete', array( $this, 'complete_stripe_payment' ) );
 	}
 
 	/**
-	 * Handle Stripe payment
+	 * Takes the payment of the checkout in one request: the browser sends a confirmation token, this confirms the intent with Stripe and creates the order when the payment went through at once.
+	 * A payment that needs the bank (3D Secure, a redirect) answers with the client secret, then complete_stripe_payment() finishes it.
+	 */
+	public function handle_stripe_payment() {
+		check_ajax_referer( 'digicommerce_process_checkout', 'checkout_nonce' );
+
+		$cart         = DigiCommerce_Checkout::instance();
+		$cart_items   = $cart->get_cart_items();
+		$session_key  = $cart->get_current_session_key();
+		$session_data = $cart->get_session( $session_key );
+		$session_data = is_array( $session_data ) ? $session_data : array();
+
+		if ( empty( $cart_items ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your cart is empty.', 'digicommerce' ) ) );
+		}
+
+		// Card testing guard: a few attempts per cart, then a pause.
+		$attempts = get_transient( 'digicommerce_pay_' . md5( $session_key ) );
+		$attempts = is_array( $attempts ) ? $attempts : array();
+		$attempts = array_filter( $attempts, static fn( $time ) => $time > time() - 15 * MINUTE_IN_SECONDS );
+		if ( count( $attempts ) >= 10 ) {
+			wp_send_json_error( array( 'message' => __( 'Too many payment attempts. Wait a few minutes, then try again.', 'digicommerce' ) ) );
+		}
+		$attempts[] = time();
+		set_transient( 'digicommerce_pay_' . md5( $session_key ), $attempts, 15 * MINUTE_IN_SECONDS );
+
+		$fields  = $cart->checkout_fields_from_request();
+		$amounts = $this->calculate_initial_payment( $cart_items, $fields['country'], $fields['vat_number'], $session_data );
+		$pending = array(
+			'fields'   => $fields,
+			'customer' => '',
+		);
+
+		// Nothing to charge and no subscription to start: the order is created without Stripe.
+		if ( $amounts['total'] <= 0 && ! $amounts['has_subscription'] ) {
+			$cart->complete_stripe_order( $fields, array() );
+		}
+
+		$token = isset( $_POST['confirmation_token'] ) ? sanitize_text_field( wp_unslash( $_POST['confirmation_token'] ) ) : '';
+		if ( 0 !== strpos( $token, 'ctoken_' ) ) {
+			wp_send_json_error( array( 'message' => __( 'The payment details are missing. Reload the page and try again.', 'digicommerce' ) ) );
+		}
+
+		try {
+			$billing             = $this->billing_from_fields( $fields );
+			$pending['customer'] = $this->get_or_create_customer( $billing, $session_data['stripe_pending']['customer'] ?? '' );
+
+			$params = array(
+				'customer'                      => $pending['customer'],
+				'confirm'                       => true,
+				'confirmation_token'            => $token,
+				'automatic_payment_methods'     => array( 'enabled' => true ),
+				'excluded_payment_method_types' => $this->excluded_methods(),
+				'metadata'                      => $this->prepare_metadata( $cart_items, $billing ),
+			);
+
+			if ( $amounts['total'] > 0 ) {
+				$params['amount']      = $this->convert_to_cents( $amounts['total'] );
+				$params['currency']    = $this->currency();
+				$params['description'] = $this->get_payment_description( $cart_items );
+				$params['metadata']    = array_merge(
+					$params['metadata'],
+					array(
+						'subtotal'        => $amounts['subtotal'],
+						'vat_amount'      => $amounts['vat_amount'],
+						'vat_applied'     => $amounts['apply_vat'] ? 'yes' : 'no',
+						'tax_rate'        => $amounts['tax_rate'],
+						'discount_amount' => $amounts['discount_amount'],
+						'total'           => $amounts['total'],
+					)
+				);
+				if ( $amounts['has_subscription'] ) {
+					$params['setup_future_usage'] = 'off_session';
+				}
+				$intent = \Stripe\PaymentIntent::create( $params );
+			} else {
+				// A free trial with nothing to pay today only saves the payment method for the renewals.
+				$params['usage'] = 'off_session';
+				$intent          = \Stripe\SetupIntent::create( $params );
+			}
+		} catch ( \Stripe\Exception\CardException $e ) {
+			wp_send_json_error( array( 'message' => $e->getMessage() ) );
+		} catch ( \Stripe\Exception\ApiErrorException $e ) {
+			wp_send_json_error( array( 'message' => $this->api_error_message( $e ) ) );
+		}
+
+		$pending['intent']              = $intent->id;
+		$session_data['stripe_pending'] = $pending;
+		$cart->save_session( $session_key, $session_data );
+
+		$this->answer_intent( $intent, $pending );
+	}
+
+	/**
+	 * Finishes a payment after 3D Secure or after the buyer came back from a redirect payment method.
+	 */
+	public function complete_stripe_payment() {
+		check_ajax_referer( 'digicommerce_process_checkout', 'checkout_nonce' );
+
+		$cart         = DigiCommerce_Checkout::instance();
+		$session_data = $cart->get_session( $cart->get_current_session_key() );
+		$pending      = is_array( $session_data ) ? ( $session_data['stripe_pending'] ?? array() ) : array();
+		$intent_id    = isset( $_POST['intent'] ) ? sanitize_text_field( wp_unslash( $_POST['intent'] ) ) : '';
+
+		// Only the intent this cart started can finish it.
+		if ( empty( $pending['intent'] ) || $pending['intent'] !== $intent_id ) {
+			wp_send_json_error( array( 'message' => __( 'This payment is not linked to your cart anymore. If you were charged, contact us with the email you used.', 'digicommerce' ) ) );
+		}
+
+		try {
+			$intent = 0 === strpos( $intent_id, 'seti_' ) ? \Stripe\SetupIntent::retrieve( $intent_id ) : \Stripe\PaymentIntent::retrieve( $intent_id );
+		} catch ( \Stripe\Exception\ApiErrorException $e ) {
+			wp_send_json_error( array( 'message' => $this->api_error_message( $e ) ) );
+		}
+
+		$this->answer_intent( $intent, $pending );
+	}
+
+	/**
+	 * Answers the browser for the state of an intent: the order when it succeeded, the next step when the bank asks for one, the reason otherwise.
+	 *
+	 * @param \Stripe\PaymentIntent|\Stripe\SetupIntent $intent Intent of the checkout.
+	 * @param array                                    $pending Fields and customer of the checkout.
+	 */
+	private function answer_intent( $intent, $pending ) {
+		if ( 'succeeded' === $intent->status ) {
+			$this->finish_order( $intent, $pending );
+		}
+
+		if ( 'requires_action' === $intent->status ) {
+			wp_send_json_success(
+				array(
+					'requiresAction' => true,
+					'clientSecret'   => $intent->client_secret,
+					'intent'         => $intent->id,
+				)
+			);
+		}
+
+		$error = 'setup_intent' === $intent->object ? $intent->last_setup_error : $intent->last_payment_error;
+		if ( 'processing' === $intent->status ) {
+			$message = __( 'Your bank has not confirmed this payment yet, so no order was created. Choose another payment method.', 'digicommerce' );
+		} else {
+			$message = ! empty( $error->message ) ? $error->message : __( 'The payment did not go through. Try again or use another payment method.', 'digicommerce' );
+		}
+		wp_send_json_error( array( 'message' => $message ) );
+	}
+
+	/**
+	 * Starts the subscriptions of the cart on the payment method the buyer just used, then creates the order.
+	 *
+	 * @param \Stripe\PaymentIntent|\Stripe\SetupIntent $intent Intent that succeeded.
+	 * @param array                                    $pending Fields and customer of the checkout.
+	 */
+	private function finish_order( $intent, $pending ) {
+		$cart           = DigiCommerce_Checkout::instance();
+		$cart_items     = $cart->get_cart_items();
+		$session_key    = $cart->get_current_session_key();
+		$session_data   = $cart->get_session( $session_key );
+		$session_data   = is_array( $session_data ) ? $session_data : array();
+		$fields         = $pending['fields'];
+		$payment_method = is_string( $intent->payment_method ) ? $intent->payment_method : ( $intent->payment_method->id ?? '' );
+		$payment        = array(
+			'customer_id'    => $pending['customer'],
+			'payment_method' => $payment_method,
+		);
+
+		$this->known[ $intent->id ] = $intent;
+		if ( 'setup_intent' === $intent->object ) {
+			$payment['setup_intent_id'] = $intent->id;
+		} else {
+			$payment['payment_intent_id'] = $intent->id;
+		}
+
+		$amounts = $this->calculate_initial_payment( $cart_items, $fields['country'], $fields['vat_number'], $session_data );
+		if ( $amounts['has_subscription'] ) {
+			try {
+				$subscription                  = $this->create_subscription( $pending['customer'], $payment_method, $cart_items, $this->billing_from_fields( $fields ), $amounts, $intent->id );
+				$payment['subscription_id']    = $subscription->id;
+				$this->known[ $subscription->id ] = $subscription;
+
+				// The order check only accepts this subscription, for this same cart.
+				$session_data['stripe_subscription'] = array(
+					'id'   => $subscription->id,
+					'cart' => $cart->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $fields['country'], $fields['vat_number'] ),
+				);
+				$cart->save_session( $session_key, $session_data );
+			} catch ( Exception $e ) {
+				$cart->remember_refused_payment( 'stripe', $fields['email'], $amounts['total'], array( $intent->id ) );
+				wp_send_json_error( array( 'message' => __( 'Your payment went through but the subscription could not start. Contact us with the email you used, we will fix it.', 'digicommerce' ) ) );
+			}
+		}
+
+		$cart->complete_stripe_order( $fields, $payment );
+	}
+
+	/**
+	 * Creates the Stripe subscription of a paid cart. The first period, the signup fee and the one time products were charged with the checkout, so the subscription bills from the next period, or after its free trial.
+	 *
+	 * @param string $customer_id Stripe customer.
+	 * @param string $payment_method Payment method saved by the checkout.
+	 * @param array  $cart_items Cart items, priced by the server.
+	 * @param array  $billing_data Billing data.
+	 * @param array  $amounts What calculate_initial_payment() found.
+	 * @param string $intent_id Intent of the checkout, so a second call returns the same subscription.
+	 * @return \Stripe\Subscription
+	 */
+	private function create_subscription( $customer_id, $payment_method, $cart_items, $billing_data, $amounts, $intent_id ) {
+		\Stripe\Customer::update(
+			$customer_id,
+			array( 'invoice_settings' => array( 'default_payment_method' => $payment_method ) )
+		);
+
+		$params = array(
+			'customer'               => $customer_id,
+			'default_payment_method' => $payment_method,
+			'items'                  => $this->prepare_subscription_items( $cart_items, $billing_data, $intent_id ),
+			'metadata'               => $this->prepare_metadata( $cart_items, $billing_data ),
+			'payment_settings'       => array( 'save_default_payment_method' => 'on_subscription' ),
+			'collection_method'      => 'charge_automatically',
+		);
+
+		$trial_days = 0;
+		foreach ( $amounts['subscription_items'] as $item ) {
+			$trial_days = (int) $this->get_trial_period_days( $item['subscription_free_trial'] ?? array() );
+			if ( $trial_days > 0 ) {
+				break;
+			}
+		}
+
+		if ( $trial_days > 0 ) {
+			$params['trial_period_days'] = $trial_days;
+		} else {
+			$params['billing_cycle_anchor'] = strtotime( '+1 ' . $this->get_stripe_interval( $amounts['subscription_items'][0]['subscription_period'] ?? 'month' ) );
+			$params['proration_behavior']   = 'none';
+		}
+
+		return \Stripe\Subscription::create( $params, array( 'idempotency_key' => 'digicommerce-subscription-' . $intent_id ) );
+	}
+
+	/**
+	 * Billing data as Stripe metadata and customers use it.
+	 *
+	 * @param array $fields Checkout fields.
+	 * @return array
+	 */
+	private function billing_from_fields( $fields ) {
+		return array_intersect_key( $fields, array_flip( array( 'email', 'first_name', 'last_name', 'company', 'phone', 'address', 'city', 'postcode', 'state', 'country', 'vat_number' ) ) );
+	}
+
+	/**
+	 * Payment methods the checkout never offers.
+	 *
+	 * @return array
+	 */
+	public function excluded_methods() {
+		return array_values( (array) apply_filters( 'digicommerce_stripe_excluded_payment_methods', self::DELAYED_METHODS ) );
+	}
+
+	/**
+	 * Currency of the store, as Stripe writes it.
 	 *
 	 * @return string
 	 */
-	public function handle_stripe_payment() {
-		try {
-			check_ajax_referer( 'digicommerce_process_checkout', 'nonce' );
+	public function currency() {
+		return strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) );
+	}
 
-			// Get stripe payment data from request
-			$stripe_payment_data = isset( $_POST['stripe_payment_data'] ) ? json_decode( stripslashes( sanitize_text_field( wp_unslash( $_POST['stripe_payment_data'] ) ) ), true ) : null;
-
-			// Get cart and session data
-			$cart         = DigiCommerce_Checkout::instance();
-			$cart_items   = $cart->get_cart_items();
-			$session_key  = $cart->get_current_session_key();
-			$session_data = $cart->get_session( $session_key );
-
-			// Get user billing data
-			$billing_data = array(
-				'email'      => sanitize_email( $_POST['email'] ?? '' ), // phpcs:ignore
-				'first_name' => sanitize_text_field( $_POST['first_name'] ?? '' ), // phpcs:ignore
-				'last_name'  => sanitize_text_field( $_POST['last_name'] ?? '' ), // phpcs:ignore
-				'company'    => sanitize_text_field( $_POST['company'] ?? '' ), // phpcs:ignore
-				'phone'      => sanitize_text_field( $_POST['phone'] ?? '' ), // phpcs:ignore
-				'address'    => sanitize_text_field( $_POST['address'] ?? '' ), // phpcs:ignore
-				'city'       => sanitize_text_field( $_POST['city'] ?? '' ), // phpcs:ignore
-				'postcode'   => sanitize_text_field( $_POST['postcode'] ?? '' ), // phpcs:ignore
-				'state'      => sanitize_text_field( $_POST['state'] ?? '' ), // phpcs:ignore
-				'country'    => sanitize_text_field( $_POST['country'] ?? '' ), // phpcs:ignore
-				'vat_number' => sanitize_text_field( $_POST['vat_number'] ?? '' ), // phpcs:ignore
-			);
-
-			$amounts                     = $this->calculate_initial_payment( $cart_items, $billing_data['country'], $billing_data['vat_number'], $session_data );
-			$has_subscription            = $amounts['has_subscription'];
-			$has_free_trial              = $amounts['has_free_trial'];
-			$has_signup_fee              = $amounts['has_signup_fee'];
-			$charge_subscription_upfront = $amounts['charge_subscription_upfront'];
-			$one_time_products_total     = $amounts['one_time_products_total'];
-			$subscription_items          = $amounts['subscription_items'];
-			$subtotal                    = $amounts['subtotal'];
-			$vat_amount                  = $amounts['vat_amount'];
-			$tax_rate                    = $amounts['tax_rate'];
-			$apply_vat                   = $amounts['apply_vat'];
-			$discount_amount             = $amounts['discount_amount'];
-			$total                       = $amounts['total'];
-
-			// Create or retrieve customer
-			$customer = null;
-			if ( ! empty( $stripe_payment_data['customer_id'] ) ) {
-				// If we already have a customer ID, retrieve it
-				$customer = \Stripe\Customer::retrieve( $stripe_payment_data['customer_id'] );
-			}
-
-			// If no customer yet, create one
-			if ( ! $customer ) {
-				$customer = $this->get_or_create_customer(
-					array(
-						'email'    => $billing_data['email'],
-						'name'     => trim( $billing_data['first_name'] . ' ' . $billing_data['last_name'] ),
-						'phone'    => $billing_data['phone'],
-						'address'  => array(
-							'line1'       => $billing_data['address'],
-							'city'        => $billing_data['city'],
-							'postal_code' => $billing_data['postcode'],
-							'state'       => $billing_data['state'],
-							'country'     => $billing_data['country'],
-						),
-						'metadata' => array(
-							'vat_number' => $billing_data['vat_number'],
-							'company'    => $billing_data['company'],
-							'user_id'    => get_current_user_id() ? : 'guest',
-						),
-					)
-				);
-			}
-
-			$response = array(
-				'success' => true,
-				'data'    => array(
-					'customerId' => $customer->id,
-				),
-			);
-
-			// Handle subscription creation if payment_method and setup_intent_id exist
-			if ( ! empty( $stripe_payment_data['payment_method'] ) &&
-				! empty( $stripe_payment_data['setup_intent_id'] ) ) {
-
-				try {
-					// Retrieve and attach payment method if needed
-					$payment_method = \Stripe\PaymentMethod::retrieve( $stripe_payment_data['payment_method'] );
-					if ( $payment_method->customer !== $customer->id ) {
-						$payment_method->attach( array( 'customer' => $customer->id ) );
-					}
-
-					// Update customer's default payment method
-					\Stripe\Customer::update(
-						$customer->id,
-						array(
-							'invoice_settings' => array(
-								'default_payment_method' => $stripe_payment_data['payment_method'],
-							),
-						)
-					);
-
-					// Create subscription only if needed
-					if ( $has_subscription ) {
-						// Create subscription parameters
-						$subscription_params = array(
-							'customer'               => $customer->id,
-							'default_payment_method' => $stripe_payment_data['payment_method'],
-							'items'                  => $this->prepare_subscription_items( $cart_items, $billing_data ),
-							'metadata'               => $this->prepare_metadata( $cart_items, $billing_data ),
-							'payment_settings'       => array(
-								'payment_method_types'        => array( 'card' ),
-								'save_default_payment_method' => 'on_subscription',
-							),
-							'collection_method'      => 'charge_automatically',
-						);
-
-						// Handle different subscription scenarios
-						if ( $has_free_trial ) {
-							// Free trial - delay first payment
-							foreach ( $subscription_items as $item ) {
-								if ( ! empty( $item['subscription_free_trial'] ) &&
-									! empty( $item['subscription_free_trial']['duration'] ) ) {
-									$trial_days = $this->get_trial_period_days( $item['subscription_free_trial'] );
-									if ( $trial_days > 0 ) {
-										$subscription_params['trial_period_days'] = $trial_days;
-									}
-									break;
-								}
-							}
-						} elseif ( $charge_subscription_upfront || $has_signup_fee || $one_time_products_total > 0 ) {
-							// We charged upfront - delay next subscription billing
-							$subscription_period = $subscription_items[0]['subscription_period'] ?? 'month';
-							$subscription_params['billing_cycle_anchor'] = strtotime( '+1 ' . $this->get_stripe_interval( $subscription_period ) );
-							$subscription_params['proration_behavior']   = 'none';
-						} else {
-							// Pure subscription with no upfront payment
-							$subscription_params['payment_behavior'] = 'allow_incomplete';
-
-							// Handle discount for subscription-only payments
-							if ( ! empty( $session_data['discount'] ) ) {
-								$coupon = \Stripe\Coupon::create(
-									array(
-										'duration' => 'once',
-										'currency' => strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-										'name'     => 'One-time discount (' . ( $session_data['discount']['code'] ?? 'custom' ) . ')',
-										'percentage' === $session_data['discount']['type']
-											? 'percent_off' : 'amount_off' => 'percentage' === $session_data['discount']['type']
-											? floatval( $session_data['discount']['amount'] )
-											: $this->convert_to_cents( floatval( $session_data['discount']['amount'] ) ),
-									)
-								);
-
-								$subscription_params['discounts'] = array(
-									array( 'coupon' => $coupon->id ),
-								);
-							}
-						}
-
-						// Create subscription
-						$subscription = \Stripe\Subscription::create( $subscription_params );
-
-						// The checkout only accepts this subscription, for this same cart.
-						$session_data                        = $cart->get_session( $session_key );
-						$session_data                        = is_array( $session_data ) ? $session_data : array();
-						$session_data['stripe_subscription'] = array(
-							'id'   => $subscription->id,
-							'cart' => $cart->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $billing_data['country'], $billing_data['vat_number'] ),
-						);
-						$cart->save_session( $session_key, $session_data );
-
-						// Handle subscription payment scenarios
-						if ( ! empty( $subscription_params['trial_period_days'] ) ||
-							! empty( $subscription_params['billing_cycle_anchor'] ) ) {
-							// No immediate subscription payment needed
-							$response['data']['subscriptionId'] = $subscription->id;
-							wp_send_json_success( $response['data'] );
-							return;
-						}
-
-						// For immediate payment subscriptions, handle the invoice properly
-						if ( $subscription->latest_invoice ) {
-							$invoice = \Stripe\Invoice::retrieve( $subscription->latest_invoice );
-
-							if ( 'open' === $invoice->status ) {
-								$payment_intent_id = null;
-
-								if ( isset( $invoice->payment_intent ) ) {
-									$payment_intent_id = $invoice->payment_intent;
-								}
-
-								if ( $payment_intent_id ) {
-									try {
-										$payment_intent = \Stripe\PaymentIntent::retrieve( $payment_intent_id );
-
-										wp_send_json_success(
-											array(
-												'subscriptionId' => $subscription->id,
-												'requiresAction' => true,
-												'clientSecret'   => $payment_intent->client_secret,
-											)
-										);
-										return;
-									} catch ( \Exception $e ) {
-										wp_send_json_error( array( 'message' => 'Error retrieving payment intent: ' . $e->getMessage() ) );
-										return;
-									}
-								} else {
-									// Try to pay the invoice directly
-									try {
-										$invoice = $invoice->pay();
-										if ( 'paid' === $invoice->status ) {
-											$response['data']['subscriptionId'] = $subscription->id;
-											wp_send_json_success( $response['data'] );
-											return;
-										}
-									} catch ( \Exception $e ) {
-										wp_send_json_error( array( 'message' => 'Error paying invoice: ' . $e->getMessage() ) );
-										return;
-									}
-								}
-							}
-						}
-
-						$response['data']['subscriptionId'] = $subscription->id;
-					}
-
-					wp_send_json_success( $response['data'] );
-
-				} catch ( \Stripe\Exception\CardException $e ) {
-					wp_send_json_error( array( 'message' => $e->getMessage() ) );
-				} catch ( Exception $e ) {
-					wp_send_json_error( array( 'message' => $e->getMessage() ) );
-				}
-			} else {
-				// Initial request - create SetupIntent and/or PaymentIntent
-				
-				// For subscriptions, always create SetupIntent
-				if ( $has_subscription ) {
-					$setup_intent = \Stripe\SetupIntent::create(
-						array(
-							'customer'             => $customer->id,
-							'payment_method_types' => array( 'card' ),
-							'usage'                => 'off_session',
-							'metadata'             => $this->prepare_metadata( $cart_items, $billing_data ),
-						)
-					);
-
-					$response['data']['setupIntent'] = array(
-						'client_secret' => $setup_intent->client_secret,
-						'id'            => $setup_intent->id,
-					);
-				}
-
-				// Create PaymentIntent if there's an immediate payment needed
-				if ( $total > 0 ) {
-					$payment_intent = \Stripe\PaymentIntent::create(
-						array(
-							'amount'               => $this->convert_to_cents( $total ),
-							'currency'             => strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) ),
-							'customer'             => $customer->id,
-							'setup_future_usage'   => $has_subscription ? 'off_session' : null,
-							'payment_method_types' => array( 'card' ),
-							'metadata'             => array_merge(
-								$this->prepare_metadata( $cart_items, $billing_data ),
-								array(
-									'subtotal'        => $subtotal,
-									'vat_amount'      => $vat_amount,
-									'vat_applied'     => $apply_vat ? 'yes' : 'no',
-									'tax_rate'        => $tax_rate,
-									'discount_amount' => $discount_amount,
-									'total'           => $total,
-								)
-							),
-							'description'          => $this->get_payment_description( $cart_items ),
-						)
-					);
-
-					$response['data']['paymentIntent'] = array(
-						'client_secret'  => $payment_intent->client_secret,
-						'id'             => $payment_intent->id,
-						'requiresAction' => in_array( $payment_intent->status, array( 'requires_action', 'requires_confirmation', 'requires_capture' ) ),
-					);
-				}
-			}
-
-			wp_send_json_success( $response['data'] );
-
-		} catch ( Exception $e ) {
-			wp_send_json_error( array( 'message' => $e->getMessage() ) );
-		}
+	/**
+	 * What the buyer reads when Stripe refuses a request: Stripe's own words in test mode, a plain sentence in live mode.
+	 *
+	 * @param \Stripe\Exception\ApiErrorException $e Error from Stripe.
+	 * @return string
+	 */
+	private function api_error_message( $e ) {
+		return $this->is_test_mode ? $e->getMessage() : __( 'The payment could not be started. Try again in a moment.', 'digicommerce' );
 	}
 
 	/**
@@ -419,52 +424,37 @@ class DigiCommerce_Stripe {
 			$initial_payment += $subscription_products_total;
 		}
 
-		// Apply VAT and discount calculations to initial payment
-		$subtotal         = $initial_payment;
+		// The discount comes off before VAT, as on the checkout page, the order and PayPal.
+		$discount_amount = 0;
+		if ( ! empty( $session_data['discount'] ) ) {
+			$discount_data   = $session_data['discount'];
+			$discount_amount = 'percentage' === $discount_data['type']
+				? round( ( $initial_payment * $discount_data['amount'] ) / 100, 2 )
+				: min( (float) $discount_data['amount'], $initial_payment );
+		}
+		$subtotal = $initial_payment - $discount_amount;
+
 		$business_country = DigiCommerce()->get_option( 'business_country' );
-		$buyer_country    = $country;
+		$vat_amount       = 0;
+		$tax_rate         = 0;
+		$apply_vat        = false;
 
-		// Initialize VAT amount
-		$vat_amount = 0;
-		$tax_rate   = 0;
-		$apply_vat  = false;
-
-		// Only calculate VAT if taxes are not disabled
 		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
 			$countries = DigiCommerce()->get_countries();
 
-			if ( $buyer_country === $business_country ) {
-				// Domestic sale: Always charge seller's country VAT
-				$tax_rate   = $countries[ $business_country ]['tax_rate'] ?? 0;
-				$vat_amount = round( $subtotal * $tax_rate, 2 );
-				$apply_vat  = true;
-			} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
-				// EU cross-border sale
-				if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
-					// No valid VAT number - charge buyer's country rate
-					$tax_rate   = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-					$vat_amount = round( $subtotal * $tax_rate, 2 );
-					$apply_vat  = true;
-				}
-				// With valid VAT number - no VAT (vat_amount remains 0)
+			if ( $country === $business_country ) {
+				// Domestic sale: the VAT of the seller.
+				$tax_rate  = $countries[ $business_country ]['tax_rate'] ?? 0;
+				$apply_vat = true;
+			} elseif ( ! empty( $countries[ $country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) && ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $country ) ) ) {
+				// EU sale without a valid VAT number: the VAT of the buyer.
+				$tax_rate  = $countries[ $country ]['tax_rate'] ?? 0;
+				$apply_vat = true;
 			}
-			// Non-EU sale - no VAT (vat_amount remains 0)
+			$vat_amount = round( $subtotal * $tax_rate, 2 );
 		}
 
-		$total_with_vat = $subtotal + $vat_amount;
-
-		// Apply discount if exists
-		$discount_amount = 0;
-		if ( ! empty( $session_data['discount'] ) ) {
-			$discount_data = $session_data['discount'];
-			if ( 'percentage' === $discount_data['type'] ) {
-				$discount_amount = round( ( $total_with_vat * $discount_data['amount'] ) / 100, 2 );
-			} else {
-				$discount_amount = min( $discount_data['amount'], $total_with_vat );
-			}
-		}
-
-		$total = $total_with_vat - $discount_amount;
+		$total = $subtotal + $vat_amount;
 
 		return compact( 'has_subscription', 'has_free_trial', 'has_signup_fee', 'charge_subscription_upfront', 'one_time_products_total', 'subscription_items', 'subtotal', 'vat_amount', 'tax_rate', 'apply_vat', 'discount_amount', 'total' );
 	}
@@ -484,12 +474,16 @@ class DigiCommerce_Stripe {
 	public function verify_checkout_payment( $payment_data, $cart_items, $country, $vat_number, $session_data ) {
 		$refused     = __( 'Stripe did not confirm this payment, so no order was created.', 'digicommerce' );
 		$customer_id = isset( $payment_data['customer_id'] ) ? (string) $payment_data['customer_id'] : '';
+		$amounts     = $this->calculate_initial_payment( $cart_items, $country, $vat_number, $session_data );
+		$ids         = array();
+
+		// A free cart without subscription owes Stripe nothing.
+		if ( $amounts['total'] <= 0 && ! $amounts['has_subscription'] ) {
+			return $ids;
+		}
 		if ( '' === $customer_id ) {
 			throw new Exception( esc_html( $refused ) );
 		}
-
-		$amounts = $this->calculate_initial_payment( $cart_items, $country, $vat_number, $session_data );
-		$ids     = array();
 
 		// A short network failure must not refuse a buyer who already paid.
 		\Stripe\Stripe::setMaxNetworkRetries( 2 );
@@ -501,11 +495,11 @@ class DigiCommerce_Stripe {
 					throw new Exception( esc_html( $refused ) );
 				}
 
-				$intent = \Stripe\PaymentIntent::retrieve( $intent_id );
+				$intent = $this->known[ $intent_id ] ?? \Stripe\PaymentIntent::retrieve( $intent_id );
 				if ( 'succeeded' !== $intent->status
 					|| $customer_id !== (string) $intent->customer
-					|| (int) $this->convert_to_cents( $amounts['total'] ) !== (int) $intent->amount
-					|| strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) ) !== $intent->currency ) {
+					|| $this->convert_to_cents( $amounts['total'] ) !== (int) $intent->amount
+					|| $this->currency() !== $intent->currency ) {
 					throw new Exception( esc_html( $refused ) );
 				}
 				$ids['_stripe_payment_intent_id'] = $intent->id;
@@ -520,7 +514,7 @@ class DigiCommerce_Stripe {
 					throw new Exception( esc_html( $refused ) );
 				}
 
-				$subscription = \Stripe\Subscription::retrieve( $subscription_id );
+				$subscription = $this->known[ $subscription_id ] ?? \Stripe\Subscription::retrieve( $subscription_id );
 				if ( $customer_id !== (string) $subscription->customer || ! in_array( $subscription->status, array( 'active', 'trialing' ), true ) ) {
 					throw new Exception( esc_html( $refused ) );
 				}
@@ -534,85 +528,49 @@ class DigiCommerce_Stripe {
 	}
 
 	/**
-	 * Verify subscription status
+	 * Stripe customer of the buyer, updated with the billing details of this checkout. One request when the customer exists.
 	 *
-	 * @throws Exception If subscription status is not active.
+	 * @param array  $billing Billing data.
+	 * @param string $session_customer Customer this cart already created at an earlier attempt.
+	 * @return string Customer ID.
+	 * @throws \Stripe\Exception\ApiErrorException When Stripe refuses the customer.
 	 */
-	public function verify_subscription_status() {
-		try {
-			check_ajax_referer( 'digicommerce_process_checkout', 'nonce' );
+	private function get_or_create_customer( $billing, $session_customer = '' ) {
+		$data = array(
+			'email'    => $billing['email'],
+			'name'     => trim( $billing['first_name'] . ' ' . $billing['last_name'] ),
+			'phone'    => $billing['phone'],
+			'address'  => array(
+				'line1'       => $billing['address'],
+				'city'        => $billing['city'],
+				'postal_code' => $billing['postcode'],
+				'state'       => $billing['state'],
+				'country'     => $billing['country'],
+			),
+			'metadata' => array(
+				'vat_number' => $billing['vat_number'],
+				'company'    => $billing['company'],
+				'user_id'    => get_current_user_id() ? get_current_user_id() : 'guest',
+			),
+		);
 
-			$subscription_id   = sanitize_text_field( $_POST['subscription_id'] ?? '' ); // phpcs:ignore
-			$payment_intent_id = sanitize_text_field( $_POST['payment_intent_id'] ?? '' ); // phpcs:ignore
+		$user_id  = get_current_user_id();
+		$existing = $user_id ? (string) get_user_meta( $user_id, '_stripe_customer_id', true ) : '';
+		$existing = '' !== $existing ? $existing : (string) $session_customer;
 
-			if ( empty( $subscription_id ) ) {
-				throw new Exception( 'Subscription ID is required' );
+		if ( '' !== $existing ) {
+			try {
+				return \Stripe\Customer::update( $existing, $data )->id;
+			} catch ( \Stripe\Exception\InvalidRequestException $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+				// Deleted in Stripe, or from the other mode: a new one is created below.
 			}
-
-			// Retrieve and check subscription status
-			$subscription = \Stripe\Subscription::retrieve(
-				$subscription_id,
-				[ // phpcs:ignore
-					'expand' => [ 'latest_invoice.payment_intent' ], // phpcs:ignore
-				]
-			);
-
-			if ( 'active' !== $subscription->status && 'trialing' !== $subscription->status ) {
-				throw new Exception( 'Subscription is not active' );
-			}
-
-			// If there was a payment, verify it succeeded
-			if ( $payment_intent_id ) {
-				$payment_intent = \Stripe\PaymentIntent::retrieve( $payment_intent_id );
-				if ( 'succeeded' !== $payment_intent->status ) {
-					throw new Exception( 'Payment was not successful' );
-				}
-			}
-
-			wp_send_json_success( [ 'status' => $subscription->status ] ); // phpcs:ignore
-
-		} catch ( Exception $e ) {
-			wp_send_json_error( [ 'message' => $e->getMessage() ] ); // phpcs:ignore
 		}
-	}
 
-	/**
-	 * Get or create Stripe customer
-	 *
-	 * @param array $data Customer data.
-	 * @throws Exception If customer creation fails.
-	 */
-	private function get_or_create_customer( $data ) {
-		$user_id = get_current_user_id();
-
+		$customer = \Stripe\Customer::create( $data );
 		if ( $user_id ) {
-			$stripe_customer_id = get_user_meta( $user_id, '_stripe_customer_id', true );
-
-			if ( $stripe_customer_id ) {
-				try {
-					$customer = \Stripe\Customer::retrieve( $stripe_customer_id );
-
-					// Update existing customer
-					$customer = \Stripe\Customer::update( $stripe_customer_id, $data );
-					return $customer;
-				} catch ( Exception $e ) { // phpcs:ignore
-					// Customer not found - create new
-				}
-			}
+			update_user_meta( $user_id, '_stripe_customer_id', $customer->id );
 		}
-
-		// Create new customer
-		try {
-			$customer = \Stripe\Customer::create( $data );
-
-			if ( $user_id ) {
-				update_user_meta( $user_id, '_stripe_customer_id', $customer->id );
-			}
-
-			return $customer;
-		} catch ( Exception $e ) {
-			throw $e;
-		}
+		return $customer->id;
 	}
 
 	/**
@@ -692,11 +650,13 @@ class DigiCommerce_Stripe {
 	/**
 	 * Prepare subscription items for Stripe
 	 *
-	 * @param array $cart_items Cart items.
-	 * @param array $billing_data Billing data.
+	 * @param array  $cart_items Cart items.
+	 * @param array  $billing_data Billing data.
+	 * @param string $intent_id Intent of the checkout: a second call with it returns the same prices.
 	 */
-	public function prepare_subscription_items( $cart_items, $billing_data ) {
+	public function prepare_subscription_items( $cart_items, $billing_data, $intent_id = '' ) {
 		$stripe_items = array();
+		$countries    = DigiCommerce()->get_countries();
 
 		// Get business country and buyer country
 		$business_country = DigiCommerce()->get_option( 'business_country' );
@@ -709,7 +669,6 @@ class DigiCommerce_Stripe {
 
 		// Only calculate VAT if taxes are not disabled
 		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
-			$countries = DigiCommerce()->get_countries();
 
 			if ( $buyer_country === $business_country ) {
 				// Domestic sale: Always charge seller's country VAT
@@ -739,10 +698,11 @@ class DigiCommerce_Stripe {
 				$price_in_cents = $this->convert_to_cents( $total_price );
 
 				// Create price with total amount (including VAT)
+				$options = '' !== $intent_id ? array( 'idempotency_key' => 'digicommerce-price-' . $intent_id . '-' . count( $stripe_items ) ) : array();
 				$price = \Stripe\Price::create(
 					[ // phpcs:ignore
 						'unit_amount'  => $price_in_cents,
-						'currency'     => strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) ),
+						'currency'     => $this->currency(),
 						'recurring'    => [ // phpcs:ignore
 							'interval' => $this->get_stripe_interval( $item['subscription_period'] ),
 						],
@@ -758,7 +718,8 @@ class DigiCommerce_Stripe {
 								'vat_type'         => $buyer_country === $business_country ? 'domestic' : ( ! empty( $countries[ $buyer_country ]['eu'] ) ? 'eu' : 'non_eu' ),
 							],
 						],
-					]
+					],
+					$options
 				);
 
 				$stripe_items[] = [ // phpcs:ignore
@@ -927,7 +888,7 @@ class DigiCommerce_Stripe {
 
 		return array(
 			'status'    => $refund->status,
-			'amount'    => $amount ? $amount : $charge->amount / 100,
+			'amount'    => $amount ? $amount : $this->convert_from_cents( $charge->amount ),
 			'refund_id' => $refund->id,
 		);
 	}
@@ -972,7 +933,7 @@ class DigiCommerce_Stripe {
 
 					if ( ! empty( $payment_intent->latest_charge ) ) {
 						// Calculate refund amount for signup fee
-						$signup_fee_amount = $payment_intent->amount / 100;
+						$signup_fee_amount = $this->convert_from_cents( $payment_intent->amount );
 						$refund_amount     = min( $amount, $signup_fee_amount );
 
 						$refund = \Stripe\Refund::create(
@@ -1133,12 +1094,53 @@ class DigiCommerce_Stripe {
 	}
 
 	/**
-	 * Convert amount to cents
+	 * Amount in the smallest unit Stripe counts for the store currency: cents, whole yen, or thousandths ending in 0.
 	 *
 	 * @param float $amount Amount.
+	 * @return int
 	 */
 	public function convert_to_cents( $amount ) {
-		return round( $amount * 100 );
+		switch ( $this->amount_mode() ) {
+			case 'zero':
+				return (int) round( $amount );
+			case 'three':
+				return (int) round( $amount * 100 ) * 10;
+			case 'whole':
+				// Whole units written with two zero decimals.
+				return (int) round( $amount ) * 100;
+			default:
+				return (int) round( $amount * 100 );
+		}
+	}
+
+	/**
+	 * How Stripe counts the store currency: zero decimals, three decimals, whole units with two zero decimals (ISK, UGX), or two decimals.
+	 *
+	 * @return string zero, three, whole or two.
+	 */
+	public function amount_mode() {
+		$currency = strtoupper( $this->currency() );
+		if ( in_array( $currency, self::ZERO_DECIMAL, true ) ) {
+			return 'zero';
+		}
+		if ( in_array( $currency, self::THREE_DECIMAL, true ) ) {
+			return 'three';
+		}
+		return in_array( $currency, array( 'ISK', 'UGX' ), true ) ? 'whole' : 'two';
+	}
+
+	/**
+	 * Amount from the smallest unit Stripe counts.
+	 *
+	 * @param int $amount Amount from Stripe.
+	 * @return float
+	 */
+	public function convert_from_cents( $amount ) {
+		$divisors = array(
+			'zero'  => 1,
+			'three' => 1000,
+		);
+		return $amount / ( $divisors[ $this->amount_mode() ] ?? 100 );
 	}
 
 	/**

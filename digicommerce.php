@@ -106,6 +106,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Checkout.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-checkout.php';
 
+			// Stripe domain for Apple Pay and Google Pay, saved before Stripe is on.
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/gateways/class-digicommerce-stripe-domains.php';
+
 			// Download items.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-files.php';
 
@@ -675,7 +678,6 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						$localized_vars['paypalEnabled'] = true;
 						$localized_vars['currency']      = $params['currency'];
 						$localized_vars['cartItems']     = json_encode( $cart_items ); // phpcs:ignore
-						$localized_vars['countries']     = DigiCommerce()->get_countries();
 						$localized_vars['cartDiscount']  = isset( $session_data['discount'] ) ? json_encode( $session_data['discount'] ) : null; // phpcs:ignore
 					}
 
@@ -689,6 +691,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						);
 
 						$localized_vars['businessCountry'] = $this->get_option( 'business_country' );
+						$dependencies[]                    = 'digicommerce-vat';
 					}
 
 					if ( ! empty( $this->get_option( 'modal_terms', '' ) ) ) {
@@ -734,6 +737,18 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 					$localized_vars['empty_cart_template']  = $this->get_rendered_template( 'checkout/empty-cart.php' );
 					$localized_vars['country_nonce']        = wp_create_nonce( 'digicommerce_country_nonce' );
 					$localized_vars['cartItems']            = json_encode( DigiCommerce_Checkout::instance()->get_cart_items() ); // phpcs:ignore
+
+					$checkout_session               = DigiCommerce_Checkout::instance()->get_session( DigiCommerce_Checkout::instance()->get_current_session_key() );
+					$localized_vars['cartDiscount'] = isset( $checkout_session['discount'] ) ? wp_json_encode( $checkout_session['discount'] ) : null;
+
+					if ( $this->is_stripe_enabled() ) {
+						$stripe                             = DigiCommerce_Stripe::instance();
+						$localized_vars['stripeCurrency']   = $stripe->currency();
+						$localized_vars['stripeExcluded']   = $stripe->excluded_methods();
+						$localized_vars['stripeAmountMode'] = $stripe->amount_mode();
+						$localized_vars['stripeReturnUrl']  = add_query_arg( 'digicommerce_stripe_return', '1', get_permalink( $this->get_option( 'checkout_page_id' ) ) );
+						$localized_vars['stripeAppearance'] = apply_filters( 'digicommerce_stripe_appearance', array( 'theme' => 'stripe' ) );
+					}
 				}
 
 				// Download item script.

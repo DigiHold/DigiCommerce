@@ -918,32 +918,11 @@ Options -Indexes
 	}
 
 	/**
-	 * Get client IP address securely
+	 * Address of the visitor, read the same safe way as for logins, so download logs cannot be faked.
 	 */
 	private function get_client_ip() {
-		$ip_headers = array(
-			'HTTP_CF_CONNECTING_IP', // Cloudflare
-			'HTTP_X_REAL_IP', // Nginx proxy
-			'HTTP_CLIENT_IP',
-			'HTTP_X_FORWARDED_FOR',
-			'HTTP_X_FORWARDED',
-			'HTTP_X_CLUSTER_CLIENT_IP',
-			'HTTP_FORWARDED_FOR',
-			'HTTP_FORWARDED',
-			'REMOTE_ADDR',
-		);
-
-		foreach ( $ip_headers as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
-				$ip = explode( ',', isset( $_SERVER[ $header ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) : '' );
-				$ip = trim( reset( $ip ) );
-				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-					return $ip;
-				}
-			}
-		}
-
-		return '0.0.0.0';
+		$ip = DigiCommerce_Security::instance()->get_client_ip();
+		return $ip ? $ip : '0.0.0.0';
 	}
 
 	/**

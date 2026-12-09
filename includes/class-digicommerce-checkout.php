@@ -34,6 +34,13 @@ class DigiCommerce_Checkout {
 	private $_has_cookie = false;
 
 	/**
+	 * Work to run once the answer is sent.
+	 *
+	 * @var callable[]
+	 */
+	private $deferred = array();
+
+	/**
 	 * Instance
 	 *
 	 * @return DigiCommerce_Checkout - Main instance
@@ -234,7 +241,7 @@ class DigiCommerce_Checkout {
 					'domain'   => COOKIE_DOMAIN,
 					'secure'   => $secure,
 					'httponly' => true,
-					'samesite' => 'Strict',
+					'samesite' => 'Lax',
 				)
 			);
 
@@ -1543,7 +1550,7 @@ class DigiCommerce_Checkout {
 					'country'    => sanitize_text_field( $data['country'] ?? '' ),
 					'vat_number' => sanitize_text_field( $data['vat_number'] ?? '' ),
 				),
-				'from_abandoned'    => isset( $data['from_abandoned'] ) ? 1 : 0,
+				'from_abandoned'    => ! empty( $data['from_abandoned'] ) ? 1 : 0,
 			);
 
 			// Create the order
@@ -1570,13 +1577,8 @@ class DigiCommerce_Checkout {
 					// Get stripe payment data from form submission
 					$stripe_payment_data = isset( $_POST['stripe_payment_data'] ) ? json_decode( stripslashes( sanitize_text_field( wp_unslash( $_POST['stripe_payment_data'] ) ) ), true ) : null;
 
-					if ( ! $stripe_payment_data ) {
+					if ( ! is_array( $stripe_payment_data ) ) {
 						throw new Exception( esc_html__( 'Payment data not found', 'digicommerce' ) );
-					}
-
-					// Validate required data
-					if ( empty( $stripe_payment_data['customer_id'] ) ) {
-						throw new Exception( esc_html__( 'Customer data not found', 'digicommerce' ) );
 					}
 
 					// Array of payment data to store
@@ -1719,9 +1721,13 @@ class DigiCommerce_Checkout {
 			$this->delete_session( $session_key );
 			$this->clear_session_cookie();
 
-			// Send confirmation email if enabled
+			// The buyer gets the answer first, the email right after.
 			if ( DigiCommerce()->get_option( 'email_order_confirmation' ) ) {
-				DigiCommerce_Emails::instance()->send_order_confirmation( $order_id );
+				$this->defer(
+					static function () use ( $order_id ) {
+						DigiCommerce_Emails::instance()->send_order_confirmation( $order_id );
+					}
+				);
 			}
 
 			do_action( 'digicommerce_after_process_checkout', $order_id );
@@ -1825,11 +1831,12 @@ class DigiCommerce_Checkout {
 	 * @param string $payment_method Payment method of the checkout.
 	 * @param string $email Email of the buyer.
 	 * @param float  $total Total of the cart.
+	 * @param array  $ids Payment IDs, read from the request when not given.
 	 */
-	private function remember_refused_payment( $payment_method, $email, $total ) {
+	public function remember_refused_payment( $payment_method, $email, $total, $ids = null ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- process_checkout() checked the nonce.
-		$sent = array();
-		if ( isset( $_POST['stripe_payment_data'] ) ) {
+		$sent = is_array( $ids ) ? $ids : array();
+		if ( null === $ids && isset( $_POST['stripe_payment_data'] ) ) {
 			$stripe = json_decode( sanitize_text_field( wp_unslash( $_POST['stripe_payment_data'] ) ), true );
 			foreach ( array( 'payment_intent_id', 'subscription_id' ) as $key ) {
 				if ( ! empty( $stripe[ $key ] ) && is_string( $stripe[ $key ] ) ) {
@@ -1837,7 +1844,7 @@ class DigiCommerce_Checkout {
 				}
 			}
 		}
-		foreach ( array( 'paypal_order_id', 'paypal_subscription_id' ) as $key ) {
+		foreach ( null === $ids ? array( 'paypal_order_id', 'paypal_subscription_id' ) : array() as $key ) {
 			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 			if ( '' !== $value && 'undefined' !== $value && 'null' !== $value ) {
 				$sent[] = $value;
@@ -2266,6 +2273,79 @@ class DigiCommerce_Checkout {
 		$this->cart_items = array();
 		$session_key      = $this->get_current_session_key();
 		$this->save_session( $session_key, array( 'cart' => $this->cart_items ) );
+	}
+
+	/**
+	 * Checkout fields sent by the checkout script, sanitized.
+	 *
+	 * @return array
+	 */
+	public function checkout_fields_from_request() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The callers checked the checkout nonce.
+		$fields = array();
+		foreach ( array( 'first_name', 'last_name', 'company', 'phone', 'address', 'city', 'postcode', 'state', 'country', 'vat_number' ) as $key ) {
+			$fields[ $key ] = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+		}
+		$fields['email']       = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$fields['order_notes'] = isset( $_POST['order_notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['order_notes'] ) ) : '';
+		foreach ( array( 'subscribe_mailing_list', 'from_abandoned', 'recovery_coupon' ) as $key ) {
+			if ( ! empty( $_POST[ $key ] ) ) {
+				$fields[ $key ] = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		return $fields;
+	}
+
+	/**
+	 * Creates the order of a Stripe checkout once Stripe took the payment, through the same steps as every checkout.
+	 *
+	 * @param array $fields Checkout fields from checkout_fields_from_request().
+	 * @param array $payment Stripe IDs: customer_id, payment_intent_id, setup_intent_id, payment_method, subscription_id.
+	 */
+	public function complete_stripe_order( $fields, $payment ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The callers checked the checkout nonce.
+		foreach ( $fields as $key => $value ) {
+			$_POST[ $key ] = wp_slash( $value );
+		}
+		$_POST['payment_method']      = 'stripe';
+		$_POST['stripe_payment_data'] = wp_slash( wp_json_encode( $payment ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$this->process_checkout();
+	}
+
+	/**
+	 * Runs work the buyer does not wait for, emails and calls to other services, once the answer is sent.
+	 *
+	 * @param callable $callback Work to run.
+	 */
+	public function defer( $callback ) {
+		if ( empty( $this->deferred ) ) {
+			add_action( 'shutdown', array( $this, 'run_deferred' ), 100 );
+		}
+		$this->deferred[] = $callback;
+	}
+
+	/**
+	 * Sends the answer to the browser, then runs the deferred work.
+	 */
+	public function run_deferred() {
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			litespeed_finish_request();
+		}
+		ignore_user_abort( true );
+
+		$deferred       = $this->deferred;
+		$this->deferred = array();
+		foreach ( $deferred as $callback ) {
+			try {
+				call_user_func( $callback );
+			} catch ( Throwable $e ) {
+				error_log( 'DigiCommerce: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+		}
 	}
 
 	/**

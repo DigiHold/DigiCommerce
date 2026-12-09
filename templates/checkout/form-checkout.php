@@ -146,6 +146,10 @@ if ( ! $minimal_style ) {
 				<?php endif; ?>
 
 				<form id="digicommerce-checkout-form" class="digi__form w-full m-0" data-tax-rates="<?php echo esc_attr( json_encode( $tax_rates ) ); ?>">
+					<?php if ( $stripe_enabled ) : ?>
+						<div id="express-checkout-element" class="mb-6" hidden></div>
+					<?php endif; ?>
+
 					<!-- Personal Information -->
 					<div class="<?php echo esc_attr( $box_classes ); ?>">
 						<div class="<?php echo esc_attr( $box_inner_classes ); ?>">
@@ -278,7 +282,7 @@ if ( ! $minimal_style ) {
 													<span class="payment_method_name flex items-center gap-2 p-4 rounded-t-lg w-full cursor-pointer default-transition">
 														<span class="radio-icon flex items-center w-6 h-6 border border-solid border-border rounded-full default-transition"></span>
 														<span class="flex-1 flex items-center justify-between gap-2">
-															<span><?php esc_html_e( 'Credit Card', 'digicommerce' ); ?></span>
+															<span><?php esc_html_e( 'Card and other methods', 'digicommerce' ); ?></span>
 															<span class="payment_method__icon flex">
 																<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="95" height="18">
 																	<g>
@@ -361,7 +365,7 @@ if ( ! $minimal_style ) {
 												</div>
 
 												<div>
-													<div id="card-element" class="p-4 bg-white border border-solid border-gray-300 rounded-lg"></div>
+													<div id="payment-element"></div>
 													<div id="card-errors" class="hidden mt-2 text-sm text-red-600" role="alert"></div>
 												</div>
 											</div>

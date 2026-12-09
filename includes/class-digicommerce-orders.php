@@ -414,9 +414,13 @@ class DigiCommerce_Orders {
 				}
 			}
 
-			// Send email notifications to admin only if enabled in settings
+			// The admin email leaves once the buyer has the answer.
 			if ( DigiCommerce()->get_option( 'email_new_order_admin' ) ) {
-				DigiCommerce_Emails::instance()->send_new_order_admin( $order_id );
+				DigiCommerce_Checkout::instance()->defer(
+					static function () use ( $order_id ) {
+						DigiCommerce_Emails::instance()->send_new_order_admin( $order_id );
+					}
+				);
 			}
 
 			do_action( 'digicommerce_order_created', $order_id, $order_data );

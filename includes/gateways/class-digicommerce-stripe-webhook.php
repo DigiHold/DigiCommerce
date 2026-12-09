@@ -147,11 +147,8 @@ class DigiCommerce_Stripe_Webhook {
 					break;
 
 				default:
-					return new WP_Error(
-						'unsupported_event',
-						'Unsupported webhook event type',
-						array( 'status' => 400 ),
-					);
+					// Other events are acknowledged, so Stripe never counts them as failures and never disables the endpoint.
+					return new WP_REST_Response( array( 'status' => 'ignored' ), 200 );
 			}
 
 			return new WP_REST_Response(
@@ -240,7 +237,7 @@ class DigiCommerce_Stripe_Webhook {
 
 			// As a last resort, try to find the order by amount
 			if ( ! $order_id && isset( $charge->amount ) ) {
-				$amount   = $charge->amount / 100; // Convert from cents
+				$amount   = DigiCommerce_Stripe::instance()->convert_from_cents( $charge->amount );
 
 				$query    = $wpdb->prepare(
 					"SELECT id FROM {$wpdb->prefix}digicommerce_orders 
@@ -412,7 +409,7 @@ class DigiCommerce_Stripe_Webhook {
 				}
 
 				$wpdb->query( 'COMMIT' ); // phpcs:ignore
-				do_action( 'digicommerce_order_refunded', $order_id, $charge->amount_refunded / 100 );
+				do_action( 'digicommerce_order_refunded', $order_id, DigiCommerce_Stripe::instance()->convert_from_cents( $charge->amount_refunded ) );
 
 			} catch ( Exception $e ) {
 				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore
@@ -434,7 +431,9 @@ class DigiCommerce_Stripe_Webhook {
 
 		try {
 			$invoice = $event->data->object;
-			if ( empty( $invoice->subscription ) ) {
+			// Webhooks created since API version 2025-03-31 carry the subscription under parent.
+			$stripe_subscription_id = $invoice->subscription ?? ( $invoice->parent->subscription_details->subscription ?? '' );
+			if ( empty( $stripe_subscription_id ) ) {
 				return;
 			}
 
@@ -447,7 +446,7 @@ class DigiCommerce_Stripe_Webhook {
 					WHERE om.meta_key = '_stripe_subscription_id' 
 					AND om.meta_value = %s
 					LIMIT 1",
-					$invoice->subscription
+					$stripe_subscription_id
 				)
 			);
 
@@ -457,7 +456,7 @@ class DigiCommerce_Stripe_Webhook {
 
 			if ( 'invoice.payment_succeeded' === $event->type ) {
 				// First, verify the payment with Stripe
-				$stripe_subscription = \Stripe\Subscription::retrieve( $invoice->subscription );
+				$stripe_subscription = \Stripe\Subscription::retrieve( $stripe_subscription_id );
 
 				// Get our database subscription details to determine the correct billing period
 				$db_subscription = $wpdb->get_row( // phpcs:ignore
@@ -471,10 +470,9 @@ class DigiCommerce_Stripe_Webhook {
 					return;
 				}
 
-				// Calculate the next payment date based on the current date and billing period
-				// This ensures it advances by exactly one period from today
-				$billing_period = $db_subscription->billing_period;
-				$next_payment = date( 'Y-m-d H:i:s', strtotime( "+1 {$billing_period}" ) ); // phpcs:ignore
+				// The end of the period Stripe just billed, so a retried event or a trial never moves the date twice.
+				$period_end   = $this->period_end( $stripe_subscription );
+				$next_payment = $period_end ? gmdate( 'Y-m-d H:i:s', $period_end ) : gmdate( 'Y-m-d H:i:s', strtotime( '+1 ' . $db_subscription->billing_period ) );
 
 				// Update subscription next payment date
 				$result1 = $wpdb->update( // phpcs:ignore
@@ -553,7 +551,10 @@ class DigiCommerce_Stripe_Webhook {
 			if ( 'customer.subscription.paused' === $event->type ) {
 				$data['status'] = 'paused';
 			} else {
-				$data['next_payment'] = date( 'Y-m-d H:i:s', $subscription->current_period_end ); // phpcs:ignore
+				$period_end = $this->period_end( $subscription );
+				if ( $period_end ) {
+					$data['next_payment'] = gmdate( 'Y-m-d H:i:s', $period_end );
+				}
 
 				// Update status based on Stripe status
 				if ( 'active' === $subscription->status ) {
@@ -576,6 +577,19 @@ class DigiCommerce_Stripe_Webhook {
 		} catch ( Exception $e ) {
 			throw $e;
 		}
+	}
+
+	/**
+	 * End of the current period of a Stripe subscription. Since API version 2025-03-31 Stripe gives it on each item.
+	 *
+	 * @param object $subscription Stripe subscription.
+	 * @return int Timestamp, 0 when unknown.
+	 */
+	private function period_end( $subscription ) {
+		if ( ! empty( $subscription->current_period_end ) ) {
+			return (int) $subscription->current_period_end;
+		}
+		return (int) ( $subscription->items->data[0]->current_period_end ?? 0 );
 	}
 
 	/**

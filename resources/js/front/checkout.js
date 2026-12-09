@@ -44,198 +44,330 @@ const DigiUI = {
     }
 };
 
-// Stripe Payment Handler Functions
+// Ajax helper: posts fields to admin-ajax and returns the JSON answer.
+const digiPost = (fields) => fetch(digicommerceVars.ajaxurl, {
+	method: 'POST',
+	headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+	body: new URLSearchParams(fields)
+}).then(response => response.json());
+
+// Message of a failed Ajax answer, sent as a string or as { message }.
+const digiError = (result, fallback) => (typeof result?.data === 'string' ? result.data : result?.data?.message) || fallback;
+
+// Stripe Payment Element, Express Checkout buttons and the one request payment.
 const DigiStripe = {
-    async handlePayment(formData, cardElement, stripeInstance) {
-		try {
-			// Step 1: Get customer and payment intents information
-			const setupResponse = await fetch(digicommerceVars.ajaxurl, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: new URLSearchParams({
-					action: 'digicommerce_process_stripe_payment',
-					nonce: formData.get('checkout_nonce'),
-					...this.getFormFields(formData),
-				})
-			});
-	
-			const setupResult = await setupResponse.json();
-			if (!setupResult.success) {
-				throw new Error(setupResult.data?.message || 'Payment setup failed');
+	stripe: null,
+	busy: false,
+	elements: null,
+	expressElements: null,
+	mode: null,
+
+	init(form) {
+		this.form = form;
+		this.stripe = Stripe(digicommerceVars.publishableKey);
+
+		const quote = this.quote();
+		this.mode = quote.total > 0 ? 'payment' : (quote.hasSubscription ? 'setup' : null);
+
+		const container = document.getElementById('payment-element') || document.getElementById('card-element');
+		if (!this.mode) {
+			// Nothing to pay: the order is created without asking for a payment method.
+			if (container) container.closest('div').style.display = 'none';
+			return;
+		}
+
+		this.elements = this.stripe.elements(this.elementsOptions(quote));
+		const payment = this.elements.create('payment', {
+			layout: 'tabs',
+			fields: { billingDetails: { name: 'never', email: 'never', phone: 'never', address: 'never' } }
+		});
+		payment.mount(container);
+		payment.on('change', (event) => this.showError(event.error?.message));
+
+		this.initExpress(quote);
+
+		// Totals move with the country and the VAT number.
+		document.addEventListener('digicommerce:totals', () => {
+			if ('payment' !== this.mode) return;
+			const amount = this.toMinor(this.quote().total);
+			this.elements.update({ amount });
+			this.expressElements?.update({ amount });
+		});
+	},
+
+	elementsOptions(quote) {
+		const options = {
+			mode: this.mode,
+			currency: digicommerceVars.stripeCurrency,
+			excludedPaymentMethodTypes: digicommerceVars.stripeExcluded || [],
+			appearance: digicommerceVars.stripeAppearance || { theme: 'stripe' }
+		};
+		if ('payment' === this.mode) {
+			options.amount = this.toMinor(quote.total);
+			if (quote.hasSubscription) options.setupFutureUsage = 'off_session';
+		}
+		return options;
+	},
+
+	// Apple Pay, Google Pay and Link above the form, shown only when the browser offers one of them.
+	initExpress(quote) {
+		let box = document.getElementById('express-checkout-element');
+		if (!box) {
+			box = document.createElement('div');
+			box.id = 'express-checkout-element';
+			this.form.prepend(box);
+		}
+
+		this.expressElements = this.stripe.elements(this.elementsOptions(quote));
+		const express = this.expressElements.create('expressCheckout', { emailRequired: true, billingAddressRequired: true });
+		express.mount(box);
+		box.hidden = true;
+
+		express.on('ready', ({ availablePaymentMethods }) => {
+			box.hidden = !availablePaymentMethods;
+		});
+
+		express.on('click', (event) => {
+			// VAT depends on the country, so the amount in the wallet needs it first.
+			const country = document.getElementById('country');
+			if (!digicommerceVars.removeTaxes && country && !country.value) {
+				DigiUI.showMessage(document.getElementById('checkout-message'), digicommerceVars.i18n.select_country);
+				return;
 			}
-	
-			const paymentData = {
-				payment_method: {
-					card: cardElement,
-					billing_details: this.getBillingDetails(formData)
-				}
-			};
-	
-			let finalData = {
-				customer_id: setupResult.data.customerId
-			};
-            
-            // Check if the cart has a subscription item
-            const hasSubscription = setupResult.data.setupIntent !== undefined;
-	
-			// Step 2: Handle SetupIntent for subscription if present
-			if (setupResult.data.setupIntent) {
-				const { setupIntent, error: setupError } = await stripeInstance.confirmCardSetup(
-					setupResult.data.setupIntent.client_secret,
-					paymentData
-				);
-	
-				if (setupError) {
-					throw new Error(setupError.message);
-				}
-	
-				finalData.payment_method = setupIntent.payment_method;
-				finalData.setup_intent_id = setupIntent.id;
-			}
-	
-			// Step 3: Handle regular PaymentIntent if present
-			if (setupResult.data.paymentIntent) {
-				// Always confirm the payment intent with stripe.confirmCardPayment
-				// This ensures proper payment confirmation regardless of 3D Secure
-				const { paymentIntent, error: paymentError } = await stripeInstance.confirmCardPayment(
-					setupResult.data.paymentIntent.client_secret,
-					finalData.payment_method ? 
-						{ payment_method: finalData.payment_method } : 
-						paymentData
-				);
-			
-				if (paymentError) {
-					throw new Error(paymentError.message);
-				}
-				
-				// Store the confirmed payment intent ID
-				finalData.payment_intent_id = paymentIntent.id;
-				
-				// Make sure the payment is complete
-				if (paymentIntent.status !== 'succeeded') {
-					throw new Error('Payment verification failed. Please try again.');
-				}
-			}
-	
-			// Step 4: Send payment method to create subscription - ONLY FOR SUBSCRIPTIONS
-			if (finalData.payment_method && hasSubscription && finalData.setup_intent_id) {
-				const subscriptionResponse = await fetch(digicommerceVars.ajaxurl, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-					body: new URLSearchParams({
-						action: 'digicommerce_process_stripe_payment',
-						nonce: formData.get('checkout_nonce'),
-						stripe_payment_data: JSON.stringify(finalData),
-						...this.getFormFields(formData),
-					})
+			event.resolve();
+		});
+
+		express.on('confirm', async (event) => {
+			if (this.busy) return;
+			this.busy = true;
+			const overlay = document.getElementById('loading-overlay');
+			DigiUI.toggleLoading(overlay, true);
+			try {
+				const fields = this.fields(event.billingDetails);
+				const { error: submitError } = await this.expressElements.submit();
+				if (submitError) throw new Error(submitError.message);
+
+				const { error, confirmationToken } = await this.stripe.createConfirmationToken({
+					elements: this.expressElements,
+					params: { return_url: digicommerceVars.stripeReturnUrl }
 				});
-			
-				const subscriptionResult = await subscriptionResponse.json();
-				
-				if (!subscriptionResult.success) {
-					throw new Error(subscriptionResult.data?.message || 'Failed to create subscription');
-				}
-	
-				// Handle 3D Secure authentication for subscription
-				if (subscriptionResult.data.requiresAction && subscriptionResult.data.clientSecret) {
-					const { paymentIntent, error: confirmError } = await stripeInstance.confirmCardPayment(
-						subscriptionResult.data.clientSecret
-					);
-	
-					if (confirmError) {
-						throw new Error(confirmError.message);
-					}
-					
-					// Store the payment intent ID from the subscription's initial payment
-					finalData.payment_intent_id = paymentIntent.id;
-				}
-				
-				// Store the subscription ID
-				if (subscriptionResult.data.subscriptionId) {
-					finalData.subscription_id = subscriptionResult.data.subscriptionId;
-				}
+				if (error) throw new Error(error.message);
+
+				this.finish(await this.send(fields, confirmationToken.id));
+			} catch (error) {
+				this.busy = false;
+				event.paymentFailed?.({ reason: 'fail' });
+				DigiUI.toggleLoading(overlay, false);
+				DigiUI.showMessage(document.getElementById('checkout-message'), error.message);
 			}
-	
-			// Step 5: Process final checkout
-			return await this.processCheckout(new URLSearchParams({
-				action: 'digicommerce_process_checkout',
-				checkout_nonce: formData.get('checkout_nonce'),
-				payment_method: 'stripe',
-				stripe_payment_data: JSON.stringify(finalData),
-				...this.getFormFields(formData)
-			}));
-	
+		});
+	},
+
+	// Pays with the Payment Element, or creates a free order.
+	async pay() {
+		const fields = this.fields();
+		if (!this.mode) return this.send(fields);
+
+		const { error: submitError } = await this.elements.submit();
+		if (submitError) throw new Error(submitError.message);
+
+		const { error, confirmationToken } = await this.stripe.createConfirmationToken({
+			elements: this.elements,
+			params: {
+				return_url: digicommerceVars.stripeReturnUrl,
+				payment_method_data: { billing_details: this.billingDetails(fields) }
+			}
+		});
+		if (error) throw new Error(error.message);
+
+		return this.send(fields, confirmationToken.id);
+	},
+
+	async send(fields, token = '') {
+		const result = await digiPost({
+			action: 'digicommerce_process_stripe_payment',
+			checkout_nonce: this.nonce(),
+			confirmation_token: token,
+			...fields
+		});
+		return this.answer(result);
+	},
+
+	// Follows the answer of the server: 3D Secure or a bank page when asked, then the order.
+	async answer(result) {
+		if (!result.success) throw new Error(digiError(result, digicommerceVars.i18n.payment_error));
+
+		if (result.data.requiresAction) {
+			// Redirect payment methods leave the page here and come back to the checkout.
+			const { error } = await this.stripe.handleNextAction({ clientSecret: result.data.clientSecret });
+			if (error) throw new Error(error.message);
+			return this.complete(result.data.intent);
+		}
+		return result;
+	},
+
+	async complete(intent) {
+		return this.answer(await digiPost({
+			action: 'digicommerce_stripe_complete',
+			checkout_nonce: this.nonce(),
+			intent
+		}));
+	},
+
+	finish(result) {
+		if (result.data?.order_id) {
+			localStorage.setItem('last_order_id', result.data.order_id);
+		}
+		window.location.href = result.data?.redirect || digicommerceVars.payment_success_page;
+	},
+
+	// Back from a bank page: finish the payment it started.
+	async resume() {
+		const params = new URLSearchParams(window.location.search);
+		if ('1' !== params.get('digicommerce_stripe_return')) return;
+
+		const intent = params.get('payment_intent') || params.get('setup_intent');
+		const status = params.get('redirect_status');
+		['digicommerce_stripe_return', 'payment_intent', 'payment_intent_client_secret', 'setup_intent', 'setup_intent_client_secret', 'redirect_status'].forEach(key => params.delete(key));
+		window.history.replaceState(null, '', window.location.pathname + (params.toString() ? '?' + params : ''));
+
+		const message = document.getElementById('checkout-message');
+		if (!intent || 'failed' === status) {
+			DigiUI.showMessage(message, digicommerceVars.i18n.payment_error);
+			return;
+		}
+
+		const overlay = document.getElementById('loading-overlay');
+		DigiUI.toggleLoading(overlay, true);
+		try {
+			this.finish(await this.complete(intent));
 		} catch (error) {
-			console.error('Payment error:', error);
-			throw error;
+			DigiUI.toggleLoading(overlay, false);
+			DigiUI.showMessage(message, error.message);
 		}
 	},
 
-    processCheckout(data) {
-        return fetch(digicommerceVars.ajaxurl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: data
-        }).then(response => response.json())
-          .then(result => {
-              if (!result.success) {
-                  throw new Error(result.data?.message || 'Checkout processing failed');
-              }
-              return result;
-          });
-    },
+	// What is charged today: one time products, subscriptions without trial and signup fees, less the discount, plus VAT. Same rule as the server.
+	quote() {
+		const items = JSON.parse(digicommerceVars.cartItems || '[]');
+		let base = 0;
+		let hasSubscription = false;
+		items.forEach(item => {
+			const price = parseFloat(item.price) || 0;
+			if (item.subscription_enabled) {
+				hasSubscription = true;
+				base += parseFloat(item.subscription_signup_fee) || 0;
+				if (!(parseInt(item.subscription_free_trial?.duration, 10) > 0)) base += price;
+			} else {
+				base += price;
+			}
+		});
 
-    getBillingDetails(formData) {
-        return {
-            name: `${formData.get('billing_first_name')} ${formData.get('billing_last_name')}`,
-            email: formData.get('billing_email'),
-            phone: formData.get('billing_phone'),
-            address: {
-                line1: formData.get('billing_address'),
-                city: formData.get('billing_city'),
-                postal_code: formData.get('billing_postcode'),
-                state: formData.get('billing_state'),
-                country: formData.get('billing_country')
-            }
-        };
-    },
+		const round = (value) => Math.round(value * 100) / 100;
+		const discount = digicommerceVars.cartDiscount ? JSON.parse(digicommerceVars.cartDiscount) : null;
+		let off = 0;
+		if (discount) {
+			off = 'percentage' === discount.type ? round(base * discount.amount / 100) : Math.min(parseFloat(discount.amount) || 0, base);
+		}
+		const subtotal = base - off;
+		const rate = window.vatCalculator?.appliedRate ? window.vatCalculator.appliedRate() : 0;
+		return { total: round(subtotal + round(subtotal * rate)), hasSubscription };
+	},
 
-    getFormFields(formData) {
-        const fields = {
-            first_name: formData.get('billing_first_name'),
-            last_name: formData.get('billing_last_name'),
-            email: formData.get('billing_email'),
-            phone: formData.get('billing_phone'),
-            company: formData.get('billing_company') || '',
-            address: formData.get('billing_address'),
-            city: formData.get('billing_city'),
-            postcode: formData.get('billing_postcode'),
-            state: formData.get('billing_state'),
-            country: formData.get('billing_country'),
-            vat_number: formData.get('billing_vat_number') || ''
-        };
+	// Amount in the smallest unit Stripe counts for the store currency.
+	toMinor(amount) {
+		switch (digicommerceVars.stripeAmountMode) {
+			case 'zero': return Math.round(amount);
+			case 'three': return Math.round(amount * 100) * 10;
+			case 'whole': return Math.round(amount) * 100;
+			default: return Math.round(amount * 100);
+		}
+	},
 
-        const mailingListCheckbox = document.getElementById('subscribe_mailing_list');
-        if (mailingListCheckbox) {
-            fields.subscribe_mailing_list = mailingListCheckbox.checked ? '1' : '0';
-        }
+	// Checkout fields, completed by the wallet when the buyer pays with Apple Pay, Google Pay or Link.
+	fields(wallet = null) {
+		const fields = DigiStripe.getFormFields(new FormData(this.form));
+		if (wallet) {
+			const [first, ...rest] = (wallet.name || '').trim().split(/\s+/);
+			const fill = {
+				email: wallet.email,
+				first_name: first,
+				last_name: rest.join(' '),
+				phone: wallet.phone,
+				address: [wallet.address?.line1, wallet.address?.line2].filter(Boolean).join(', '),
+				city: wallet.address?.city,
+				postcode: wallet.address?.postal_code,
+				state: wallet.address?.state,
+				country: wallet.address?.country
+			};
+			Object.keys(fill).forEach(key => {
+				if (!fields[key] && fill[key]) fields[key] = fill[key];
+			});
+		}
+		return fields;
+	},
 
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('from_abandoned') === '1') {
-            fields.from_abandoned = '1';
-            if (urlParams.get('coupon')) {
-                fields.recovery_coupon = urlParams.get('coupon');
-            }
-        }
+	billingDetails(fields) {
+		return {
+			name: `${fields.first_name} ${fields.last_name}`.trim(),
+			email: fields.email,
+			phone: fields.phone || '',
+			address: {
+				line1: fields.address || '',
+				line2: '',
+				city: fields.city || '',
+				postal_code: fields.postcode || '',
+				state: fields.state || '',
+				country: fields.country || ''
+			}
+		};
+	},
 
-        return fields;
-    }
+	getFormFields(formData) {
+		const fields = {
+			first_name: formData.get('billing_first_name') || '',
+			last_name: formData.get('billing_last_name') || '',
+			email: formData.get('billing_email') || '',
+			phone: formData.get('billing_phone') || '',
+			company: formData.get('billing_company') || '',
+			address: formData.get('billing_address') || '',
+			city: formData.get('billing_city') || '',
+			postcode: formData.get('billing_postcode') || '',
+			state: formData.get('billing_state') || '',
+			country: formData.get('billing_country') || '',
+			vat_number: formData.get('billing_vat_number') || '',
+			order_notes: formData.get('order_notes') || ''
+		};
+
+		const mailingListCheckbox = document.getElementById('subscribe_mailing_list');
+		if (mailingListCheckbox) {
+			fields.subscribe_mailing_list = mailingListCheckbox.checked ? '1' : '0';
+		}
+
+		const urlParams = new URLSearchParams(window.location.search);
+		if (urlParams.get('from_abandoned') === '1') {
+			fields.from_abandoned = '1';
+			if (urlParams.get('coupon')) {
+				fields.recovery_coupon = urlParams.get('coupon');
+			}
+		}
+
+		return fields;
+	},
+
+	nonce() {
+		return this.form.querySelector('[name="checkout_nonce"]')?.value || '';
+	},
+
+	showError(message) {
+		const box = document.getElementById('card-errors');
+		if (!box) return;
+		box.textContent = message || '';
+		box.classList.toggle('hidden', !message);
+		box.classList.toggle('flex', !!message);
+	}
 };
 
-let stripeInstance;
-let cardElement;
 
 document.addEventListener('DOMContentLoaded', function () {
     const checkoutForm = document.getElementById('digicommerce-checkout-form');
@@ -243,47 +375,9 @@ document.addEventListener('DOMContentLoaded', function () {
     
     // If checkout form
     if (checkoutForm) {
-        // Initialize Stripe if enabled
         if (digicommerceVars.stripeEnabled) {
-            // Initialize Stripe
-            stripeInstance = Stripe(digicommerceVars.publishableKey);
-            const elements = stripeInstance.elements();
-            
-            // Create card element
-            cardElement = elements.create('card', {
-                hidePostalCode: true,
-                style: {
-                    base: {
-                        fontSize: '16px',
-                        color: '#32325d',
-                        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-                        '::placeholder': {
-                            color: '#aab7c4'
-                        }
-                    },
-                    invalid: {
-                        color: '#fa755a',
-                        iconColor: '#fa755a'
-                    }
-                }
-            });
-            
-            // Mount the card element
-            cardElement.mount('#card-element');
-            
-            // Handle card errors
-            cardElement.addEventListener('change', function(event) {
-                const displayError = document.getElementById('card-errors');
-                if (event.error) {
-                    displayError.textContent = event.error.message;
-                    displayError.classList.remove('hidden');
-                    displayError.classList.add('flex');
-                } else {
-                    displayError.textContent = '';
-                    displayError.classList.remove('flex');
-                    displayError.classList.add('hidden');
-                }
-            });
+            DigiStripe.init(checkoutForm);
+            DigiStripe.resume();
         }
 
         // Initialize PayPal if enabled
@@ -404,29 +498,8 @@ document.addEventListener('DOMContentLoaded', function () {
 					// Calculate discounted subtotal
 					const discountedSubtotal = subtotal - discountAmount;
 					
-					// Get VAT rate based on country and VAT number
-					const buyerCountry = formData.get('billing_country');
-					const sellerCountry = digicommerceVars.businessCountry;
-					const vatNumber = formData.get('billing_vat_number');
-					let vatRate = 0;
-					
-					const countries = digicommerceVars.countries || {};
-					
-					// Check if taxes are enabled
-					if (!digicommerceVars.removeTaxes) {
-						if (buyerCountry === sellerCountry) {
-							// Domestic sale: Always charge seller's country VAT
-							vatRate = countries[sellerCountry]?.tax_rate || 0;
-						} else if (countries[buyerCountry]?.eu && countries[sellerCountry]?.eu) {
-							// EU cross-border sale
-							if (!vatNumber || !window.vatCalculator?.validateVATNumber(vatNumber, buyerCountry)) {
-								// No valid VAT number - charge buyer's country rate
-								vatRate = countries[buyerCountry]?.tax_rate || 0;
-							}
-							// With valid VAT number - no VAT (vatRate remains 0)
-						}
-						// Non-EU sale - no VAT (vatRate remains 0)
-					}
+					// Same VAT rule as the totals on the page and the server.
+					const vatRate = window.vatCalculator?.appliedRate ? window.vatCalculator.appliedRate(formData.get('billing_country')) : 0;
 		
 					// Calculate VAT on discounted subtotal
 					const vatAmount = discountedSubtotal * vatRate;
@@ -546,15 +619,10 @@ document.addEventListener('DOMContentLoaded', function () {
 					const result = await response.json();
 					
 					if (result.success && result.data.redirect) {
-						DigiUI.showMessage(messageEl, digicommerceVars.i18n.success, false);
-						
 						if (result.data.order_id) {
 							localStorage.setItem('last_order_id', result.data.order_id);
 						}
-		
-						setTimeout(() => {
-							window.location.href = result.data.redirect;
-						}, 1500);
+						window.location.href = result.data.redirect;
 					} else {
 						const errorMessage = result.data?.message || digicommerceVars.i18n.paypal_processing_failed;
 						throw new Error(errorMessage);
@@ -844,35 +912,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
             checkoutMessage.classList.add('hidden');
 
+            if (!digicommerceVars.stripeEnabled || DigiStripe.busy) {
+                return;
+            }
+
+            // One payment at a time, even when Enter is pressed twice.
+            DigiStripe.busy = true;
             try {
-                if (stripeInstance && cardElement) {
-                    const formData = new FormData(checkoutForm);
-
-                    const result = await DigiStripe.handlePayment(formData, cardElement, stripeInstance);
-                    
-                    if (result.success) {
-                        DigiUI.showMessage(checkoutMessage, digicommerceVars.i18n.success, false);
-
-                        if (result.data.order_id) {
-                            localStorage.setItem('last_order_id', result.data.order_id);
-                        }
-
-                        setTimeout(() => {
-                            if (result.data.redirect) {
-                                window.location.href = result.data.redirect;
-                            } else if (digicommerceVars.payment_success_page) {
-                                window.location.href = digicommerceVars.payment_success_page;
-                            }
-                        }, 1500);
-                    } else {
-                        throw new Error(result.data?.message || digicommerceVars.i18n.payment_error);
-                    }
-                }
+                DigiStripe.finish(await DigiStripe.pay());
             } catch (error) {
-                console.error('Checkout Error:', error);
+                DigiStripe.busy = false;
                 DigiUI.showMessage(checkoutMessage, error.message);
                 DigiUI.resetButton(submitButton, originalButtonText);
-            } finally {
                 DigiUI.toggleLoading(loadingOverlay, false);
             }
         });

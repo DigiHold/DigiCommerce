@@ -184,17 +184,57 @@ class DigiCommerce_Security {
 	 * Get client IP securely
 	 */
 	public function get_client_ip() {
-		$ip = '';
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$ip     = $remote;
 
-		if ( isset( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
-		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
-		} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+		// A forwarded address counts only when it comes from Cloudflare or from a proxy on the same network, never from the visitor.
+		if ( isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) && $this->is_cloudflare( $remote ) ) {
+			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && filter_var( $remote, FILTER_VALIDATE_IP ) && ! filter_var( $remote, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+			$forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+			$ip        = trim( $forwarded[0] );
 		}
 
-		return filter_var( $ip, FILTER_VALIDATE_IP );
+		/**
+		 * Address of the visitor, for sites behind another proxy.
+		 *
+		 * @param string $ip     Address found.
+		 * @param string $remote Address of the connection.
+		 */
+		$ip = apply_filters( 'digicommerce_client_ip', $ip, $remote );
+
+		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : $remote;
+	}
+
+	/**
+	 * Whether an address belongs to Cloudflare, from the ranges it publishes on cloudflare.com/ips.
+	 *
+	 * @param string $ip Address of the connection.
+	 * @return bool
+	 */
+	private function is_cloudflare( $ip ) {
+		$packed = filter_var( $ip, FILTER_VALIDATE_IP ) ? inet_pton( $ip ) : false;
+		if ( false === $packed ) {
+			return false;
+		}
+
+		$ranges = array( '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32' );
+		foreach ( $ranges as $range ) {
+			list( $subnet, $bits ) = explode( '/', $range );
+			$subnet                = inet_pton( $subnet );
+			if ( strlen( $subnet ) !== strlen( $packed ) ) {
+				continue;
+			}
+			$bytes = intdiv( (int) $bits, 8 );
+			$rest  = (int) $bits % 8;
+			if ( substr( $packed, 0, $bytes ) !== substr( $subnet, 0, $bytes ) ) {
+				continue;
+			}
+			if ( 0 === $rest || ( ord( $packed[ $bytes ] ) >> ( 8 - $rest ) ) === ( ord( $subnet[ $bytes ] ) >> ( 8 - $rest ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

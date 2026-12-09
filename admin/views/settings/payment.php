@@ -23,7 +23,7 @@ $ui::section_open(
 	'Stripe',
 	sprintf(
 		/* translators: %s: link to the guide */
-		__( 'Take card payments on your checkout page. The keys are in your Stripe dashboard, under Developers, and %s.', 'digicommerce' ),
+		__( 'Take cards, Apple Pay, Google Pay, Link and the local payment methods you turn on in Stripe. The keys are in your Stripe dashboard, under Developers, and %s.', 'digicommerce' ),
 		$guide( 'stripe', __( 'this guide shows where to find them', 'digicommerce' ) )
 	),
 	array(),
@@ -92,6 +92,31 @@ $ui::secret(
 		'value'       => $options['stripe_webhook_secret'],
 	)
 );
+
+if ( $stripe_ready ) {
+	$wallets = DigiCommerce_Stripe_Domains::state();
+	if ( empty( $wallets ) ) {
+		$wallets_text = __( 'Save this tab once and DigiCommerce registers your domain with Stripe.', 'digicommerce' );
+	} elseif ( ! empty( $wallets['error'] ) ) {
+		$wallets_text = $wallets['error'];
+	} elseif ( 'active' === ( $wallets['apple_pay'] ?? '' ) ) {
+		/* translators: %s: domain name */
+		$wallets_text = sprintf( __( 'Ready on %s. The buttons show to buyers whose device offers them.', 'digicommerce' ), $wallets['domain'] );
+	} else {
+		/* translators: %s: domain name */
+		$wallets_text = sprintf( __( 'Stripe is still checking %s. Save this tab again in a few minutes to see the result.', 'digicommerce' ), $wallets['domain'] );
+	}
+
+	$ui::row_start(
+		array(
+			'id'          => 'digicommerce_stripe_wallets',
+			'label'       => __( 'Apple Pay, Google Pay and Link', 'digicommerce' ),
+			'description' => __( 'Shown at the top of the checkout. Nothing to set up in Stripe.', 'digicommerce' ),
+		)
+	);
+	printf( '<p class="description">%s</p>', esc_html( $wallets_text ) );
+	$ui::row_end();
+}
 
 $ui::section_close();
 

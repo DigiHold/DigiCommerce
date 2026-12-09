@@ -150,11 +150,24 @@ class VATCalculator {
         return true;
     }
 
+	// VAT rate the sale pays: the seller's at home, the buyer's in the EU without a valid VAT number, none otherwise.
+	appliedRate(buyerCountry = this.countrySelect?.value) {
+		if (!buyerCountry) return 0;
+		if (buyerCountry === this.businessCountry) {
+			return parseFloat(this.taxRates[this.businessCountry]?.rate) || 0;
+		}
+		// EU rules apply only between two EU countries, as on the server.
+		if (this.isEUCountry(buyerCountry) && this.isEUCountry(this.businessCountry)) {
+			const vatNumber = this.vatNumberInput ? this.vatNumberInput.value.trim() : '';
+			if (!(vatNumber && this.validateVATNumber(vatNumber, buyerCountry))) {
+				return parseFloat(this.taxRates[buyerCountry]?.rate) || 0;
+			}
+		}
+		return 0;
+	}
+
 	updateVATDisplay(buyerCountry) {
-		const selectedCountry = this.taxRates[buyerCountry] || { rate: 0, eu: false };
-		const businessTaxRate = this.taxRates[this.businessCountry]?.rate || 0;
-		const taxRate = parseFloat(selectedCountry.rate) || 0;
-		const isEU = this.isEUCountry(buyerCountry);
+		const isEU = this.isEUCountry(buyerCountry) && this.isEUCountry(this.businessCountry);
 		const isSameCountry = buyerCountry === this.businessCountry;
 	
 		// Show VAT number field only for EU buyers (except domestic)
@@ -174,27 +187,8 @@ class VATCalculator {
 		const discountedSubtotal = this.subtotalValue - discountValue;
 	
 		// 3. Determine VAT rate
-		let appliedVatRate = 0;
-		const vatNumber = this.vatNumberInput ? this.vatNumberInput.value.trim() : '';
-		
-		// VAT Logic:
-		// 1. Same country as seller: Always charge seller's country VAT
-		// 2. Different EU country: Charge buyer's VAT rate unless valid VAT number
-		// 3. Non-EU country: No VAT
-		if (isSameCountry) {
-			// Domestic sale - always charge local VAT rate
-			appliedVatRate = businessTaxRate;
-		} else if (isEU) {
-			// EU cross-border sale
-			const isValidVAT = vatNumber && this.validateVATNumber(vatNumber, buyerCountry);
-			if (!isValidVAT) {
-				// No valid VAT number - charge buyer's country rate
-				appliedVatRate = taxRate;
-			}
-			// If valid VAT number - no VAT (appliedVatRate remains 0)
-		}
-		// For non-EU buyers, appliedVatRate remains 0
-	
+		const appliedVatRate = this.appliedRate(buyerCountry);
+
 		// 4. Calculate VAT on the discounted subtotal
 		const vatAmount = discountedSubtotal * appliedVatRate;
 	
@@ -231,6 +225,8 @@ class VATCalculator {
 				vatRateElement.textContent = '(0%)';
 			}
 		}
+
+		document.dispatchEvent(new CustomEvent('digicommerce:totals'));
 	}
 }
 
