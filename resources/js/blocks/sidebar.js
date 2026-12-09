@@ -1542,6 +1542,7 @@
         const [price, setPrice] = useState(0);
         const [salePrice, setSalePrice] = useState("");
         const [pwyw, setPwyw] = useState(false);
+        const [freeForEmail, setFreeForEmail] = useState(false);
         const [pwywMin, setPwywMin] = useState(0);
         const [pwywSuggested, setPwywSuggested] = useState(0);
         const [files, setFiles] = useState([]);
@@ -1569,6 +1570,7 @@
                 setPrice(postMeta.digi_price || 0);
                 setSalePrice(postMeta.digi_sale_price || "");
                 setPwyw(!!postMeta.digi_pwyw);
+                setFreeForEmail(!!postMeta.digi_free_for_email);
                 setPwywMin(postMeta.digi_pwyw_min || 0);
                 setPwywSuggested(postMeta.digi_pwyw_suggested || 0);
                 setFiles(postMeta.digi_files || []);
@@ -1848,6 +1850,16 @@
                                     step="1"
                                     min="0"
                                     inputMode="decimal"
+                                    __nextHasNoMarginBottom={true}
+                                />
+                                <CheckboxControl
+                                    label={__("Free for an email", "digicommerce")}
+                                    help={__("With a price of 0, visitors type only their email and receive the download link there, without the checkout.", "digicommerce")}
+                                    checked={freeForEmail}
+                                    onChange={(checked) => {
+                                        setFreeForEmail(checked);
+                                        editPost({ meta: { digi_free_for_email: checked } });
+                                    }}
                                     __nextHasNoMarginBottom={true}
                                 />
                                 <CheckboxControl

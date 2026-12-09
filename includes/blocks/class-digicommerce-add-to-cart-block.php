@@ -54,6 +54,12 @@ class DigiCommerce_Add_To_Cart_Block {
 		$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
 		$price_variations = get_post_meta( $product_id, 'digi_price_variations', true );
 
+		// A product given for an email shows the email form instead of the cart button.
+		$free_form = DigiCommerce_Product::instance()->free_for_email_form( $product_id );
+		if ( '' !== $free_form ) {
+			return '<div ' . get_block_wrapper_attributes() . '>' . $free_form . '</div>';
+		}
+
 		// Check if product has valid pricing; a product sold at the buyer's price may start at zero.
 		$named = DigiCommerce_Checkout::instance()->chosen_price( $product_id );
 		if ( empty( $single_price ) && empty( $price_variations ) && ! $named ) {

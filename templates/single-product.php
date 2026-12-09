@@ -293,6 +293,10 @@ $allowed_html = array(
 
 			<!-- Add to Cart Form -->
 			<div class="add-to-cart-section mt-8">
+				<?php $free_form = $product->free_for_email_form( $product_id ); ?>
+				<?php if ( '' !== $free_form ) : ?>
+					<?php echo $free_form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?>
+				<?php else : ?>
 				<form class="digicommerce-add-to-cart" method="POST" action="">
 					<?php wp_nonce_field( 'digicommerce_add_to_cart', 'cart_nonce' ); ?>
 					<input type="hidden" name="action" value="add_to_cart">
@@ -328,6 +332,7 @@ $allowed_html = array(
 						?>
 					</button>
 				</form>
+				<?php endif; ?>
 				
 				<?php
 				$categories = get_the_terms( get_the_ID(), 'digi_product_cat' );

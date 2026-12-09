@@ -255,6 +255,20 @@ class DigiCommerce_Product {
 
 		register_post_meta(
 			'digi_product',
+			'digi_free_for_email',
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'boolean',
+				'default'       => false,
+				'auth_callback' => function () {
+					return current_user_can( 'edit_posts' );
+				},
+			)
+		);
+
+		register_post_meta(
+			'digi_product',
 			'digi_pwyw',
 			array(
 				'show_in_rest'  => true,
@@ -737,6 +751,33 @@ class DigiCommerce_Product {
 	public function get_currency_symbol( $currency_code ) {
 		$currencies = DigiCommerce()->get_currencies();
 		return isset( $currencies[ $currency_code ] ) ? $currencies[ $currency_code ]['symbol'] : $currency_code;
+	}
+
+	/**
+	 * Form that gives a free product for an email, in place of the add to cart button; empty for other products.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string HTML.
+	 */
+	public function free_for_email_form( $product_id ) {
+		if ( ! DigiCommerce_Checkout::instance()->is_free_for_email( $product_id ) ) {
+			return '';
+		}
+		$consent = '';
+		if ( class_exists( 'DigiCommerce_Pro_Mailing_List' ) && DigiCommerce()->get_option( 'mailing_service' ) ) {
+			$consent = sprintf(
+				'<label class="digicommerce-free-email__consent"><input type="checkbox" name="subscribe_mailing_list" value="1"> %s</label>',
+				esc_html__( 'Also send me news by email', 'digicommerce' )
+			);
+		}
+		return sprintf(
+			'<form class="digicommerce-free-email" data-product="%1$d"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><p class="digicommerce-free-email__message" role="status"></p></form>',
+			(int) $product_id,
+			esc_attr( wp_create_nonce( 'digicommerce_free_for_email' ) ),
+			esc_html__( 'Your email, where the download link goes', 'digicommerce' ),
+			$consent,
+			esc_html__( 'Send it to me', 'digicommerce' )
+		);
 	}
 
 	/**

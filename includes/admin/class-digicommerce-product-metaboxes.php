@@ -164,6 +164,13 @@ class DigiCommerce_Product_Metaboxes {
 					</p>
 					<p>
 						<label>
+							<input type="hidden" name="digi_free_for_email" value="0" />
+							<input type="checkbox" name="digi_free_for_email" value="1" <?php checked( (bool) get_post_meta( $post->ID, 'digi_free_for_email', true ) ); ?> />
+							<?php esc_html_e( 'Free for an email: with a price of 0, visitors type only their email and receive the download link there', 'digicommerce' ); ?>
+						</label>
+					</p>
+					<p>
+						<label>
 							<input type="hidden" name="digi_pwyw" value="0" />
 							<input type="checkbox" name="digi_pwyw" value="1" <?php checked( (bool) get_post_meta( $post->ID, 'digi_pwyw', true ) ); ?> />
 							<?php esc_html_e( 'Buyers name the price, never less than the minimum', 'digicommerce' ); ?>
@@ -1039,6 +1046,10 @@ class DigiCommerce_Product_Metaboxes {
 		if ( isset( $_POST['digi_sale_price'] ) ) {
 			$sale_price = ! empty( $_POST['digi_sale_price'] ) ? floatval( $_POST['digi_sale_price'] ) : '';
 			update_post_meta( $post_id, 'digi_sale_price', $sale_price );
+		}
+
+		if ( isset( $_POST['digi_free_for_email'] ) ) {
+			update_post_meta( $post_id, 'digi_free_for_email', '1' === sanitize_text_field( wp_unslash( $_POST['digi_free_for_email'] ) ) );
 		}
 
 		// The price buyers name: on or off, its minimum, and a suggestion never under the minimum.

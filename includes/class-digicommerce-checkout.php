@@ -68,6 +68,8 @@ class DigiCommerce_Checkout {
 		add_action( 'init', array( $this, 'init' ) );
 		add_action( 'wp_ajax_digicommerce_add_to_cart', array( $this, 'add_to_cart' ) );
 		add_action( 'wp_ajax_nopriv_digicommerce_add_to_cart', array( $this, 'add_to_cart' ) );
+		add_action( 'wp_ajax_digicommerce_free_for_email', array( $this, 'free_for_email' ) );
+		add_action( 'wp_ajax_nopriv_digicommerce_free_for_email', array( $this, 'free_for_email' ) );
 		add_action( 'wp_ajax_digicommerce_process_checkout', array( $this, 'process_checkout' ) );
 		add_action( 'wp_ajax_nopriv_digicommerce_process_checkout', array( $this, 'process_checkout' ) );
 		add_action( 'admin_notices', array( $this, 'refused_payment_notice' ) );
@@ -2454,6 +2456,106 @@ class DigiCommerce_Checkout {
 		}
 
 		return $this->pick_price( get_post_meta( $product_id, 'digi_price', true ), get_post_meta( $product_id, 'digi_sale_price', true ) );
+	}
+
+	/**
+	 * Whether a product is given for an email: free, one price, not a subscription, and set so.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return bool
+	 */
+	public function is_free_for_email( $product_id ) {
+		return 'digi_product' === get_post_type( $product_id )
+			&& 'publish' === get_post_status( $product_id )
+			&& get_post_meta( $product_id, 'digi_free_for_email', true )
+			&& 'variations' !== get_post_meta( $product_id, 'digi_price_mode', true )
+			&& ! get_post_meta( $product_id, 'digi_pwyw', true )
+			&& ! get_post_meta( $product_id, 'digi_subscription_enabled', true )
+			&& 0.0 === (float) $this->get_product_price( $product_id );
+	}
+
+	/**
+	 * Gives a free product to the email typed on its page: an order with only that email, and the email that delivers the files.
+	 * Bounded so the form cannot flood an inbox nor the shop: per visitor, per address, and one order per address and product.
+	 */
+	public function free_for_email() {
+		check_ajax_referer( 'digicommerce_free_for_email', 'nonce' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked above.
+		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+		$email      = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$trap       = isset( $_POST['website'] ) ? sanitize_text_field( wp_unslash( $_POST['website'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		$sent = array( 'message' => __( 'Check your inbox: the download link is on its way.', 'digicommerce' ) );
+
+		if ( ! $this->is_free_for_email( $product_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'This product is not given for an email.', 'digicommerce' ) ) );
+		}
+		if ( ! is_email( $email ) ) {
+			wp_send_json_error( array( 'message' => __( 'Enter a valid email address.', 'digicommerce' ) ) );
+		}
+		// A robot filling the hidden field gets the usual answer and nothing else.
+		if ( '' !== $trap ) {
+			wp_send_json_success( $sent );
+		}
+
+		$ip_key = 'digicommerce_free_ip_' . md5( DigiCommerce_Security::instance()->get_client_ip() );
+		$to_key = 'digicommerce_free_to_' . md5( strtolower( $email ) );
+		if ( (int) get_transient( $ip_key ) >= 10 || (int) get_transient( $to_key ) >= 3 ) {
+			wp_send_json_error( array( 'message' => __( 'Too many requests. Try again later.', 'digicommerce' ) ) );
+		}
+		set_transient( $ip_key, (int) get_transient( $ip_key ) + 1, HOUR_IN_SECONDS );
+		set_transient( $to_key, (int) get_transient( $to_key ) + 1, DAY_IN_SECONDS );
+
+		global $wpdb;
+		$orders = DigiCommerce_Orders::instance();
+		// One order per address and product: asking again sends the same files again.
+		$order_id = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT o.id FROM {$wpdb->prefix}digicommerce_orders o JOIN {$wpdb->prefix}digicommerce_order_billing b ON b.order_id = o.id JOIN {$wpdb->prefix}digicommerce_order_items i ON i.order_id = o.id WHERE b.email = %s AND i.product_id = %d AND o.status = 'completed' ORDER BY o.id DESC LIMIT 1",
+				$email,
+				$product_id
+			)
+		);
+
+		if ( ! $order_id ) {
+			$user             = get_user_by( 'email', $email );
+			$this->cart_items = array(
+				array(
+					'product_id'     => $product_id,
+					'name'           => get_the_title( $product_id ),
+					'price'          => 0,
+					'variation_name' => '',
+				),
+			);
+			$order_id = $orders->create_order(
+				array(
+					'user_id'         => $user ? (int) $user->ID : 0,
+					'items'           => $this->prepare_order_items(),
+					'subtotal'        => 0,
+					'discount_amount' => 0,
+					'discount_type'   => null,
+					'discount_code'   => null,
+					'payment_method'  => 'free',
+					'billing_details' => array_merge( array_fill_keys( array( 'first_name', 'last_name', 'company', 'phone', 'address', 'city', 'postcode', 'state', 'country', 'vat_number' ), '' ), array( 'email' => $email ) ),
+				)
+			);
+			if ( ! $order_id || is_wp_error( $order_id ) ) {
+				wp_send_json_error( array( 'message' => __( 'The product could not be sent. Try again in a moment.', 'digicommerce' ) ) );
+			}
+			$orders->update_order_status( $order_id, 'completed' );
+			$orders->add_order_note( $order_id, __( 'Given for an email.', 'digicommerce' ) );
+
+			// The DigiCommerce Pro mailing list adds the address only when the visitor ticked its box.
+			do_action( 'digicommerce_after_process_checkout', $order_id );
+		}
+
+		// The email is the delivery, sent whatever the order emails setting says.
+		$this->defer(
+			static function () use ( $order_id ) {
+				DigiCommerce_Emails::instance()->send_order_confirmation( $order_id );
+			}
+		);
+		wp_send_json_success( $sent );
 	}
 
 	/**
