@@ -64,8 +64,14 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - Free 1.2.3 (1.2.2 never shipped): a buyer in another EU country goes without VAT only when VIES confirms the VAT number; checked in the background while the buyer types, answer kept a week (valid), a day (invalid), two minutes (no answer), the answer a payment used stays for the whole purchase, VAT charged when VIES does not answer within 10 seconds, retries when a register is busy, one check at a time and twenty every ten minutes per visitor, proof saved in the order (`_vies_check`, with the VIES consultation number when the shop VAT number is set), Greek numbers (EL) accepted. WordPress.org SVN revision 3857280; digihold.me runs it, VAT turned on there the same day.
 - digihold.me: DigiFlash snippet 1048 hides only the WordPress version now, so plugin files keep `?ver=` and Cloudflare serves each update at once; DigiCommerce scripts excluded from WP Rocket minification.
 
+## Released (2026-12-10)
+
+- Free and Pro 1.3.0, the admin redesign asked by the owner on 2026-12-09 and approved by him on digihold.me: Orders (list and order), Reports, Import and export, the dashboard box and the Pro features page in the free plugin; Subscriptions, Coupons, Licenses, Reviews, Bookings, Affiliates (list, entry, statistics), Students, Program statistics, Certificates and the disputes box in Pro, all on the kit of `resources/css/settings/screens.css` and `resources/js/admin/list.js`. Fixes found on the way are in both changelogs (restored orders keep their status, deleting for good cleans every table, Reports escapes customer names, certificates print the student and the program again, coupons with a raised limit work again, among others).
+- WordPress.org SVN revision 3857502 (tag 1.3.0, Plugin Check without errors, PHP 7.4 lint clean). Product 18 serves the 1.3.0 zip (6,758,630 bytes) with 1.3.0 on top of `digi_files[0].versions`. digihold.me runs both from the zips; the seven digidemo stores updated through WordPress.org and their license, every active module screen checked. The page `docs/digicommerce/export-orders-and-customers/` follows the new Export menu. Backups (product zip 1.2.1, product files meta, the old doc page) in `/root/backup-2026-12-10-digicommerce-1.3.0/`, database and plugins before the review install in `/root/backup-2026-12-09-digicommerce-1.3.0-review/`.
+- Screens drawn by WordPress (lists of products, programs, lessons, quizzes, services, categories, the block editor) keep the WordPress look.
+
 ## Next
 
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
 - Decision for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected); a repair tool is possible.
-- Offer the owner: the list screens and the product editor boxes in the new look.
+- Offer the owner: the product editor boxes in the new look.
