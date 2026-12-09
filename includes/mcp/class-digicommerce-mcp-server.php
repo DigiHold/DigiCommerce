@@ -122,6 +122,9 @@ class DigiCommerce_MCP_Server {
 	 * Registers the ability category, for sites with the WordPress Abilities API.
 	 */
 	public static function ability_category() {
+		if ( ! function_exists( 'wp_register_ability_category' ) ) {
+			return;
+		}
 		wp_register_ability_category(
 			'digicommerce',
 			array(
@@ -135,6 +138,9 @@ class DigiCommerce_MCP_Server {
 	 * Registers one ability per tool, so the official MCP Adapter shows the same tools. Nothing depends on it.
 	 */
 	public static function abilities() {
+		if ( ! function_exists( 'wp_register_ability' ) ) {
+			return;
+		}
 		foreach ( DigiCommerce_MCP_Tools::all() as $name => $tool ) {
 			wp_register_ability(
 				'digicommerce/' . str_replace( '_', '-', $name ),

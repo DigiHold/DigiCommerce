@@ -219,7 +219,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			dbDelta( $sql );
 
 			// A new shop has nothing to carry over from older versions: its settings start from the current defaults.
-			if ( '' === (string) get_option( 'digicommerce_upgraded_to', '' ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table_name WHERE option_name = %s", 'digicommerce_options' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( '' === (string) get_option( 'digicommerce_upgraded_to', '' ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table_name WHERE option_name = %s", 'digicommerce_options' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 				update_option( 'digicommerce_upgraded_to', '1.2.0' );
 			}
 

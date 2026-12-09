@@ -14,7 +14,7 @@ function digicommerce_uninstall_site() {
 	global $wpdb;
 
 	$table = $wpdb->prefix . 'digicommerce';
-	$row   = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$table} WHERE option_name = %s", 'digicommerce_options' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The plugin keeps its settings in its own table.
+	$row   = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$table} WHERE option_name = %s", 'digicommerce_options' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The plugin keeps its settings in its own table.
 	$options = $row ? maybe_unserialize( $row ) : array();
 	if ( empty( $options['delete_data_on_uninstall'] ) ) {
 		return;
@@ -23,7 +23,7 @@ function digicommerce_uninstall_site() {
 	// Every table of the shop, those of DigiCommerce Pro included: orders, subscriptions, licenses, bookings, carts.
 	$tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'digicommerce' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	foreach ( $tables as $name ) {
-		$wpdb->query( "DROP TABLE IF EXISTS `{$name}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Names listed from this site's own DigiCommerce tables.
+		$wpdb->query( "DROP TABLE IF EXISTS `{$name}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Names listed from this site's own DigiCommerce tables.
 	}
 
 	// Products, courses, pages and the files sold stay, as the setting says.

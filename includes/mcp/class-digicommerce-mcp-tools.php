@@ -327,7 +327,7 @@ class DigiCommerce_MCP_Tools {
 		$orders = $wpdb->prefix . 'digicommerce_orders';
 
 		$by_status = array();
-		foreach ( $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$orders} WHERE status <> 'trash' GROUP BY status", ARRAY_A ) as $row ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$orders} WHERE status <> 'trash' GROUP BY status", ARRAY_A ) as $row ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 			$by_status[ $row['status'] ] = (int) $row['n'];
 		}
 
@@ -436,9 +436,9 @@ class DigiCommerce_MCP_Tools {
 		$values[] = min( 100, max( 1, (int) ( $args['limit'] ?? 20 ) ) );
 		$values[] = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
-		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT o.id, o.order_number, o.date_created, o.status, o.total, o.payment_method, b.email, b.first_name, b.last_name FROM {$orders} o LEFT JOIN {$billing} b ON b.order_id = o.id WHERE " . implode( ' AND ', $where ) . ' ORDER BY o.id DESC LIMIT %d OFFSET %d', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
+			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The values follow the conditions one by one.
+				"SELECT o.id, o.order_number, o.date_created, o.status, o.total, o.payment_method, b.email, b.first_name, b.last_name FROM {$orders} o LEFT JOIN {$billing} b ON b.order_id = o.id WHERE " . implode( ' AND ', $where ) . ' ORDER BY o.id DESC LIMIT %d OFFSET %d', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Each condition is a fixed string with its own placeholder.
 				$values
 			),
 			ARRAY_A
@@ -495,7 +495,7 @@ class DigiCommerce_MCP_Tools {
 		$search  = sanitize_text_field( (string) ( $args['search'] ?? '' ) );
 		$like    = '%' . $wpdb->esc_like( $search ) . '%';
 
-		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 			$wpdb->prepare(
 				"SELECT b.email, MAX(b.first_name) AS first_name, MAX(b.last_name) AS last_name, MAX(o.user_id) AS user_id, COUNT(*) AS orders, SUM(CASE WHEN o.status = 'completed' THEN o.total ELSE 0 END) AS spent, MAX(o.date_created) AS last_order FROM {$orders} o JOIN {$billing} b ON b.order_id = o.id WHERE o.status <> 'trash' AND ( %s = '' OR b.email LIKE %s OR b.first_name LIKE %s OR b.last_name LIKE %s ) GROUP BY b.email ORDER BY last_order DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$search,
@@ -538,11 +538,11 @@ class DigiCommerce_MCP_Tools {
 		$items  = $wpdb->prefix . 'digicommerce_order_items';
 		$since  = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - $days * DAY_IN_SECONDS );
 
-		$totals = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$totals = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 			$wpdb->prepare( "SELECT SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END) AS revenue, SUM(status = 'completed') AS orders, SUM(status = 'refunded') AS refunds, SUM(CASE WHEN status = 'refunded' THEN total ELSE 0 END) AS refunded FROM {$orders} WHERE date_created >= %s", $since ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			ARRAY_A
 		);
-		$top    = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$top    = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 			$wpdb->prepare( "SELECT i.product_id, MAX(i.name) AS name, COUNT(*) AS sold, SUM(i.total) AS revenue FROM {$items} i JOIN {$orders} o ON o.id = i.order_id WHERE o.status = 'completed' AND o.date_created >= %s GROUP BY i.product_id ORDER BY sold DESC LIMIT 5", $since ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			ARRAY_A
 		);

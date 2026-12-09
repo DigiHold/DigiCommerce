@@ -935,9 +935,15 @@ class DigiCommerce_Orders {
 		// Upgraded licenses keep their first order and list the upgrade orders as JSON.
 		$like = array();
 		foreach ( $order_ids as $order_id ) {
-			$like[] = $wpdb->prepare( 'upgrade_orders LIKE %s', '%' . $wpdb->esc_like( (string) $order_id ) . '%' );
+			$like[] = '%' . $wpdb->esc_like( (string) $order_id ) . '%';
 		}
-		$rows = $wpdb->get_results( "SELECT id, order_id, upgrade_orders FROM {$table} WHERE order_id IN (" . implode( ',', $order_ids ) . ') OR ' . implode( ' OR ', $like ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- IDs are integers, the LIKE parts are prepared.
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
+			$wpdb->prepare(
+				"SELECT id, order_id, upgrade_orders FROM {$table} WHERE order_id IN (" . implode( ',', array_fill( 0, count( $order_ids ), '%d' ) ) . ') OR ' . implode( ' OR ', array_fill( 0, count( $order_ids ), 'upgrade_orders LIKE %s' ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per value.
+				array_merge( $order_ids, $like )
+			),
+			ARRAY_A
+		);
 
 		$ids = array();
 		foreach ( $rows as $row ) {
@@ -947,7 +953,7 @@ class DigiCommerce_Orders {
 			}
 		}
 		if ( $ids ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET expires_at = %s, status = 'active', date_modified = %s WHERE id IN (" . implode( ',', $ids ) . ") AND status <> 'revoked'", $expires, current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- IDs are integers.
+			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET expires_at = %s, status = 'active', date_modified = %s WHERE id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ") AND status <> 'revoked'", array_merge( array( $expires, current_time( 'mysql' ) ), $ids ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One placeholder per ID; the table name comes from $wpdb->prefix.
 		}
 	}
 

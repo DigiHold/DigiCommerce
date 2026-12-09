@@ -52,7 +52,7 @@ class DigiCommerce_CSV_Export {
 		$currency = DigiCommerce()->get_option( 'currency', 'USD' );
 		$last     = PHP_INT_MAX;
 		do {
-			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 				$wpdb->prepare(
 					"SELECT o.id, o.order_number, o.date_created, o.status, o.payment_method, o.subtotal, o.discount_amount, o.discount_code, o.vat_rate, o.vat, o.total, b.first_name, b.last_name, b.email, b.company, b.country, b.vat_number,
 						( SELECT GROUP_CONCAT( CONCAT( i.name, IF( i.variation_name IS NULL OR i.variation_name = '', '', CONCAT( ' (', i.variation_name, ')' ) ) ) SEPARATOR ', ' ) FROM {$wpdb->prefix}digicommerce_order_items i WHERE i.order_id = o.id ) AS products,

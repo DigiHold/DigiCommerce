@@ -951,10 +951,10 @@ class DigiCommerce_Checkout {
 			// What was paid for this product, in the first order and each upgrade, without the other products of those orders and after their discount.
 			$upgrade_orders = ! empty( $license['upgrade_orders'] ) ? json_decode( $license['upgrade_orders'], true ) : array();
 			$paid_orders    = array_merge( array( (int) $license['order_id'] ), array_map( 'intval', is_array( $upgrade_orders ) ? $upgrade_orders : array() ) );
-			$total_paid     = (float) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$total_paid     = (float) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
 				$wpdb->prepare(
-					"SELECT SUM( i.price - i.discount_amount ) FROM {$wpdb->prefix}digicommerce_order_items i JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = i.order_id WHERE o.status = 'completed' AND i.product_id = %d AND i.order_id IN (" . implode( ',', $paid_orders ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Order IDs are integers.
-					$license['product_id']
+					"SELECT SUM( i.price - i.discount_amount ) FROM {$wpdb->prefix}digicommerce_order_items i JOIN {$wpdb->prefix}digicommerce_orders o ON o.id = i.order_id WHERE o.status = 'completed' AND i.product_id = %d AND i.order_id IN (" . implode( ',', array_fill( 0, count( $paid_orders ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per order.
+					array_merge( array( (int) $license['product_id'] ), $paid_orders )
 				)
 			);
 
