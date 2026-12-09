@@ -106,6 +106,10 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Checkout.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-checkout.php';
 
+			// MCP server and abilities for AI apps.
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/mcp/class-digicommerce-mcp-tools.php';
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/mcp/class-digicommerce-mcp-server.php';
+
 			// Stripe domain for Apple Pay and Google Pay, saved before Stripe is on.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/gateways/class-digicommerce-stripe-domains.php';
 

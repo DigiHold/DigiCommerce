@@ -1075,7 +1075,8 @@ class DigiCommerce_Orders {
 			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $refund_lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 
-		if ( $updated ) {
+		// Zero rows changed is still a success: a payment service may have set the status already.
+		if ( false !== $updated ) {
 			do_action( 'digicommerce_order_status_updated', $order_id, $status, $current_status );
 			return true;
 		}

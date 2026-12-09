@@ -399,6 +399,7 @@ class DigiCommerce_Settings {
 				'emails'    => esc_html__( 'Emails', 'digicommerce' ),
 				'styling'   => esc_html__( 'Styling', 'digicommerce' ),
 				'recaptcha' => esc_html__( 'reCAPTCHA', 'digicommerce' ),
+				'ai'        => esc_html__( 'AI apps', 'digicommerce' ),
 			)
 		);
 
@@ -417,7 +418,7 @@ class DigiCommerce_Settings {
 			),
 			'connections' => array(
 				'title' => __( 'Connections', 'digicommerce' ),
-				'ids'   => array( 's3', 'mailing-list', 'social-login' ),
+				'ids'   => array( 'ai', 's3', 'mailing-list', 'social-login' ),
 			),
 		);
 
@@ -483,7 +484,7 @@ class DigiCommerce_Settings {
 	public function render_tab_content( $tab_id, $options ) {
 		$file = DIGICOMMERCE_PLUGIN_DIR . 'admin/views/settings/' . $tab_id . '.php';
 
-		if ( in_array( $tab_id, array( 'general', 'product', 'pages', 'payment', 'checkout', 'emails', 'styling', 'recaptcha' ), true ) && file_exists( $file ) ) {
+		if ( in_array( $tab_id, array( 'general', 'product', 'pages', 'payment', 'checkout', 'emails', 'styling', 'recaptcha', 'ai' ), true ) && file_exists( $file ) ) {
 			$ui = 'DigiCommerce_Admin_UI';
 			require $file;
 			return;
@@ -636,6 +637,12 @@ class DigiCommerce_Settings {
 			'color_dark_grey'             => DigiCommerce()->get_option( 'color_dark_grey', '' ),
 			'delete_data_on_uninstall'    => DigiCommerce()->get_option( 'delete_data_on_uninstall', 0 ),
 		);
+
+		// AI apps tab.
+		foreach ( array( 'mcp_enabled', 'mcp_products', 'mcp_orders', 'mcp_refunds' ) as $key ) {
+			$options[ $key ] = (bool) DigiCommerce()->get_option( $key, false );
+		}
+		$options['mcp_refunds_per_day'] = (int) DigiCommerce()->get_option( 'mcp_refunds_per_day', 3 );
 
 		return apply_filters( 'digicommerce_get_options', $options );
 	}

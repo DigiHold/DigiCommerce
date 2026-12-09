@@ -85,6 +85,17 @@ class DigiCommerce_Settings_Schema {
 				'paypal_secret'               => $secret,
 				'paypal_webhook_id'           => $text,
 			),
+			'ai'        => array(
+				'mcp_enabled'         => $bool,
+				'mcp_products'        => $bool,
+				'mcp_orders'          => $bool,
+				'mcp_refunds'         => $bool,
+				'mcp_refunds_per_day' => array(
+					'type' => 'int',
+					'min'  => 1,
+					'max'  => 50,
+				),
+			),
 			'checkout'  => array(
 				'remove_taxes'           => $bool,
 				'login_during_checkout'  => $bool,
