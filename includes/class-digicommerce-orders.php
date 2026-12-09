@@ -763,7 +763,7 @@ class DigiCommerce_Orders {
 	 * Handle actions
 	 */
 	public function handle_actions() {
-		if ( ! isset( $_GET['page'] ) || 'digi-orders' !== $_GET['page'] ) {
+		if ( ! isset( $_GET['page'] ) || 'digi-orders' !== $_GET['page'] || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 

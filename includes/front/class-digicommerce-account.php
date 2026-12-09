@@ -52,8 +52,6 @@ class DigiCommerce_Account {
 			add_filter( 'lostpassword_url', array( $this, 'custom_lostpassword_url' ), 10, 2 );
 		}
 
-		// Add this to bypass logout confirmation
-		add_action( 'login_form_logout', array( $this, 'handle_logout_redirect' ) );
 
 		// Initialize the security instance
 		$this->security = DigiCommerce_Security::instance();

@@ -68,7 +68,7 @@ class DigiCommerce_Dashboard_Widget {
 
 		// Order status change hooks
 		add_action( 'digicommerce_order_created', array( $this, 'invalidate_stats_cache' ) );
-		add_action( 'digicommerce_order_status_changed', array( $this, 'invalidate_stats_cache' ) );
+		add_action( 'digicommerce_order_status_updated', array( $this, 'invalidate_stats_cache' ) );
 		add_action( 'digicommerce_order_deleted', array( $this, 'invalidate_stats_cache' ) );
 	}
 
@@ -128,7 +128,7 @@ class DigiCommerce_Dashboard_Widget {
 			$cache_result         = wp_cache_get( $this->stats_cache_key, 'digicommerce' );
 			$all_stats            = $cache_result ? $cache_result : array();
 			$all_stats[ $period ] = $stats;
-			wp_cache_set( $this->stats_cache_key, $all_stats, 'digicommerce' );
+			wp_cache_set( $this->stats_cache_key, $all_stats, 'digicommerce', HOUR_IN_SECONDS );
 		}
 
 		return $all_stats[ $period ];
