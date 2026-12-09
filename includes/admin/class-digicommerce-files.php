@@ -151,15 +151,15 @@ class DigiCommerce_Files {
 	 */
 	public function register_download_endpoint() {
 		add_rewrite_rule(
-			'^download/([^/]+)/?$',
+			'^download/([a-f0-9]{64})/?$',
 			'index.php?digicommerce_download=$matches[1]',
 			'top'
 		);
 
-		// Only flush rewrite rules once
-		if ( ! get_option( 'digicommerce_rewrite_rules_flushed' ) ) {
+		// Flushed once, and once more for the narrower rule of 1.2.0, so /download/ pages of the site work again.
+		if ( '1.2.0' !== get_option( 'digicommerce_rewrite_rules_flushed' ) ) {
 			flush_rewrite_rules( false );
-			update_option( 'digicommerce_rewrite_rules_flushed', true );
+			update_option( 'digicommerce_rewrite_rules_flushed', '1.2.0' );
 		}
 	}
 
@@ -495,9 +495,11 @@ Options -Indexes
 			fseek( $handle, $range['start'] );
 		}
 
-		// Send file in chunks
-		while ( ! feof( $handle ) ) {
-			$buffer = fread( $handle, $this->chunk_size ); // phpcs:ignore
+		// Send file in chunks, only up to the end of the range asked for.
+		$left = $range ? $range['end'] - $range['start'] + 1 : $size;
+		while ( $left > 0 && ! feof( $handle ) ) {
+			$buffer = fread( $handle, (int) min( $this->chunk_size, $left ) ); // phpcs:ignore
+			$left  -= strlen( $buffer );
 			echo $buffer; // phpcs:ignore
 			flush();
 
