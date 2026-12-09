@@ -69,7 +69,7 @@ defined( 'ABSPATH' ) || exit;
 					<div class="password-strength-meter">
 						<div class="password-strength-meter-bar"></div>
 					</div>
-					<p class="password-strength-text"></p>
+					<div class="password-strength-text"></div>
 				</div>
 
 				<!-- Password requirements -->

@@ -84,25 +84,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Update strength meter
+        // Update strength meter, when the page shows one.
         const strengthContainer = document.querySelector('.password-strength');
-        strengthContainer.classList.remove('weak', 'medium', 'strong');
-
-        if (validRequirements < 2) {
-            strengthContainer.classList.add('weak');
-            strengthText.textContent = 'Faible';
-            strengthMeter.style.width = '33%';
-        } else if (!valid) {
-            // If some requirements are validated but not all
-            strengthContainer.classList.add('medium');
-            strengthText.textContent = 'Moyen';
-            strengthMeter.style.width = '66%';
-        } else {
-            // All requirements are validated
-            strengthContainer.classList.add('strong');
-            strengthText.textContent = 'Fort';
-            strengthMeter.style.width = '100%';
+        const level = validRequirements < 2 ? 'weak' : (valid ? 'strong' : 'medium');
+        if (strengthContainer) {
+            strengthContainer.classList.remove('weak', 'medium', 'strong');
+            strengthContainer.classList.add(level);
         }
+        if (strengthText) strengthText.textContent = digicommerceVars.i18n['password_' + level] || '';
+        if (strengthMeter) strengthMeter.style.width = { weak: '33%', medium: '66%', strong: '100%' }[level];
 
         return valid;
     };
