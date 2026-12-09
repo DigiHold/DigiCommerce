@@ -472,105 +472,27 @@ document.addEventListener('DOMContentLoaded', function () {
 				paypalConfig.createOrder = createOneTimeOrder;
 			}
 		
-			// Common one-time order creation function
-			async function createOneTimeOrder(data, actions) {
-				try {
-					if (!checkoutForm) {
-						throw new Error(digicommerceVars.i18n.checkout_form_not_found);
-					}
-		
-					const formData = new FormData(checkoutForm);
-					
-					// Calculate totals properly for multiple products
-					const subtotal = cartItems.reduce((sum, item) => sum + parseFloat(item.price), 0);
-					
-					// Calculate discount on subtotal first
-					let discountAmount = 0;
-					if (digicommerceVars.cartDiscount) {
-						const discount = JSON.parse(digicommerceVars.cartDiscount);
-						if (discount.type === 'percentage') {
-							discountAmount = (subtotal * discount.amount) / 100;
-						} else {
-							discountAmount = Math.min(discount.amount, subtotal);
-						}
-					}
-					
-					// Calculate discounted subtotal
-					const discountedSubtotal = subtotal - discountAmount;
-					
-					// Same VAT rule as the totals on the page and the server.
-					const vatRate = window.vatCalculator?.appliedRate ? window.vatCalculator.appliedRate(formData.get('billing_country')) : 0;
-		
-					// Calculate VAT on discounted subtotal
-					const vatAmount = discountedSubtotal * vatRate;
-					
-					// Calculate final total
-					const finalTotal = discountedSubtotal + vatAmount;
-		
-					// Validate totals
-					if (finalTotal <= 0) {
-						throw new Error(digicommerceVars.i18n.invalid_order_total);
-					}
-		
-					// Create PayPal order with proper breakdown
-					const orderConfig = {
-						purchase_units: [{
-							amount: {
-								currency_code: digicommerceVars.currency,
-								value: finalTotal.toFixed(2),
-								breakdown: {
-									item_total: {
-										currency_code: digicommerceVars.currency,
-										value: subtotal.toFixed(2)
-									}
-								}
-							},
-							items: cartItems.map(item => ({
-								name: item.name + (item.variation_name ? ` (${item.variation_name})` : ''),
-								unit_amount: {
-									currency_code: digicommerceVars.currency,
-									value: parseFloat(item.price).toFixed(2)
-								},
-								quantity: 1,
-								category: 'DIGITAL_GOODS'
-							}))
-						}]
-					};
-		
-					// Add VAT to breakdown if applicable
-					if (vatAmount > 0) {
-						orderConfig.purchase_units[0].amount.breakdown.tax_total = {
-							currency_code: digicommerceVars.currency,
-							value: vatAmount.toFixed(2)
-						};
-					}
-		
-					// Add discount to breakdown if applicable
-					if (discountAmount > 0) {
-						orderConfig.purchase_units[0].amount.breakdown.discount = {
-							currency_code: digicommerceVars.currency,
-							value: discountAmount.toFixed(2)
-						};
-					}
-		
-					return actions.order.create(orderConfig);
-				} catch (error) {
-					console.error('Order creation error:', error);
-					DigiUI.showMessage(document.getElementById('checkout-message'), error.message);
-					throw error;
+			// The server creates the PayPal order for the total it computes.
+			async function createOneTimeOrder() {
+				const formData = new FormData(checkoutForm);
+				const result = await digiPost({
+					action: 'digicommerce_paypal_checkout_order',
+					nonce: formData.get('checkout_nonce'),
+					country: formData.get('billing_country') || '',
+					vat_number: formData.get('billing_vat_number') || ''
+				});
+				if (!result.success) {
+					const message = digiError(result, digicommerceVars.i18n.paypal_failed);
+					DigiUI.showMessage(document.getElementById('checkout-message'), message);
+					throw new Error(message);
 				}
+				return result.data.id;
 			}
 		
 			// Common handlers for all payment types
 			paypalConfig.onApprove = async (data, actions) => {
 				try {
-					// First, capture the PayPal order if it's a one-time payment
-					let captureResult;
-		
-					if (data.orderID && !data.subscriptionID) {
-						captureResult = await actions.order.capture();
-					}
-		
+					// The server captures the order once it checked its amount.
 					const formData = new FormData(checkoutForm);
 					const messageEl = document.getElementById('checkout-message');
 		

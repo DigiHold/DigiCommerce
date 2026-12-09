@@ -55,6 +55,8 @@ class DigiCommerce_PayPal {
 
 		add_action( 'wp_ajax_digicommerce_create_paypal_plan', array( $this, 'create_paypal_plan' ) );
 		add_action( 'wp_ajax_nopriv_digicommerce_create_paypal_plan', array( $this, 'create_paypal_plan' ) );
+		add_action( 'wp_ajax_digicommerce_paypal_checkout_order', array( $this, 'create_paypal_order' ) );
+		add_action( 'wp_ajax_nopriv_digicommerce_paypal_checkout_order', array( $this, 'create_paypal_order' ) );
 	}
 
 	/**
@@ -74,9 +76,16 @@ class DigiCommerce_PayPal {
 	 * @return string
 	 * @throws Exception If access token cannot be retrieved.
 	 */
-	public function get_access_token() {
+	public function get_access_token( $fresh = false ) {
 		if ( empty( $this->client_id ) || empty( $this->client_secret ) ) {
 			throw new Exception( esc_html__( 'PayPal configuration incomplete', 'digicommerce' ) );
+		}
+
+		// PayPal tokens last hours: one is kept until shortly before it ends, so a checkout does not wait for a new one.
+		$cache_key = 'digicommerce_paypal_token_' . md5( $this->client_id . '|' . ( $this->is_sandbox ? 'sandbox' : 'live' ) );
+		$cached    = $fresh ? false : get_transient( $cache_key );
+		if ( is_string( $cached ) && '' !== $cached ) {
+			return $cached;
 		}
 
 		$api_url = $this->get_api_url() . '/v1/oauth2/token';
@@ -111,6 +120,7 @@ class DigiCommerce_PayPal {
 			throw new Exception( esc_html__( 'Failed to get PayPal access token: ', 'digicommerce' ) . $error_message ); // phpcs:ignore
 		}
 
+		set_transient( $cache_key, $body['access_token'], max( 60, (int) ( $body['expires_in'] ?? 3600 ) - 300 ) );
 		return $body['access_token'];
 	}
 
@@ -217,22 +227,15 @@ class DigiCommerce_PayPal {
 				$has_discount = true;
 				$discount     = $session_data['discount'];
 
+				// The discount comes off before VAT, as on the checkout page and with Stripe.
+				$discounted = $signup_fee > 0 ? $signup_fee : $base_price;
+				$discount_amount = 'percentage' === $discount['type']
+					? ( $discounted * floatval( $discount['amount'] ) ) / 100
+					: min( floatval( $discount['amount'] ), $discounted );
 				if ( $signup_fee > 0 ) {
-					// Apply discount to signup fee if exists
-					if ( 'percentage' === $discount['type'] ) {
-						$discount_amount = ( $signup_fee_with_vat * floatval( $discount['amount'] ) ) / 100;
-					} else {
-						$discount_amount = min( floatval( $discount['amount'] ), $signup_fee_with_vat );
-					}
-					$final_signup_fee = $signup_fee_with_vat - $discount_amount;
+					$final_signup_fee = ( $signup_fee - $discount_amount ) * ( 1 + $vat_rate );
 				} else {
-					// Apply discount to first subscription payment if no signup fee
-					if ( 'percentage' === $discount['type'] ) {
-						$discount_amount = ( $subscription_price * floatval( $discount['amount'] ) ) / 100;
-					} else {
-						$discount_amount = min( floatval( $discount['amount'] ), $subscription_price );
-					}
-					$discounted_first_payment = $subscription_price - $discount_amount;
+					$discounted_first_payment = ( $base_price - $discount_amount ) * ( 1 + $vat_rate );
 				}
 			}
 
@@ -326,7 +329,24 @@ class DigiCommerce_PayPal {
 				throw new Exception( esc_html( $refused ) );
 			}
 
-			$order  = $this->api_get( '/v2/checkout/orders/' . rawurlencode( $paypal_order_id ) );
+			// An order the server made for this cart is captured at once, the capture answer carrying the money taken.
+			$order         = array();
+			$made_for_cart = $session_data['paypal_order'] ?? array();
+			if ( ( $made_for_cart['id'] ?? '' ) === $paypal_order_id
+				&& ( $made_for_cart['cart'] ?? '' ) === DigiCommerce_Checkout::instance()->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $country, $vat_number ) ) {
+				list( , $captured ) = $this->api_post( '/v2/checkout/orders/' . rawurlencode( $paypal_order_id ) . '/capture', array(), 'digicommerce-capture-' . $paypal_order_id );
+				$capture            = $captured['purchase_units'][0]['payments']['captures'][0] ?? array();
+				if ( 'COMPLETED' === ( $capture['status'] ?? '' ) && 'COMPLETED' === ( $captured['status'] ?? '' ) ) {
+					$order                                = $captured;
+					$order['purchase_units'][0]['amount'] = $capture['amount'];
+				}
+			}
+
+			// Otherwise the order must already be captured, by an older checkout script; an order still waiting is never captured here.
+			if ( empty( $order ) ) {
+				$order = $this->api_get( '/v2/checkout/orders/' . rawurlencode( $paypal_order_id ) );
+			}
+
 			$amount = $order['purchase_units'][0]['amount'] ?? array();
 			if ( 'COMPLETED' !== ( $order['status'] ?? '' )
 				|| strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) ) !== ( $amount['currency_code'] ?? '' )
@@ -357,6 +377,10 @@ class DigiCommerce_PayPal {
 
 		// A short network failure or a busy PayPal is tried once more before the buyer is refused.
 		$response = wp_remote_get( $this->get_api_url() . $path, $args );
+		if ( 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
+			$args['headers']['Authorization'] = 'Bearer ' . $this->get_access_token( true );
+			$response                         = wp_remote_get( $this->get_api_url() . $path, $args );
+		}
 		if ( is_wp_error( $response ) || (int) wp_remote_retrieve_response_code( $response ) >= 429 ) {
 			sleep( 2 );
 			$response = wp_remote_get( $this->get_api_url() . $path, $args );
@@ -366,6 +390,120 @@ class DigiCommerce_PayPal {
 		}
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 		return is_array( $body ) ? $body : array();
+	}
+
+	/**
+	 * Sends one request to the PayPal API.
+	 *
+	 * @param string $path Path, starting with a slash.
+	 * @param array  $body Body, sent as JSON.
+	 * @param string $request_id PayPal-Request-Id, so a repeated request is not run twice.
+	 * @return array Status code and decoded body.
+	 * @throws Exception When no access token can be had.
+	 */
+	private function api_post( $path, $body, $request_id = '' ) {
+		$args = array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $this->get_access_token(),
+				'Content-Type'  => 'application/json',
+				'Prefer'        => 'return=representation',
+			),
+			'body'    => empty( $body ) ? '{}' : wp_json_encode( $body ),
+		);
+		if ( '' !== $request_id ) {
+			$args['headers']['PayPal-Request-Id'] = $request_id;
+		}
+
+		$response = wp_remote_post( $this->get_api_url() . $path, $args );
+		if ( 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
+			$args['headers']['Authorization'] = 'Bearer ' . $this->get_access_token( true );
+			$response                         = wp_remote_post( $this->get_api_url() . $path, $args );
+		}
+		if ( is_wp_error( $response ) ) {
+			return array( 0, array() );
+		}
+		$decoded = json_decode( wp_remote_retrieve_body( $response ), true );
+		return array( (int) wp_remote_retrieve_response_code( $response ), is_array( $decoded ) ? $decoded : array() );
+	}
+
+	/**
+	 * Creates the PayPal order of a one time cart, for the total the server computes. The buyer approves it in PayPal, then the checkout captures it.
+	 */
+	public function create_paypal_order() {
+		check_ajax_referer( 'digicommerce_process_checkout', 'nonce' );
+
+		$checkout     = DigiCommerce_Checkout::instance();
+		$cart_items   = $checkout->get_cart_items();
+		$session_key  = $checkout->get_current_session_key();
+		$session_data = $checkout->get_session( $session_key );
+		$session_data = is_array( $session_data ) ? $session_data : array();
+		$country      = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '';
+		$vat_number   = isset( $_POST['vat_number'] ) ? sanitize_text_field( wp_unslash( $_POST['vat_number'] ) ) : '';
+
+		if ( empty( $cart_items ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your cart is empty.', 'digicommerce' ) ) );
+		}
+
+		$totals   = $checkout->order_totals( $country, $vat_number, $session_data );
+		$currency = strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) );
+		$money    = static function ( $value ) use ( $currency ) {
+			return array(
+				'currency_code' => $currency,
+				'value'         => number_format( round( (float) $value, 2 ), 2, '.', '' ),
+			);
+		};
+		$items    = array();
+		foreach ( $cart_items as $item ) {
+			$items[] = array(
+				'name'        => mb_substr( $item['name'] . ( empty( $item['variation_name'] ) ? '' : ' (' . $item['variation_name'] . ')' ), 0, 127 ),
+				'unit_amount' => $money( $item['price'] ),
+				'quantity'    => '1',
+				'category'    => 'DIGITAL_GOODS',
+			);
+		}
+
+		// PayPal wants the parts to add up to the cent.
+		$item_total = array_sum( array_map( static fn( $item ) => (float) $item['unit_amount']['value'], $items ) );
+		$discount   = round( (float) $totals['discount_amount'], 2 );
+		$tax        = round( (float) $totals['vat'], 2 );
+		$breakdown  = array(
+			'item_total' => $money( $item_total ),
+			'tax_total'  => $money( $tax ),
+		);
+		if ( $discount > 0 ) {
+			$breakdown['discount'] = $money( $discount );
+		}
+
+		try {
+			list( $status, $order ) = $this->api_post(
+				'/v2/checkout/orders',
+				array(
+					'intent'         => 'CAPTURE',
+					'purchase_units' => array(
+						array(
+							'amount' => array_merge( $money( $item_total - $discount + $tax ), array( 'breakdown' => $breakdown ) ),
+							'items'  => $items,
+						),
+					),
+				)
+			);
+		} catch ( Exception $e ) {
+			wp_send_json_error( array( 'message' => $e->getMessage() ) );
+		}
+
+		if ( empty( $order['id'] ) || $status >= 300 ) {
+			wp_send_json_error( array( 'message' => __( 'PayPal could not start the payment. Try again in a moment.', 'digicommerce' ) ) );
+		}
+
+		// The checkout captures only the order made for this cart.
+		$session_data['paypal_order'] = array(
+			'id'   => $order['id'],
+			'cart' => $checkout->cart_fingerprint( $cart_items, $session_data['discount'] ?? null, $country, $vat_number ),
+		);
+		$checkout->save_session( $session_key, $session_data );
+
+		wp_send_json_success( array( 'id' => $order['id'] ) );
 	}
 
 	/**
@@ -379,6 +517,13 @@ class DigiCommerce_PayPal {
 	 * @throws Exception If plan creation fails.
 	 */
 	public function create_plan( $product_id, $name, $price, $subscription_data ) {
+		// The same plan serves every checkout with the same price, so the buyer does not wait for a new one each time.
+		$cache_key = 'digicommerce_paypal_plan_' . md5( wp_json_encode( array( $this->client_id, $this->is_sandbox, DigiCommerce()->get_option( 'currency', 'USD' ), $name, $price, $subscription_data ) ) );
+		$cached    = get_transient( $cache_key );
+		if ( is_string( $cached ) && '' !== $cached ) {
+			return $cached;
+		}
+
 		try {
 			// For subscription upgrades, use the full price instead of prorated
 			if ( ! empty( $subscription_data['is_subscription_upgrade'] ) ) {
@@ -558,6 +703,7 @@ class DigiCommerce_PayPal {
 				throw new Exception( 'PayPal plan ID not found in response' );
 			}
 
+			set_transient( $cache_key, $response_data['id'], 30 * DAY_IN_SECONDS );
 			return $response_data['id'];
 
 		} catch ( Exception $e ) {

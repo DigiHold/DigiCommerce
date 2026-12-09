@@ -300,9 +300,11 @@ class DigiCommerce_Stripe {
 	 * @return \Stripe\Subscription
 	 */
 	private function create_subscription( $customer_id, $payment_method, $cart_items, $billing_data, $amounts, $intent_id ) {
-		\Stripe\Customer::update(
-			$customer_id,
-			array( 'invoice_settings' => array( 'default_payment_method' => $payment_method ) )
+		// The account page shows this card as the default one; the buyer does not wait for it.
+		DigiCommerce_Checkout::instance()->defer(
+			static function () use ( $customer_id, $payment_method ) {
+				\Stripe\Customer::update( $customer_id, array( 'invoice_settings' => array( 'default_payment_method' => $payment_method ) ) );
+			}
 		);
 
 		$params = array(
@@ -329,7 +331,16 @@ class DigiCommerce_Stripe {
 			$params['proration_behavior']   = 'none';
 		}
 
-		return \Stripe\Subscription::create( $params, array( 'idempotency_key' => 'digicommerce-subscription-' . $intent_id ) );
+		try {
+			return \Stripe\Subscription::create( $params, array( 'idempotency_key' => 'digicommerce-subscription-' . $intent_id ) );
+		} catch ( \Stripe\Exception\InvalidRequestException $e ) {
+			// A product deleted in Stripe: the items are built again on new products, once.
+			if ( 'resource_missing' !== $e->getStripeCode() ) {
+				throw $e;
+			}
+			$params['items'] = $this->prepare_subscription_items( $cart_items, $billing_data, $intent_id, true );
+			return \Stripe\Subscription::create( $params, array( 'idempotency_key' => 'digicommerce-subscription-' . $intent_id . '-2' ) );
+		}
 	}
 
 	/**
@@ -648,87 +659,84 @@ class DigiCommerce_Stripe {
 	}
 
 	/**
-	 * Prepare subscription items for Stripe
+	 * Subscription items for Stripe, priced inline on a Stripe product kept for each DigiCommerce product, so no price is created per checkout.
 	 *
 	 * @param array  $cart_items Cart items.
 	 * @param array  $billing_data Billing data.
-	 * @param string $intent_id Intent of the checkout: a second call with it returns the same prices.
+	 * @param string $intent_id Unused since 1.2.0, kept for callers.
+	 * @param bool   $new_products Create the Stripe products again.
+	 * @return array
 	 */
-	public function prepare_subscription_items( $cart_items, $billing_data, $intent_id = '' ) {
-		$stripe_items = array();
-		$countries    = DigiCommerce()->get_countries();
-
-		// Get business country and buyer country
+	public function prepare_subscription_items( $cart_items, $billing_data, $intent_id = '', $new_products = false ) {
+		$stripe_items     = array();
+		$countries        = DigiCommerce()->get_countries();
 		$business_country = DigiCommerce()->get_option( 'business_country' );
 		$buyer_country    = $billing_data['country'];
-		$vat_number       = $billing_data['vat_number'];
+		$vat_rate         = 0;
+		$apply_vat        = false;
 
-		// Initialize VAT rate
-		$vat_rate  = 0;
-		$apply_vat = false;
-
-		// Only calculate VAT if taxes are not disabled
+		// Same VAT rule as the amount charged at checkout.
 		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
-
 			if ( $buyer_country === $business_country ) {
-				// Domestic sale: Always charge seller's country VAT
 				$vat_rate  = $countries[ $business_country ]['tax_rate'] ?? 0;
 				$apply_vat = true;
-			} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
-				// EU cross-border sale
-				if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
-					// No valid VAT number - charge buyer's country rate
-					$vat_rate  = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-					$apply_vat = true;
-				}
-				// With valid VAT number - no VAT (vat_rate remains 0, apply_vat remains false)
+			} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) && ( empty( $billing_data['vat_number'] ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $billing_data['vat_number'], $buyer_country ) ) ) {
+				$vat_rate  = $countries[ $buyer_country ]['tax_rate'] ?? 0;
+				$apply_vat = true;
 			}
-			// Non-EU sale - no VAT (vat_rate remains 0, apply_vat remains false)
 		}
 
 		foreach ( $cart_items as $item ) {
-			if ( ! empty( $item['subscription_enabled'] ) ) {
-				// For subscription upgrades, use the full variation price instead of the prorated price
-				$base_price  = ! empty( $item['meta']['subscription_upgrade'] ) ?
-					floatval( $item['meta']['variation_price'] ) : // Full price for upgrades
-					floatval( $item['price'] ); // Regular price for new subscriptions
-				$vat_amount  = $apply_vat ? round( $base_price * $vat_rate, 2 ) : 0;
-				$total_price = $base_price + $vat_amount;
-
-				$price_in_cents = $this->convert_to_cents( $total_price );
-
-				// Create price with total amount (including VAT)
-				$options = '' !== $intent_id ? array( 'idempotency_key' => 'digicommerce-price-' . $intent_id . '-' . count( $stripe_items ) ) : array();
-				$price = \Stripe\Price::create(
-					[ // phpcs:ignore
-						'unit_amount'  => $price_in_cents,
-						'currency'     => $this->currency(),
-						'recurring'    => [ // phpcs:ignore
-							'interval' => $this->get_stripe_interval( $item['subscription_period'] ),
-						],
-						'product_data' => [ // phpcs:ignore
-							'name'     => $item['name'],
-							'metadata' => [ // phpcs:ignore
-								'base_price'       => $base_price,
-								'vat_rate'         => $vat_rate,
-								'vat_amount'       => $vat_amount,
-								'has_vat'          => $apply_vat ? 'yes' : 'no',
-								'country'          => $buyer_country,
-								'business_country' => $business_country,
-								'vat_type'         => $buyer_country === $business_country ? 'domestic' : ( ! empty( $countries[ $buyer_country ]['eu'] ) ? 'eu' : 'non_eu' ),
-							],
-						],
-					],
-					$options
-				);
-
-				$stripe_items[] = [ // phpcs:ignore
-					'price' => $price->id,
-				];
+			if ( empty( $item['subscription_enabled'] ) ) {
+				continue;
 			}
+
+			// An upgrade renews at the full price of its option, not at the prorated price paid today.
+			$base_price = ! empty( $item['meta']['subscription_upgrade'] ) ? floatval( $item['meta']['variation_price'] ) : floatval( $item['price'] );
+			$vat_amount = $apply_vat ? round( $base_price * $vat_rate, 2 ) : 0;
+
+			$stripe_items[] = array(
+				'price_data' => array(
+					'currency'    => $this->currency(),
+					'product'     => $this->stripe_product( $item, $new_products ),
+					'recurring'   => array( 'interval' => $this->get_stripe_interval( $item['subscription_period'] ) ),
+					'unit_amount' => $this->convert_to_cents( $base_price + $vat_amount ),
+				),
+				'metadata'   => array(
+					'base_price'       => $base_price,
+					'vat_rate'         => $vat_rate,
+					'vat_amount'       => $vat_amount,
+					'has_vat'          => $apply_vat ? 'yes' : 'no',
+					'country'          => $buyer_country,
+					'business_country' => $business_country,
+					'vat_type'         => $buyer_country === $business_country ? 'domestic' : ( ! empty( $countries[ $buyer_country ]['eu'] ) ? 'eu' : 'non_eu' ),
+				),
+			);
 		}
 
 		return $stripe_items;
+	}
+
+	/**
+	 * Stripe product of a DigiCommerce product, created once per mode and kept in the product meta.
+	 *
+	 * @param array $item Cart item.
+	 * @param bool  $renew Create it again, when Stripe lost it.
+	 * @return string Stripe product ID.
+	 */
+	private function stripe_product( $item, $renew = false ) {
+		$key = '_digicommerce_stripe_product_' . ( $this->is_test_mode ? 'test' : 'live' );
+		$id  = $renew ? '' : (string) get_post_meta( (int) $item['product_id'], $key, true );
+		if ( '' === $id ) {
+			$id = \Stripe\Product::create(
+				array(
+					'name'     => $item['name'],
+					'metadata' => array( 'digicommerce_product_id' => (int) $item['product_id'] ),
+				)
+			)->id;
+			update_post_meta( (int) $item['product_id'], $key, $id );
+		}
+		return $id;
 	}
 
 	/**

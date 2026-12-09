@@ -1392,62 +1392,17 @@ class DigiCommerce_Checkout {
 			// Get session data for discount
 			$session_key  = $this->get_current_session_key();
 			$session_data = $this->get_session( $session_key );
+			$buyer_country = $data['country'] ?? '';
+			$vat_number    = $data['vat_number'] ?? '';
 
-			// Get business country from settings
-			$business_country = DigiCommerce()->get_option( 'business_country' );
-			$buyer_country    = $data['country'] ?? '';
-			$vat_number       = $data['vat_number'] ?? '';
-
-			// Calculate subtotal first
-			$subtotal = $this->get_cart_total();
-
-			// Apply discount to subtotal if exists in session
-			$discount_amount = 0;
-			$discount_type   = null;
-			$discount_code   = null;
-			if ( ! empty( $session_data['discount'] ) ) {
-				$discount_data = $session_data['discount'];
-				$discount_type = $discount_data['type'];
-				$discount_code = $discount_data['code'];
-
-				if ( 'percentage' === $discount_data['type'] ) {
-					// Apply percentage discount to subtotal
-					$discount_amount = round( ( $subtotal * $discount_data['amount'] ) / 100, 2 );
-				} else {
-					// Apply fixed discount to subtotal
-					$discount_amount = min( $discount_data['amount'], $subtotal );
-				}
-			}
-
-			// Calculate discounted subtotal
-			$discounted_subtotal = $subtotal - $discount_amount;
-
-			// Initialize VAT amount and calculate VAT on discounted subtotal
-			$vat      = 0;
-			$tax_rate = 0;
-
-			// Only calculate VAT if taxes are not disabled
-			if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
-				$countries = DigiCommerce()->get_countries();
-
-				if ( $buyer_country === $business_country ) {
-					// Domestic sale: Always charge seller's country VAT
-					$tax_rate = $countries[ $business_country ]['tax_rate'] ?? 0;
-					$vat      = $discounted_subtotal * $tax_rate;
-				} elseif ( ! empty( $countries[ $buyer_country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) ) {
-					// EU cross-border sale
-					if ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $buyer_country ) ) {
-						// No valid VAT number - charge buyer's country rate
-						$tax_rate = $countries[ $buyer_country ]['tax_rate'] ?? 0;
-						$vat      = $discounted_subtotal * $tax_rate;
-					}
-					// With valid VAT number - no VAT (vat remains 0)
-				}
-				// Non-EU sale - no VAT (vat remains 0)
-			}
-
-			// Calculate final total
-			$total = $discounted_subtotal + $vat;
+			$totals          = $this->order_totals( $buyer_country, $vat_number, $session_data );
+			$subtotal        = $totals['subtotal'];
+			$discount_amount = $totals['discount_amount'];
+			$discount_type   = $totals['discount_type'];
+			$discount_code   = $totals['discount_code'];
+			$tax_rate        = $totals['tax_rate'];
+			$vat             = $totals['vat'];
+			$total           = $totals['total'];
 
 			if ( empty( $this->cart_items ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Your cart is empty.', 'digicommerce' ) ) );
@@ -1758,6 +1713,44 @@ class DigiCommerce_Checkout {
 		} catch ( Exception $e ) {
 			wp_send_json_error( esc_html__( 'An error occurred during checkout. Please try again.', 'digicommerce' ) );
 		}
+	}
+
+	/**
+	 * Totals of the order for the cart: the discount comes off the subtotal, VAT is added on what is left.
+	 *
+	 * @param string $country Country of the buyer.
+	 * @param string $vat_number VAT number of the buyer.
+	 * @param array  $session_data Session of the buyer, for the discount.
+	 * @return array subtotal, discount_amount, discount_type, discount_code, tax_rate, vat, total.
+	 */
+	public function order_totals( $country, $vat_number, $session_data ) {
+		$subtotal        = $this->get_cart_total();
+		$discount_amount = 0;
+		$discount_type   = null;
+		$discount_code   = null;
+		if ( ! empty( $session_data['discount'] ) ) {
+			$discount_type   = $session_data['discount']['type'];
+			$discount_code   = $session_data['discount']['code'];
+			$discount_amount = 'percentage' === $discount_type
+				? round( ( $subtotal * $session_data['discount']['amount'] ) / 100, 2 )
+				: min( $session_data['discount']['amount'], $subtotal );
+		}
+
+		$business_country = DigiCommerce()->get_option( 'business_country' );
+		$tax_rate         = 0;
+		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) ) {
+			$countries = DigiCommerce()->get_countries();
+			if ( $country === $business_country ) {
+				$tax_rate = $countries[ $business_country ]['tax_rate'] ?? 0;
+			} elseif ( ! empty( $countries[ $country ]['eu'] ) && ! empty( $countries[ $business_country ]['eu'] ) && ( empty( $vat_number ) || ! DigiCommerce_Orders::instance()->validate_vat_number( $vat_number, $country ) ) ) {
+				$tax_rate = $countries[ $country ]['tax_rate'] ?? 0;
+			}
+		}
+
+		$vat   = ( $subtotal - $discount_amount ) * $tax_rate;
+		$total = $subtotal - $discount_amount + $vat;
+
+		return compact( 'subtotal', 'discount_amount', 'discount_type', 'discount_code', 'tax_rate', 'vat', 'total' );
 	}
 
 	/**
