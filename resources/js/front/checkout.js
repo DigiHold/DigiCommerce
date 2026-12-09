@@ -478,6 +478,7 @@ document.addEventListener('DOMContentLoaded', function () {
 				const result = await digiPost({
 					action: 'digicommerce_paypal_checkout_order',
 					nonce: formData.get('checkout_nonce'),
+					email: formData.get('billing_email') || '',
 					country: formData.get('billing_country') || '',
 					vat_number: formData.get('billing_vat_number') || ''
 				});

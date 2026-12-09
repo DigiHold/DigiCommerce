@@ -375,8 +375,8 @@ class DigiCommerce_Orders {
 
 			$wpdb->query( 'COMMIT' ); // phpcs:ignore
 
-			// Handle subscriptions if DigiCommerce Pro is active
-			if ( class_exists( 'DigiCommerce_Pro' ) ) {
+			// Handle subscriptions if the subscriptions module of DigiCommerce Pro is loaded
+			if ( class_exists( 'DigiCommerce_Pro_Subscriptions' ) ) {
 				foreach ( $order_data['items'] as $item ) {
 					if ( ! empty( $item['subscription_enabled'] ) ) {
 						// Create subscription with data from the item
@@ -401,7 +401,8 @@ class DigiCommerce_Orders {
 
 			// Record coupon usage if discount was applied
 			if ( ! empty( $order_data['discount_code'] ) && ! empty( $order_data['discount_amount'] ) ) {
-				if ( class_exists( 'DigiCommerce_Pro' ) ) {
+				// Only when the coupons module is loaded: a paid order must never stop here.
+				if ( class_exists( 'DigiCommerce_Pro_Coupons' ) ) {
 					// Get coupon ID from code
 					$coupon = DigiCommerce_Pro_Coupons::instance()->get_coupon_by_code( $order_data['discount_code'] );
 					if ( $coupon ) {

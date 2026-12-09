@@ -141,7 +141,9 @@ class DigiCommerce_PayPal {
 			$session_data = $checkout->get_session( $session_key );
 
 			// Items priced by the server, never the prices kept in the session.
-			$cart_items = $checkout->get_cart_items();
+			$cart_items   = $checkout->get_cart_items();
+			$session_data = is_array( $session_data ) ? $session_data : array();
+			$checkout->recheck_discount( $session_data, isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '' );
 
 			if ( empty( $cart_items ) ) {
 				throw new Exception( __( 'Cart is empty', 'digicommerce' ) );
@@ -445,6 +447,7 @@ class DigiCommerce_PayPal {
 			wp_send_json_error( array( 'message' => __( 'Your cart is empty.', 'digicommerce' ) ) );
 		}
 
+		$checkout->recheck_discount( $session_data, isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '' );
 		$totals   = $checkout->order_totals( $country, $vat_number, $session_data );
 		$currency = strtoupper( DigiCommerce()->get_option( 'currency', 'USD' ) );
 		$money    = static function ( $value ) use ( $currency ) {

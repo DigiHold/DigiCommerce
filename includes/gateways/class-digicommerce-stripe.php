@@ -118,7 +118,8 @@ class DigiCommerce_Stripe {
 		$attempts[] = time();
 		set_transient( 'digicommerce_pay_' . md5( $session_key ), $attempts, 15 * MINUTE_IN_SECONDS );
 
-		$fields  = $cart->checkout_fields_from_request();
+		$fields = $cart->checkout_fields_from_request();
+		$cart->recheck_discount( $session_data, $fields['email'] );
 		$amounts = $this->calculate_initial_payment( $cart_items, $fields['country'], $fields['vat_number'], $session_data );
 		$pending = array(
 			'fields'   => $fields,

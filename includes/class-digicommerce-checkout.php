@@ -1384,6 +1384,8 @@ class DigiCommerce_Checkout {
 			// Get session data for discount
 			$session_key  = $this->get_current_session_key();
 			$session_data = $this->get_session( $session_key );
+			$session_data = is_array( $session_data ) ? $session_data : array();
+			$this->recheck_discount( $session_data, $email );
 			$buyer_country = $data['country'] ?? '';
 			$vat_number    = $data['vat_number'] ?? '';
 
@@ -1704,6 +1706,31 @@ class DigiCommerce_Checkout {
 
 		} catch ( Exception $e ) {
 			wp_send_json_error( esc_html__( 'An error occurred during checkout. Please try again.', 'digicommerce' ) );
+		}
+	}
+
+	/**
+	 * Checks the discount of the session again at payment time, on the cart about to be charged. A coupon that no longer applies leaves the session.
+	 *
+	 * @param array  $session_data Session of the buyer, changed in place.
+	 * @param string $email        Email of the buyer.
+	 */
+	public function recheck_discount( &$session_data, $email = '' ) {
+		if ( empty( $session_data['discount'] ) ) {
+			return;
+		}
+
+		/**
+		 * Discount of the session at payment time. DigiCommerce Pro checks its coupon again; null removes it.
+		 *
+		 * @param array  $discount   Discount: code, type, amount.
+		 * @param array  $cart_items Cart items, priced by the server.
+		 * @param string $email      Email of the buyer.
+		 */
+		$discount = apply_filters( 'digicommerce_checkout_discount', $session_data['discount'], $this->get_cart_items(), (string) $email );
+		if ( empty( $discount ) ) {
+			unset( $session_data['discount'] );
+			$this->save_session( $this->get_current_session_key(), $session_data );
 		}
 	}
 
