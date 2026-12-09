@@ -1038,42 +1038,37 @@ class DigiCommerce_Checkout {
 		}
 
 		// Check for abandoned cart
-		if ( isset( $_GET['from_abandoned'] ) && '1' === $_GET['from_abandoned'] && isset( $_GET['customer_email'] ) && class_exists( 'DigiCommerce_Pro' ) ) {
-			$email = '';
-			if ( isset( $_GET['customer_email'] ) ) {
-				$email = sanitize_email( wp_unslash( $_GET['customer_email'] ) );
-			}
+		// A recovery link restores its cart only with its signed token, never with an email alone.
+		if ( isset( $_GET['from_abandoned'], $_GET['recovery'] ) && '1' === $_GET['from_abandoned'] && class_exists( 'DigiCommerce_Pro' ) ) {
+			$token   = sanitize_text_field( wp_unslash( $_GET['recovery'] ) );
+			$cart_id = (int) strtok( $token, '.' );
+			global $wpdb;
+			$abandoned_cart = $cart_id ? $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}digicommerce_abandoned_carts WHERE id = %d AND recovered = 0", $cart_id ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
-			// Add security check to prevent abuse
-			if ( empty( $email ) || ! is_email( $email ) ) {
-				return;
-			}
-
-			// Check if cart is empty (session expired or new session)
-			if ( empty( $this->cart_items ) ) {
-				global $wpdb;
-
-				// Get the cart data from abandoned_carts table
-				$table_abandoned_cart = $wpdb->prefix . 'digicommerce_abandoned_carts';
-				$abandoned_cart       = $wpdb->get_row( // phpcs:ignore
-					$wpdb->prepare( "SELECT * FROM {$table_abandoned_cart} WHERE email = %s AND recovered = 0 ORDER BY created_at DESC LIMIT 1", $email ) // phpcs:ignore
-				);
-
-				if ( $abandoned_cart && ! empty( $abandoned_cart->cart_contents ) ) {
-					// Get current session key
-					$session_key  = $this->get_current_session_key();
-					$session_data = $this->get_session( $session_key ) ? $this->get_session( $session_key ) : array();
-
-					// Restore cart items from abandoned cart
-					$cart_items = json_decode( $abandoned_cart->cart_contents, true );
-					if ( json_last_error() === JSON_ERROR_NONE && is_array( $cart_items ) ) {
-						$session_data['cart'] = $cart_items;
-						$this->cart_items     = $cart_items;
-
-						// Save restored cart to session
-						$this->save_session( $session_key, $session_data );
-					}
+			if ( $abandoned_cart && hash_equals( self::recovery_token( $cart_id, $abandoned_cart->email ), $token ) && ! empty( $abandoned_cart->cart_contents ) ) {
+				$cart_items = json_decode( $abandoned_cart->cart_contents, true );
+				if ( empty( $this->cart_items ) && is_array( $cart_items ) ) {
+					$this->cart_items = $cart_items;
 				}
+				$session_key  = $this->get_current_session_key();
+				$session_data = $this->get_session( $session_key );
+				$session_data = is_array( $session_data ) ? $session_data : array();
+				$session_data['cart'] = $this->cart_items;
+
+				// The form is filled from the saved cart, so no personal detail travels in the link.
+				$session_data['abandoned_prefill'] = array(
+					'email'      => $abandoned_cart->email,
+					'first_name' => $abandoned_cart->first_name,
+					'last_name'  => $abandoned_cart->last_name,
+					'phone'      => $abandoned_cart->phone,
+					'company'    => $abandoned_cart->company,
+					'address'    => $abandoned_cart->address,
+					'city'       => $abandoned_cart->city,
+					'postcode'   => $abandoned_cart->postcode,
+					'country'    => $abandoned_cart->country,
+					'vat_number' => $abandoned_cart->vat_number,
+				);
+				$this->save_session( $session_key, $session_data );
 			}
 		}
 
@@ -1708,6 +1703,27 @@ class DigiCommerce_Checkout {
 		} catch ( Exception $e ) {
 			wp_send_json_error( esc_html__( 'An error occurred during checkout. Please try again.', 'digicommerce' ) );
 		}
+	}
+
+	/**
+	 * Signed token of an abandoned cart recovery link: the cart ID, then a signature of the cart and its email.
+	 *
+	 * @param int    $cart_id Abandoned cart ID.
+	 * @param string $email   Email of the cart.
+	 * @return string
+	 */
+	public static function recovery_token( $cart_id, $email ) {
+		return (int) $cart_id . '.' . substr( hash_hmac( 'sha256', (int) $cart_id . '|' . strtolower( (string) $email ), wp_salt( 'auth' ) ), 0, 32 );
+	}
+
+	/**
+	 * Billing details a recovery link restored for this visitor, to fill the checkout form.
+	 *
+	 * @return array
+	 */
+	public function abandoned_prefill() {
+		$session = $this->get_session( $this->get_current_session_key() );
+		return is_array( $session ) && ! empty( $session['abandoned_prefill'] ) && is_array( $session['abandoned_prefill'] ) ? $session['abandoned_prefill'] : array();
 	}
 
 	/**

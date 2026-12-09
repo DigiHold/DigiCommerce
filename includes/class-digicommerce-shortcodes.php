@@ -193,6 +193,8 @@ class DigiCommerce_Shortcodes {
 		$user_data = array();
 		if ( is_user_logged_in() ) {
 			$user_data = DigiCommerce()->get_billing_info();
+		} else {
+			$user_data = DigiCommerce_Checkout::instance()->abandoned_prefill();
 		}
 
 		$args = array(
