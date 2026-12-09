@@ -1,7 +1,7 @@
 // Pays on the checkout page in a real browser with a Stripe test card, and times each step.
 // Usage: NODE_PATH=~/Documents/GitHub/DigiBlocks/node_modules node docs/tools/checkout.cjs <checkout url> [card] [country] [vat number]
 // Cards: 4242424242424242 (success), 4000002760003184 (3D Secure), 4000000000009995 (declined), none (a free order).
-// COUPON=<code> applies a DigiCommerce Pro coupon before paying.
+// COUPON=<code> applies a DigiCommerce Pro coupon before paying; AFFILIATE=<affiliate id> arrives as that affiliate's visitor.
 const { chromium } = require('playwright');
 
 (async () => {
@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
 	page.on('response', (response) => {
 		if (/api\.stripe\.com\/v1\/(confirmation_tokens|payment_intents|setup_intents|elements)/.test(response.url())) stripeCalls.push(response.status() + ' ' + response.url().split('?')[0].replace('https://api.stripe.com/v1/', ''));
 	});
+	if (process.env.AFFILIATE) await page.context().addCookies([{ name: 'digicommerce_affiliate', value: process.env.AFFILIATE, url: new URL(url).origin }]);
 	const started = Date.now();
 	await page.goto(url, { waitUntil: 'domcontentloaded' });
 	const frame = page.frameLocator('#payment-element iframe').first();
