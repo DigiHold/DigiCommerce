@@ -919,6 +919,48 @@ class DigiCommerce_Orders {
 	}
 
 	/**
+	 * Tells the modules about a refund once, with its amount and the total refunded so far on the order.
+	 * A payment service reporting back a refund the shop already counted changes nothing.
+	 *
+	 * @param int   $order_id Order ID.
+	 * @param float $amount   Amount of this refund; 0 means whatever was not refunded yet.
+	 */
+	public function refunded( $order_id, $amount ) {
+		global $wpdb;
+		$order = $this->get_order( $order_id );
+		if ( ! $order ) {
+			return;
+		}
+
+		$lock = 'digicommerce_refunded_' . (int) $order_id;
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 10 )', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return;
+		}
+		$meta  = $wpdb->prefix . 'digicommerce_order_meta';
+		$total = (float) $order['total'];
+		$done  = (float) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$meta} WHERE order_id = %d AND meta_key = '_refunded_total'", $order_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- The table name comes from $wpdb->prefix.
+		$left  = round( $total - $done, 2 );
+		$this_refund = $amount > 0 ? min( round( (float) $amount, 2 ), $left ) : $left;
+		if ( $this_refund <= 0 ) {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return;
+		}
+		$done = round( $done + $this_refund, 2 );
+		$wpdb->delete( $meta, array( 'order_id' => $order_id, 'meta_key' => '_refunded_total' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+		$wpdb->insert( $meta, array( 'order_id' => $order_id, 'meta_key' => '_refunded_total', 'meta_value' => $done ), array( '%d', '%s', '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.SlowDBQuery
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		/**
+		 * An order was refunded, in full or in part.
+		 *
+		 * @param int   $order_id      Order ID.
+		 * @param float $amount        Amount of this refund.
+		 * @param float $refunded      Total refunded on the order so far, this refund included.
+		 */
+		do_action( 'digicommerce_order_refunded', $order_id, $this_refund, $done );
+	}
+
+	/**
 	 * Moves the expiry of the licenses bought or upgraded by some orders, after a renewal was paid.
 	 *
 	 * @param int[]  $order_ids Orders of the renewed subscription.

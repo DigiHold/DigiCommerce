@@ -1046,7 +1046,7 @@ class DigiCommerce_PayPal {
 					array( '%d' )
 				);
 
-				do_action( 'digicommerce_order_refunded', $order_id, $amount );
+				DigiCommerce_Orders::instance()->refunded( $order_id, (float) $amount );
 			}
 
 			return true;

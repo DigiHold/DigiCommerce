@@ -409,7 +409,7 @@ class DigiCommerce_Stripe_Webhook {
 				}
 
 				$wpdb->query( 'COMMIT' ); // phpcs:ignore
-				do_action( 'digicommerce_order_refunded', $order_id, DigiCommerce_Stripe::instance()->convert_from_cents( $charge->amount_refunded ) );
+				DigiCommerce_Orders::instance()->refunded( $order_id, 0 );
 
 			} catch ( Exception $e ) {
 				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore

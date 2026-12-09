@@ -853,7 +853,7 @@ class DigiCommerce_Stripe {
 				throw new Exception( 'No successful refunds processed' );
 			}
 
-			do_action( 'digicommerce_order_refunded', $order_id, $amount );
+			DigiCommerce_Orders::instance()->refunded( $order_id, (float) $amount );
 
 			return $refund_results;
 

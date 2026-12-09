@@ -762,7 +762,7 @@ class DigiCommerce_PayPal_Webhook {
 				$wpdb->query( 'COMMIT' ); // phpcs:ignore
 
 				// Trigger refund action
-				do_action( 'digicommerce_order_refunded', $order_id, 0 );
+				DigiCommerce_Orders::instance()->refunded( $order_id, 0 );
 				return true;
 			} catch ( Exception $e ) {
 				$wpdb->query( 'ROLLBACK' ); // phpcs:ignore
