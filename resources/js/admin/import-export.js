@@ -170,7 +170,7 @@
             // Make the entire dropzone area clickable to open file dialog
             dropzoneArea.addEventListener('click', function(e) {
                 // Don't trigger if clicked on the label or input (let their default behavior work)
-                if (e.target.closest('label') || e.target.closest('input')) {
+                if (e.target.closest('label') || e.target.closest('input') || e.target.closest('button')) {
                     return;
                 }
                 
@@ -372,7 +372,6 @@
         
         const container = document.getElementById('digi-import-export-modals-container');
         if (!container) {
-            console.error('Modal container not found, creating it now');
             initModals();
             return showConfirm(message, onConfirm, onCancel); // Try again after creating container
         }

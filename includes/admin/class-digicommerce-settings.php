@@ -663,6 +663,19 @@ class DigiCommerce_Settings {
 		wp_enqueue_style( 'digicommerce-settings', DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/settings.css', array(), DIGICOMMERCE_VERSION );
 
 		if ( 'toplevel_page_digicommerce-settings' !== $hook ) {
+			wp_enqueue_script( 'digicommerce-list', DIGICOMMERCE_PLUGIN_URL . 'assets/js/admin/list.js', array(), DIGICOMMERCE_VERSION, true );
+			wp_localize_script(
+				'digicommerce-list',
+				'digicommerceList',
+				array(
+					'i18n' => array(
+						/* translators: %d: number of checked entries */
+						'selected'      => __( '%d selected', 'digicommerce' ),
+						'clear'         => __( 'Clear', 'digicommerce' ),
+						'confirmDelete' => __( 'Delete the checked entries for good? This cannot be undone.', 'digicommerce' ),
+					),
+				)
+			);
 			return;
 		}
 

@@ -1,778 +1,415 @@
 /**
- * DigiCommerce Reports JavaScript
+ * DigiCommerce reports: the figures, the revenue chart and one table per tab, for the chosen period.
  */
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize variables
-    let chart = null;
-    let currentTab = new URLSearchParams(window.location.search).get('tab') || 'overview';
-    let currentRange = 'this_month';
-    let customStart = null;
-    let customEnd = null;
-    
-    const ctx = document.getElementById('revenueChart');
-    const dateRangeSelect = document.querySelector('.digi-date-range');
-    const customDateRange = document.querySelector('.custom-date-range');
-    const startDate = document.querySelector('.start-date');
-    const endDate = document.querySelector('.end-date');
-    const applyCustomRange = document.querySelector('.apply-custom-range');
+document.addEventListener('DOMContentLoaded', () => {
+	const settings = window.digicommerceReports;
+	const i18n = settings.i18n;
+	const money = settings.money;
 
-    // Initialize date inputs with default values
-    const today = new Date();
-    startDate.valueAsDate = new Date(today.getFullYear(), today.getMonth(), 1);
-    endDate.valueAsDate = today;
+	const body = document.querySelector('.digicommerce-report-body');
+	const figures = document.querySelector('.stats-overview');
+	const chartBox = document.querySelector('.charts-container');
+	const tabContent = document.querySelector('.tab-content');
+	const canvas = document.getElementById('revenueChart');
+	const rangeSelect = document.querySelector('.digi-date-range');
+	const customRange = document.querySelector('.custom-date-range');
+	const startDate = document.querySelector('.start-date');
+	const endDate = document.querySelector('.end-date');
+	const applyRange = document.querySelector('.apply-custom-range');
+	const tabs = Array.from(document.querySelectorAll('.digicommerce-tab'));
 
-    // Handle date range selection
-    dateRangeSelect.addEventListener('change', function() {
-        currentRange = this.value;
-        if (this.value === 'custom') {
-            customDateRange.classList.remove('masked');
-        } else {
-            customDateRange.classList.add('masked');
-            customStart = null;
-            customEnd = null;
-            fetchReportData(this.value);
-        }
-    });
+	let chart = null;
+	let currentTab = new URLSearchParams(window.location.search).get('tab') || 'overview';
+	let currentRange = rangeSelect.value;
+	let custom = null;
+	let request = 0;
 
-    // Handle custom date range
-    applyCustomRange.addEventListener('click', function() {
-        if (startDate.value && endDate.value) {
-            customStart = startDate.value;
-            customEnd = endDate.value;
-            fetchReportData('custom', {
-                start: customStart,
-                end: customEnd
-            });
-        }
-    });
+	const today = new Date();
+	startDate.valueAsDate = new Date(today.getFullYear(), today.getMonth(), 1);
+	endDate.valueAsDate = today;
 
-    // Format currency
-    function formatCurrency(amount) {
-		const formatted = new Intl.NumberFormat('en-US', {
-			style: 'currency',
-			currency: digicommerceReports.currency
-		}).format(amount);
-		
-		// Remove currency symbol to handle position
-		const number = formatted.replace(/[^\d.,]/g, '');
-		const symbol = formatted.replace(/[\d.,]/g, '').trim();
-		
-		return digicommerceReports.currency_position === 'left' ? 
-			`${symbol}${number}` : 
-			`${number}${symbol}`;
+	// Text from the database never reaches the page as markup.
+	function esc(value) {
+		return String(null === value || undefined === value ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#039;');
 	}
 
-    // Update individual stat card
-    function updateStatCard(selector, value) {
-        const element = document.querySelector(selector);
-        if (element) {
-            element.textContent = typeof value === 'number' && !selector.includes('orders') 
-                ? formatCurrency(value)
-                : value.toLocaleString();
-        }
-    }
-
-    // Show loading state
-    function showLoadingState() {
-        const statsOverview = document.querySelector('.stats-overview');
-        const chartContainer = document.querySelector('.charts-container');
-        const tabContent = document.querySelector('.tab-content');
-
-        // Handle overview elements visibility
-        if (statsOverview) {
-            statsOverview.style.display = currentTab === 'overview' ? 'grid' : 'none';
-        }
-        if (chartContainer) {
-            chartContainer.style.display = currentTab === 'overview' ? 'block' : 'none';
-        }
-
-        // Show loading state based on current tab
-        if (currentTab === 'overview') {
-			document.querySelectorAll('.stat-card').forEach(card => {
-				const amount = card.querySelector('[class*="-amount"]');
-				if (amount) amount.textContent = digicommerceReports.i18n.loading;
-			});
-		} else if (tabContent) {
-			tabContent.innerHTML = `<div class="text-center py-8">${digicommerceReports.i18n.loading}</div>`;
-        }
-    }
-
-    // Remove loading state
-	function removeLoadingState() {
-		const chartContainer = document.querySelector('.charts-container');
-		if (chartContainer) {
-			chartContainer.style.opacity = '1';
-		}
-
-		const tabContent = document.querySelector('.tab-content');
-		if (tabContent && tabContent.innerHTML === `<div class="text-center py-8">${digicommerceReports.i18n.loading}</div>`) {
-			tabContent.innerHTML = '';
+	// Same format as the prices of the shop.
+	function formatCurrency(amount, decimals = money.decimals) {
+		const value = Number(amount) || 0;
+		const fixed = Math.abs(value).toFixed(decimals);
+		const [whole, fraction] = fixed.split('.');
+		const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, money.thousand);
+		const number = (value < 0 ? '-' : '') + grouped + (fraction ? money.decimal + fraction : '');
+		switch (money.position) {
+			case 'right':
+				return number + money.symbol;
+			case 'right_space':
+				return number + ' ' + money.symbol;
+			case 'left_space':
+				return money.symbol + ' ' + number;
+			default:
+				return money.symbol + number;
 		}
 	}
 
-    // Update statistics
-    function updateStats(data) {
-        updateStatCard('.revenue-amount', data.revenue);
-		updateStatCard('.net-amount', data.net);
-		updateStatCard('.orders-amount', data.orders);
-		updateStatCard('.average-amount', data.average);
-    }
-
-    // Update chart
-    function updateChart(data) {
-        const chartConfig = {
-            type: 'line',
-            data: {
-                labels: data.labels,
-                datasets: [{
-                    label: digicommerceReports.i18n.revenue,
-                    data: data.revenue,
-                    borderColor: getComputedStyle(document.documentElement)
-                        .getPropertyValue('--dc-gold').trim(),
-                    backgroundColor: getComputedStyle(document.documentElement)
-                        .getPropertyValue('--dc-gold').trim() + '20',
-                    tension: 0.4,
-                    fill: true
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return formatCurrency(value);
-                            }
-                        },
-                        grid: {
-                            display: true,
-                            drawBorder: false,
-                            color: 'rgba(0, 0, 0, 0.05)'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                        titleColor: '#000',
-                        titleFont: {
-                            size: 14,
-                            weight: 'bold'
-                        },
-                        bodyColor: '#666',
-                        bodyFont: {
-                            size: 13
-                        },
-                        padding: 12,
-                        borderColor: 'rgba(0, 0, 0, 0.1)',
-                        borderWidth: 1,
-                        callbacks: {
-                            label: function(context) {
-                                return formatCurrency(context.raw);
-                            }
-                        }
-                    }
-                },
-                interaction: {
-                    intersect: false,
-                    mode: 'index'
-                }
-            }
-        };
-
-        if (chart) {
-            chart.destroy();
-        }
-        chart = new Chart(ctx, chartConfig);
-    }
-
-    // Update products table
-	function updateProductsTable(products) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-
-		let html = `
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.product}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.orders_header}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.revenue_header}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-
-		products.forEach(product => {
-			html += `
-				<tr class="hover:bg-gray-50">
-					<td class="px-6 py-4" data-label="${digicommerceReports.i18n.product}">
-						<span class="text-sm text-gray-900">${product.name}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.orders_header}">
-						<span class="text-sm text-gray-900">${product.orders}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.revenue_header}">
-						<span class="text-sm text-gray-900">${formatCurrency(product.revenue)}</span>
-					</td>
-				</tr>
-			`;
-		});
-
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-
-		container.innerHTML = html;
+	function formatNumber(value) {
+		return (Number(value) || 0).toLocaleString(settings.locale);
 	}
 
-    // Update taxes table
-	function updateTaxesTable(taxes) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-
-		let html = `
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.country}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.vat_rate}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.orders_header}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.vat_amount}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.total_amount}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-
-		taxes.forEach(tax => {
-			html += `
-				<tr class="hover:bg-gray-50">
-					<td class="px-6 py-4" data-label="${digicommerceReports.i18n.country}">
-						<span class="text-sm text-gray-900">${digicommerceReports.countries[tax.country]?.name || tax.country}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.vat_rate}">
-						<span class="text-sm text-gray-900">${digicommerceReports.countries[tax.country] ? (digicommerceReports.countries[tax.country].tax_rate * 100).toFixed(1) : tax.vat_rate}%</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.orders_header}">
-						<span class="text-sm text-gray-900">${tax.orders}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.vat_amount}">
-						<span class="text-sm text-gray-900">${formatCurrency(tax.vat_amount)}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.total_amount}">
-						<span class="text-sm text-gray-900">${formatCurrency(tax.total_amount)}</span>
-					</td>
-				</tr>
-			`;
-		});
-
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-
-		container.innerHTML = html;
+	function formatDate(value) {
+		const date = new Date(String(value).replace(' ', 'T'));
+		return isNaN(date) ? '' : date.toLocaleDateString(settings.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 	}
 
-	// Update customers table
-	function updateCustomersTable(data) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-
-		let html = `
-			<div class="mb-8">
-				<h3 class="text-lg font-medium mb-4">${digicommerceReports.i18n.customer_lifetime}</h3>
-				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-					<div class="bg-light-blue p-4 rounded-lg">
-						<h4 class="text-dark-blue mb-2">${digicommerceReports.i18n.avg_lifetime}</h4>
-						<p class="text-2xl font-bold">${formatCurrency(data.lifetime_value.avg_lifetime_value)}</p>
-					</div>
-					<div class="bg-light-blue p-4 rounded-lg">
-						<h4 class="text-dark-blue mb-2">${digicommerceReports.i18n.max_lifetime}</h4>
-						<p class="text-2xl font-bold">${formatCurrency(data.lifetime_value.max_lifetime_value)}</p>
-					</div>
-				</div>
-			</div>
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.customer}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.orders_header}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.total_spent}
-							</th>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.last_order}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-
-		data.top_customers.forEach(customer => {
-			html += `
-				<tr class="hover:bg-gray-50">
-					<td class="px-6 py-4" data-label="${digicommerceReports.i18n.customer}">
-						<span class="text-sm text-gray-900">${customer.name}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.orders_header}">
-						<span class="text-sm text-gray-900">${customer.orders}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.total_spent}">
-						<span class="text-sm text-gray-900">${formatCurrency(customer.total_spent)}</span>
-					</td>
-					<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.last_order}">
-						<span class="text-sm text-gray-900">${new Date(customer.last_order).toLocaleDateString()}</span>
-					</td>
-				</tr>
-			`;
-		});
-
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-
-		container.innerHTML = html;
+	function figuresBlock(items) {
+		const size = 4 === items.length ? '' : ` is-${items.length}`;
+		return `<div class="digicommerce-figures${size}">${items
+			.map(([name, value]) => `<div><span class="digicommerce-figure-name">${esc(name)}</span><p class="digicommerce-figure-value">${esc(value)}</p></div>`)
+			.join('')}</div>`;
 	}
 
-	// Update coupons table
-	function updateCouponsTable(data) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-
-		let html = `
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.coupon_code}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.usage_count}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.total_discount}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-
-		if (data.usage && data.usage.length > 0) {
-			data.usage.forEach(coupon => {
-				html += `
-					<tr class="hover:bg-gray-50">
-						<td class="px-6 py-4" data-label="${digicommerceReports.i18n.coupon_code}">
-							<span class="text-sm text-gray-900">${coupon.code}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.usage_count}">
-							<span class="text-sm text-gray-900">${coupon.usage_count}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.total_discount}">
-							<span class="text-sm text-gray-900">${formatCurrency(coupon.total_discount)}</span>
-						</td>
-					</tr>
-				`;
-			});
-		} else {
-			html += `
-				<tr>
-					<td colspan="3" class="px-6 py-4 text-center text-sm text-gray-500">
-						${digicommerceReports.i18n.no_data}
-					</td>
-				</tr>
-			`;
-		}
-
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-
-		container.innerHTML = html;
+	// columns: [label, alignEnd], rows: arrays of already escaped cells.
+	function tableBlock(title, columns, rows) {
+		const head = columns.map(([label, end]) => `<th scope="col"${end ? ' class="is-end"' : ''}>${esc(label)}</th>`).join('');
+		const lines = rows.length
+			? rows.map((cells) => `<tr>${cells.map((cell, index) => `<td${columns[index][1] ? ' class="is-figure"' : ''}>${cell}</td>`).join('')}</tr>`).join('')
+			: `<tr class="is-empty"><td colspan="${columns.length}">${esc(i18n.no_data)}</td></tr>`;
+		return `<section class="digicommerce-report-section"><h2>${esc(title)}</h2><div class="digicommerce-table-wrap"><table class="digicommerce-table is-report"><thead><tr>${head}</tr></thead><tbody>${lines}</tbody></table></div></section>`;
 	}
 
-	// Update subscriptions stats
-	function updateSubscriptionsStats(data) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-
-		// Create stats cards
-		let html = `
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.subscription_count}</h3>
-					<p class="text-2xl font-bold">${data.stats.total_subscriptions}</p>
-				</div>
-				
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.active_subscriptions}</h3>
-					<p class="text-2xl font-bold">${data.stats.active_subscriptions}</p>
-				</div>
-				
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.mrr}</h3>
-					<p class="text-2xl font-bold">${formatCurrency(data.stats.mrr)}</p>
-				</div>
-				
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.churn_rate}</h3>
-					<p class="text-2xl font-bold">${data.stats.churn_rate}%</p>
-				</div>
-			</div>
-		`;
-
-		// Add status breakdown table
-		html += `
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.subscription_status}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.subscription_count}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.revenue}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-
-		if (data.stats.status_breakdown && data.stats.status_breakdown.length > 0) {
-			data.stats.status_breakdown.forEach(status => {
-				html += `
-					<tr class="hover:bg-gray-50">
-						<td class="px-6 py-4" data-label="${digicommerceReports.i18n.subscription_status}">
-							<span class="text-sm text-gray-900">${status.status}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.subscription_count}">
-							<span class="text-sm text-gray-900">${status.count}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.revenue}">
-							<span class="text-sm text-gray-900">${formatCurrency(status.revenue)}</span>
-						</td>
-					</tr>
-				`;
-			});
-		} else {
-			html += `
-				<tr>
-					<td colspan="3" class="px-6 py-4 text-center text-sm text-gray-500">
-						${digicommerceReports.i18n.no_data}
-					</td>
-				</tr>
-			`;
-		}
-
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-
-		container.innerHTML = html;
-	}
-
-	// Update abandoned cart stats
-	function updateAbandonedCartTable(data) {
-		const container = document.querySelector('.tab-content');
-		if (!container) return;
-	
-		// Create stats cards
-		let html = `
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.total_abandoned}</h3>
-					<p class="text-2xl font-bold">${data.stats.total_abandoned}</p>
-				</div>
-	
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.total_recovered}</h3>
-					<p class="text-2xl font-bold">${data.stats.total_recovered}</p>
-				</div>
-	
-				<div class="bg-light-blue p-4 rounded-lg">
-					<h3 class="text-dark-blue mb-2">${digicommerceReports.i18n.recovery_rate}</h3>
-					<p class="text-2xl font-bold">${data.stats.recovery_rate}%</p>
-				</div>
-			</div>
-	
-			<div class="overflow-hidden border border-solid border-gray-200 rounded-lg">
-				<table class="digicommerce-table min-w-full">
-					<thead class="bg-light-blue-bg">
-						<tr>
-							<th class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.customer_email}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.order_id}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.recovered_date}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.revenue}
-							</th>
-							<th class="px-6 py-3 ltr:text-right rtl:text-left text-xs font-bold text-dark-blue">
-								${digicommerceReports.i18n.coupon_used}
-							</th>
-						</tr>
-					</thead>
-					<tbody class="bg-white">
-		`;
-	
-		if (data.stats.recovered_carts && data.stats.recovered_carts.length > 0) {
-			data.stats.recovered_carts.forEach(cart => {
-				html += `
-					<tr class="hover:bg-gray-50">
-						<td class="px-6 py-4" data-label="${digicommerceReports.i18n.customer_email}">
-							<span class="text-sm text-gray-900">${cart.email}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.order_id}">
-							<span class="text-sm text-gray-900">#${cart.order_id}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.recovered_date}">
-							<span class="text-sm text-gray-900">${new Date(cart.recovered_at).toLocaleDateString()}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.revenue}">
-							<span class="text-sm text-gray-900">${formatCurrency(cart.total)}</span>
-						</td>
-						<td class="px-6 py-4 ltr:text-right rtl:text-left" data-label="${digicommerceReports.i18n.coupon_used}">
-							<span class="text-sm text-gray-900">${cart.coupon_used || '-'}</span>
-						</td>
-					</tr>
-				`;
-			});
-		} else {
-			html += `
-				<tr>
-					<td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
-						${digicommerceReports.i18n.no_data}
-					</td>
-				</tr>
-			`;
-		}
-	
-		html += `
-					</tbody>
-				</table>
-			</div>
-		`;
-	
-		container.innerHTML = html;
-	}
-
-	// Fetch report data
-    function fetchReportData(range, customDates = null) {
-        const data = {
-            action: `digicommerce_reports_${currentTab}`,
-            nonce: digicommerceReports.nonce,
-            range: range
-        };
-
-        if (customDates) {
-            data.start_date = customDates.start;
-            data.end_date = customDates.end;
-        }
-
-        showLoadingState();
-
-        fetch(digicommerceReports.ajaxurl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: new URLSearchParams(data)
-        })
-        .then(response => response.json())
-        .then(response => {
-            if (!response.success) {
-                throw new Error(response.data || 'Error loading report data');
-            }
-            
-            if (currentTab === 'overview') {
-                if (response.data.summary) {
-                    updateStats(response.data.summary);
-                    if (response.data.summary.chart) {
-                        updateChart(response.data.summary.chart);
-                    }
-                }
-            } else if (currentTab === 'products' && Array.isArray(response.data)) {
-                updateProductsTable(response.data);
-            } else if (currentTab === 'customers' && response.data) {
-                updateCustomersTable(response.data);
-            } else if (currentTab === 'taxes' && response.data.vat_totals) {
-                updateTaxesTable(response.data.vat_totals);
-            } else if (currentTab === 'coupons' && response.data) {
-				updateCouponsTable(response.data);
-            } else if (currentTab === 'subscriptions' && response.data) {
-				updateSubscriptionsStats(response.data);
-            } else if (currentTab === 'abandoned_cart' && response.data) {
-				updateAbandonedCartTable(response.data); 
+	function updateStats(data) {
+		const values = {
+			revenue: formatCurrency(data.revenue),
+			net: formatCurrency(data.net),
+			orders: formatNumber(data.orders),
+			average: formatCurrency(data.average),
+		};
+		Object.keys(values).forEach((key) => {
+			const element = figures.querySelector(`.${key}-amount`);
+			if (element) {
+				element.textContent = values[key];
 			}
-        })
-        .catch(error => {
-			console.error('Error fetching report data:', error);
-			const errorDiv = document.createElement('div');
-			errorDiv.className = 'error-message bg-red-100 text-red-700 p-4 rounded mb-4';
-			errorDiv.textContent = digicommerceReports.i18n.error_loading;
-			const statsOverview = document.querySelector('.stats-overview');
-			if (statsOverview) {
-				statsOverview.before(errorDiv);
-			}
-			setTimeout(() => errorDiv.remove(), 5000);
-		})
-		.finally(() => {
-			removeLoadingState();
-		});
-    }
-
-    // Handle tab changes
-    document.querySelectorAll('.digicommerce-tab').forEach(tab => {
-        tab.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            if (this.classList.contains('active')) return;
-            
-            document.querySelectorAll('.digicommerce-tab').forEach(t => {
-                t.classList.remove('active');
-            });
-            this.classList.add('active');
-
-            const newUrl = new URL(window.location);
-            newUrl.searchParams.set('tab', this.dataset.tab);
-            window.history.pushState({}, '', newUrl);
-
-            currentTab = this.dataset.tab;
-            
-            // Update visibility of stats overview
-            const statsOverview = document.querySelector('.stats-overview');
-            if (statsOverview) {
-                statsOverview.style.display = currentTab === 'overview' ? 'grid' : 'none';
-            }
-
-            // Clear tab content when switching tabs
-            const tabContent = document.querySelector('.tab-content');
-            if (tabContent) {
-                tabContent.innerHTML = '';
-            }
-            
-			if (currentRange === 'custom') {
-				// Only use custom dates if they've been applied (both values exist)
-				if (customStart && customEnd) {
-					fetchReportData(currentRange, {
-						start: customStart,
-						end: customEnd
-					});
+			const change = figures.querySelector(`[data-figure="${key}"]`);
+			if (change && data.previous) {
+				const now = Number(data[key]) || 0;
+				const before = Number(data.previous[key]) || 0;
+				change.classList.remove('is-down');
+				if (!before) {
+					change.textContent = now ? i18n.previous_none : i18n.previous_same;
 				} else {
-					// Fall back to the default date range if custom dates haven't been applied
-					fetchReportData('this_month');
+					const percent = Math.round(((now - before) / before) * 1000) / 10;
+					change.textContent = 0 === percent ? i18n.previous_same : i18n.previous_change.replace('%s', `${percent > 0 ? '+' : ''}${percent.toLocaleString(settings.locale)}%`);
+					change.classList.toggle('is-down', percent < 0);
 				}
-			} else {
-				fetchReportData(currentRange);
 			}
+		});
+	}
 
-            // Handle chart visibility
-            const chartContainer = document.querySelector('.charts-container');
-            if (chartContainer) {
-                chartContainer.style.display = currentTab === 'overview' ? 'block' : 'none';
-            }
-            
-            if (currentTab !== 'overview' && chart) {
-                chart.destroy();
-                chart = null;
-            }
-        });
-    });
+	function updateChart(data) {
+		const styles = getComputedStyle(document.querySelector('.digicommerce-admin-wrap'));
+		const ink = styles.getPropertyValue('--da-ink').trim() || '#09053a';
+		const muted = styles.getPropertyValue('--da-muted').trim() || '#67647c';
+		const line = styles.getPropertyValue('--da-line-soft').trim() || '#f2f2f6';
+		const font = styles.getPropertyValue('--da-font').trim();
+		const config = {
+			type: 'bar',
+			data: {
+				labels: data.labels,
+				datasets: [
+					{
+						label: i18n.revenue,
+						data: data.revenue,
+						backgroundColor: ink,
+						hoverBackgroundColor: '#2a2566',
+						borderRadius: 3,
+						borderSkipped: 'bottom',
+						maxBarThickness: 28,
+						categoryPercentage: 0.7,
+						barPercentage: 0.9,
+						minBarLength: 0,
+					},
+				],
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				animation: { duration: 250 },
+				layout: { padding: { top: 6 } },
+				scales: {
+					y: {
+						beginAtZero: true,
+						border: { display: false },
+						grid: { color: line, drawTicks: false },
+						ticks: {
+							color: muted,
+							font: { family: font, size: 12 },
+							padding: 10,
+							maxTicksLimit: 5,
+							callback: (value) => formatCurrency(value, Number.isInteger(value) ? 0 : money.decimals),
+						},
+					},
+					x: {
+						border: { display: false },
+						grid: { display: false },
+						ticks: {
+							color: muted,
+							font: { family: font, size: 12 },
+							maxRotation: 0,
+							autoSkipPadding: 18,
+						},
+					},
+				},
+				plugins: {
+					legend: { display: false },
+					tooltip: {
+						backgroundColor: ink,
+						titleColor: '#fff',
+						bodyColor: '#fff',
+						titleFont: { family: font, size: 12, weight: '500' },
+						bodyFont: { family: font, size: 13, weight: '600' },
+						padding: 10,
+						cornerRadius: 8,
+						displayColors: false,
+						callbacks: { label: (item) => formatCurrency(item.raw) },
+					},
+				},
+				interaction: { intersect: false, mode: 'index' },
+			},
+		};
 
-    // Handle popstate (browser back/forward)
-    window.addEventListener('popstate', function() {
-        const params = new URLSearchParams(window.location.search);
-        const newTab = params.get('tab') || 'overview';
-        
-        document.querySelectorAll('.digicommerce-tab').forEach(tab => {
-            if (tab.dataset.tab === newTab) {
-                tab.classList.add('active');
-            } else {
-                tab.classList.remove('active');
-            }
-        });
+		if (chart) {
+			chart.destroy();
+		}
+		chart = new window.Chart(canvas, config);
+	}
 
-        currentTab = newTab;
+	function updateProductsTable(products) {
+		tabContent.innerHTML = tableBlock(
+			i18n.top_products,
+			[[i18n.product], [i18n.orders_header, true], [i18n.revenue_header, true]],
+			products.map((product) => [esc(product.name), esc(formatNumber(product.orders)), esc(formatCurrency(product.revenue))])
+		);
+	}
 
-        // Clear tab content when switching tabs
-        const tabContent = document.querySelector('.tab-content');
-        if (tabContent) {
-            tabContent.innerHTML = '';
-        }
+	function updateTaxesTable(taxes) {
+		tabContent.innerHTML = tableBlock(
+			i18n.vat_by_country,
+			[[i18n.country], [i18n.vat_rate, true], [i18n.orders_header, true], [i18n.vat_amount, true], [i18n.total_amount, true]],
+			taxes.map((tax) => {
+				const country = settings.countries[tax.country];
+				const rate = Number(tax.vat_rate) <= 1 ? Number(tax.vat_rate) * 100 : Number(tax.vat_rate);
+				return [
+					esc(country ? country.name : tax.country),
+					esc(`${Math.round(rate * 100) / 100}%`),
+					esc(formatNumber(tax.orders)),
+					esc(formatCurrency(tax.vat_amount)),
+					esc(formatCurrency(tax.total_amount)),
+				];
+			})
+		);
+	}
 
-        // Update visibility of stats overview
-        const statsOverview = document.querySelector('.stats-overview');
-        if (statsOverview) {
-            statsOverview.style.display = currentTab === 'overview' ? 'grid' : 'none';
-        }
+	function updateCustomersTable(data) {
+		tabContent.innerHTML =
+			figuresBlock([
+				[i18n.avg_lifetime, formatCurrency(data.lifetime_value.avg_lifetime_value)],
+				[i18n.max_lifetime, formatCurrency(data.lifetime_value.max_lifetime_value)],
+			]) +
+			tableBlock(
+				i18n.top_customers,
+				[[i18n.customer], [i18n.orders_header, true], [i18n.total_spent, true], [i18n.last_order, true]],
+				(data.top_customers || []).map((customer) => [
+					`${esc(customer.name)}${customer.email && customer.email !== customer.name ? `<span class="is-second">${esc(customer.email)}</span>` : ''}`,
+					esc(formatNumber(customer.orders)),
+					esc(formatCurrency(customer.total_spent)),
+					esc(formatDate(customer.last_order)),
+				])
+			);
+	}
 
-        // Handle chart visibility
-        const chartContainer = document.querySelector('.charts-container');
-        if (chartContainer) {
-            chartContainer.style.display = currentTab === 'overview' ? 'block' : 'none';
-        }
+	function updateCouponsTable(data) {
+		tabContent.innerHTML = tableBlock(
+			i18n.coupons_used,
+			[[i18n.coupon_code], [i18n.usage_count, true], [i18n.total_discount, true]],
+			(data.usage || []).map((coupon) => [`<span class="is-mono">${esc(coupon.code)}</span>`, esc(formatNumber(coupon.usage_count)), esc(formatCurrency(coupon.total_discount))])
+		);
+	}
 
-        if (currentRange === 'custom' && customStart && customEnd) {
-            fetchReportData(currentRange, {
-                start: customStart,
-                end: customEnd
-            });
-        } else {
-            fetchReportData(currentRange);
-        }
-    });
+	function updateSubscriptionsStats(data) {
+		const stats = data.stats || {};
+		tabContent.innerHTML =
+			figuresBlock([
+				[i18n.subscription_count, formatNumber(stats.total_subscriptions)],
+				[i18n.active_subscriptions, formatNumber(stats.active_subscriptions)],
+				[i18n.mrr, formatCurrency(stats.mrr)],
+				[i18n.churn_rate, `${Number(stats.churn_rate) || 0}%`],
+			]) +
+			tableBlock(
+				i18n.by_status,
+				[[i18n.subscription_status], [i18n.subscription_count, true], [i18n.revenue, true]],
+				(stats.status_breakdown || []).map((status) => [
+					esc(String(status.status).charAt(0).toUpperCase() + String(status.status).slice(1)),
+					esc(formatNumber(status.count)),
+					esc(formatCurrency(status.revenue)),
+				])
+			);
+	}
 
-    // Initial data fetch
-    fetchReportData('this_month');
+	function updateAbandonedCartTable(data) {
+		const stats = data.stats || {};
+		tabContent.innerHTML =
+			figuresBlock([
+				[i18n.total_abandoned, formatNumber(stats.total_abandoned)],
+				[i18n.total_recovered, formatNumber(stats.total_recovered)],
+				[i18n.recovery_rate, `${Number(stats.recovery_rate) || 0}%`],
+			]) +
+			tableBlock(
+				i18n.recovered_carts,
+				[[i18n.customer_email], [i18n.order_id, true], [i18n.recovered_date, true], [i18n.revenue, true], [i18n.coupon_used, true]],
+				(stats.recovered_carts || []).map((cart) => [
+					esc(cart.email),
+					esc(`#${cart.order_id}`),
+					esc(formatDate(cart.recovered_at)),
+					esc(formatCurrency(cart.total)),
+					cart.coupon_used ? `<span class="is-mono">${esc(cart.coupon_used)}</span>` : '',
+				])
+			);
+	}
+
+	function showTab() {
+		const overview = 'overview' === currentTab;
+		figures.hidden = !overview;
+		chartBox.hidden = !overview;
+		if (!overview && chart) {
+			chart.destroy();
+			chart = null;
+		}
+		tabs.forEach((tab) => {
+			const current = tab.dataset.tab === currentTab;
+			tab.classList.toggle('is-current', current);
+			tab.setAttribute('aria-selected', current ? 'true' : 'false');
+		});
+	}
+
+	function fetchReportData() {
+		const ticket = ++request;
+		const tab = currentTab;
+		const data = {
+			action: `digicommerce_reports_${tab}`,
+			nonce: settings.nonce,
+			range: custom ? 'custom' : 'custom' === currentRange ? 'this_month' : currentRange,
+		};
+		if (custom) {
+			data.start_date = custom.start;
+			data.end_date = custom.end;
+		}
+
+		body.setAttribute('aria-busy', 'true');
+		if ('overview' !== tab && !tabContent.innerHTML) {
+			tabContent.innerHTML = `<p class="digicommerce-report-message">${esc(i18n.loading)}</p>`;
+		}
+
+		fetch(settings.ajaxurl, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams(data),
+		})
+			.then((response) => response.json())
+			.then((response) => {
+				// The owner moved on to another tab or period: this answer is old.
+				if (ticket !== request) {
+					return;
+				}
+				if (!response.success) {
+					throw new Error('report');
+				}
+				const result = response.data;
+				if ('overview' === tab) {
+					tabContent.innerHTML = '';
+					if (result.summary) {
+						updateStats(result.summary);
+						if (result.summary.chart) {
+							updateChart(result.summary.chart);
+						}
+					}
+				} else if ('products' === tab && Array.isArray(result)) {
+					updateProductsTable(result);
+				} else if ('customers' === tab && result) {
+					updateCustomersTable(result);
+				} else if ('taxes' === tab && result.vat_totals) {
+					updateTaxesTable(result.vat_totals);
+				} else if ('coupons' === tab && result) {
+					updateCouponsTable(result);
+				} else if ('subscriptions' === tab && result) {
+					updateSubscriptionsStats(result);
+				} else if ('abandoned_cart' === tab && result) {
+					updateAbandonedCartTable(result);
+				}
+			})
+			.catch(() => {
+				if (ticket !== request) {
+					return;
+				}
+				tabContent.innerHTML = `<div class="digicommerce-notice is-error"><p>${esc(i18n.error_loading)}</p></div>`;
+			})
+			.finally(() => {
+				if (ticket === request) {
+					body.removeAttribute('aria-busy');
+				}
+			});
+	}
+
+	function openTab(tab) {
+		currentTab = tab;
+		tabContent.innerHTML = '';
+		showTab();
+		fetchReportData();
+	}
+
+	rangeSelect.addEventListener('change', () => {
+		currentRange = rangeSelect.value;
+		customRange.hidden = 'custom' !== currentRange;
+		if ('custom' === currentRange) {
+			startDate.focus();
+			return;
+		}
+		custom = null;
+		fetchReportData();
+	});
+
+	applyRange.addEventListener('click', () => {
+		if (!startDate.value || !endDate.value) {
+			return;
+		}
+		custom = startDate.value <= endDate.value ? { start: startDate.value, end: endDate.value } : { start: endDate.value, end: startDate.value };
+		fetchReportData();
+	});
+
+	tabs.forEach((tab) => {
+		tab.addEventListener('click', (event) => {
+			event.preventDefault();
+			if (tab.dataset.tab === currentTab) {
+				return;
+			}
+			const url = new URL(window.location);
+			url.searchParams.set('tab', tab.dataset.tab);
+			window.history.pushState({}, '', url);
+			openTab(tab.dataset.tab);
+		});
+	});
+
+	window.addEventListener('popstate', () => {
+		openTab(new URLSearchParams(window.location.search).get('tab') || 'overview');
+	});
+
+	if (!tabs.some((tab) => tab.dataset.tab === currentTab)) {
+		currentTab = 'overview';
+	}
+	showTab();
+	fetchReportData();
 });

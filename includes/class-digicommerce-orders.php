@@ -806,7 +806,7 @@ class DigiCommerce_Orders {
 
 			switch ( $action ) {
 				case 'trash':
-					$this->update_order_status( $order_id, 'trash' );
+					$this->delete_order( $order_id );
 					wp_safe_redirect(
 						add_query_arg(
 							array(
@@ -817,7 +817,7 @@ class DigiCommerce_Orders {
 					);
 					break;
 				case 'restore':
-					$this->update_order_status( $order_id, 'processing' );
+					$this->restore_order( $order_id );
 					wp_safe_redirect( admin_url( 'admin.php?page=digi-orders&status=trash' ) );
 					break;
 				case 'delete_permanently':
@@ -868,8 +868,18 @@ class DigiCommerce_Orders {
 				}
 			}
 
-			// Redirect after processing
-			wp_safe_redirect( add_query_arg( 'bulk_action_done', '1', admin_url( 'admin.php?page=digi-orders' ) ) );
+			// Back to the same view, with the number of orders changed.
+			$view = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'all';
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'status'           => $view,
+						'bulk_action_done' => count( $ids ),
+						'bulk_action'      => $action,
+					),
+					admin_url( 'admin.php?page=digi-orders' )
+				)
+			);
 			exit;
 		}
 	}
@@ -904,17 +914,6 @@ class DigiCommerce_Orders {
 			$current_status = 'all'; // Default to 'all' if an invalid status is provided
 		}
 
-		// Get total items for current view
-		$where = '1=1';
-		if ( 'all' !== $current_status ) {
-			$where .= $wpdb->prepare( ' AND status = %s', $current_status );
-		} else {
-			$where .= " AND status != 'trash'";
-		}
-
-		// Calculate total items for current view
-		$total_items = $wpdb->get_var( "SELECT COUNT(*) FROM {$this->table_orders} WHERE {$where}" ); // phpcs:ignore
-
 		$pagenum = $this->get_pagenum();
 		$offset  = ( $pagenum - 1 ) * $per_page;
 
@@ -929,15 +928,14 @@ class DigiCommerce_Orders {
 		}
 
 		// Fetch orders with appropriate filtering
-		$orders = $this->get_orders(
-			array(
-				'offset'        => $offset,
-				'limit'         => $per_page,
-				'status'        => 'all' === $current_status ? '' : $current_status,
-				'exclude_trash' => 'all' === $current_status,
-				's'             => $search_query,
-			)
+		$query_args  = array(
+			'offset' => $offset,
+			'limit'  => $per_page,
+			'status' => 'all' === $current_status ? '' : $current_status,
+			's'      => $search_query,
 		);
+		$total_items = $this->get_orders( array_merge( $query_args, array( 'count' => true ) ) );
+		$orders      = $this->get_orders( $query_args );
 
 		// Include the template
 		include DIGICOMMERCE_PLUGIN_DIR . 'admin/orders-list.php';
@@ -1196,6 +1194,13 @@ class DigiCommerce_Orders {
 	public function delete_order( $order_id ) {
 		global $wpdb;
 
+		// The status before the trash comes back with a restore.
+		$before = $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$this->table_orders} WHERE id = %d", $order_id ) ); // phpcs:ignore
+		if ( $before && 'trash' !== $before ) {
+			$wpdb->delete( $this->table_meta, array( 'order_id' => $order_id, 'meta_key' => '_status_before_trash' ), array( '%d', '%s' ) ); // phpcs:ignore
+			$wpdb->insert( $this->table_meta, array( 'order_id' => $order_id, 'meta_key' => '_status_before_trash', 'meta_value' => $before ), array( '%d', '%s', '%s' ) ); // phpcs:ignore
+		}
+
 		// Update the order status to 'trash'
 		$updated = $wpdb->update( // phpcs:ignore
 			$this->table_orders,
@@ -1217,13 +1222,18 @@ class DigiCommerce_Orders {
 	public function restore_order( $order_id ) {
 		global $wpdb;
 
+		// Back to the status it had before the trash; orders trashed before 1.2.4 come back as processing.
+		$before = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$this->table_meta} WHERE order_id = %d AND meta_key = '_status_before_trash' ORDER BY id DESC LIMIT 1", $order_id ) ); // phpcs:ignore
+		$status = in_array( $before, array( 'completed', 'processing', 'cancelled', 'refunded' ), true ) ? $before : 'processing';
+
 		$updated = $wpdb->update( // phpcs:ignore
 			$this->table_orders,
-			array( 'status' => 'processing' ), // Default status after restoring
+			array( 'status' => $status ),
 			array( 'id' => $order_id ),
 			array( '%s' ),
 			array( '%d' )
 		);
+		$wpdb->delete( $this->table_meta, array( 'order_id' => $order_id, 'meta_key' => '_status_before_trash' ), array( '%d', '%s' ) ); // phpcs:ignore
 
 		return false !== $updated;
 	}
@@ -1244,6 +1254,10 @@ class DigiCommerce_Orders {
 		);
 
 		if ( $deleted ) {
+			// Nothing of the order stays behind: its products, billing details, notes and meta go with it.
+			foreach ( array( $this->table_items, $this->table_billing, $this->table_notes, $this->table_meta ) as $table ) {
+				$wpdb->delete( $table, array( 'order_id' => $order_id ), array( '%d' ) ); // phpcs:ignore
+			}
 			do_action( 'digicommerce_order_deleted', $order_id );
 		}
 
@@ -1439,15 +1453,21 @@ class DigiCommerce_Orders {
 			$where .= $wpdb->prepare( ' AND o.status = %s', $args['status'] );
 		}
 
-		// Search query
+		// Search query: the order number, the name or the email of the buyer.
 		if ( ! empty( $args['s'] ) ) {
 			$search = '%' . $wpdb->esc_like( $args['s'] ) . '%';
 			$where .= $wpdb->prepare(
-				' AND (o.order_number LIKE %s OR b.first_name LIKE %s OR b.last_name LIKE %s)',
+				' AND (o.order_number LIKE %s OR b.first_name LIKE %s OR b.last_name LIKE %s OR b.email LIKE %s OR CONCAT(b.first_name, \' \', b.last_name) LIKE %s)',
+				$search,
+				$search,
 				$search,
 				$search,
 				$search
 			);
+		}
+
+		if ( ! empty( $args['count'] ) ) {
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$this->table_orders} o LEFT JOIN {$this->table_billing} b ON o.id = b.order_id $where" ); // phpcs:ignore
 		}
 
 		// Sanitize orderby and order parameters
@@ -1456,7 +1476,7 @@ class DigiCommerce_Orders {
 		$order_direction = strtoupper( $args['order'] ) === 'ASC' ? 'ASC' : 'DESC';
 
 		// Construct the query with fully prepared SQL
-		$query = $wpdb->prepare( "SELECT o.*, b.first_name, b.last_name FROM {$this->table_orders} o LEFT JOIN {$this->table_billing} b ON o.id = b.order_id $where ORDER BY o." . $orderby_column . " " . $order_direction . " LIMIT %d OFFSET %d", $args['limit'], $args['offset'] ); // phpcs:ignore
+		$query = $wpdb->prepare( "SELECT o.*, b.first_name, b.last_name, b.email, (SELECT i.name FROM {$this->table_items} i WHERE i.order_id = o.id ORDER BY i.id LIMIT 1) AS first_item, (SELECT COUNT(*) FROM {$this->table_items} i WHERE i.order_id = o.id) AS item_count FROM {$this->table_orders} o LEFT JOIN {$this->table_billing} b ON o.id = b.order_id $where ORDER BY o." . $orderby_column . " " . $order_direction . " LIMIT %d OFFSET %d", $args['limit'], $args['offset'] ); // phpcs:ignore
 
 		return $wpdb->get_results( $query, ARRAY_A ); // phpcs:ignore
 	}
@@ -1515,13 +1535,6 @@ class DigiCommerce_Orders {
 		if ( strpos( $hook, 'digi-orders' ) === false ) {
 			return;
 		}
-
-		wp_enqueue_style(
-			'digicommerce-orders-admin',
-			DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/orders-admin.css',
-			array(),
-			DIGICOMMERCE_VERSION
-		);
 
 		wp_enqueue_script(
 			'choices',

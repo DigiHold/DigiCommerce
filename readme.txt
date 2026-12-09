@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -314,6 +314,21 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.3.0 - December 9, 2026 =
+* Updated: Orders, Reports and Import and export now share the look of the settings, with the header of DigiCommerce on each screen.
+* Updated: The list of orders shows the product, the customer, the date with its time, the payment service and the status of each order on one line. The actions on the checked orders show above the list as soon as you check one.
+* Updated: The search of the orders also finds the email of the buyer, and its results come with their own count and pages.
+* Updated: An order opens on its products and totals, with the billing details shown as text until you choose to change them.
+* Updated: Reports shows the revenue of each day as bars, and under each figure the change on the period of the same length just before.
+* Updated: The Customers tab of Reports lists the ten best customers with their email.
+* Updated: The widget of the WordPress dashboard shows the sales of today, this month, last month and all time in the same look.
+* Updated: The page of the Pro features lists them one per line, each with its sentence and a link to how it works.
+* Security: Reports now writes the names and emails of customers as plain text. Before, HTML typed in a name could run in your admin when you opened Reports.
+* Fixed: An order restored from the trash gets back the status it had before, instead of processing.
+* Fixed: Deleting an order for good also deletes its products, billing details, notes and meta, which stayed in the database before.
+* Fixed: After an action on the checked orders, the list stays on the status you were looking at and says what changed.
+* Fixed: Two quick clicks on the tabs of Reports could show the figures of the wrong tab.
 
 = 1.2.3 - December 9, 2026 =
 * Security: A buyer in another EU country pays no VAT only when VIES, the free register of the European Commission, confirms the VAT number exists. Before, a made up number in the right format was enough.

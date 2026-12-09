@@ -62,7 +62,7 @@ You can download your orders and your customers as CSV files that open in Excel,
 
 ## Export
 
-Open DigiCommerce, then Orders, and click Export orders (CSV) or Export customers (CSV) at the top of the list. The orders file follows the status filter you have open, so choose Completed first to export only paid orders.
+Open DigiCommerce, then Orders, click Export at the top of the list and choose Orders as a CSV file or Customers as a CSV file. The orders file follows the status you have open above the list, so open Completed first to export only paid orders.
 
 ## What the files hold
 

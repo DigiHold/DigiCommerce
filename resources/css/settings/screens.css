@@ -1,0 +1,1380 @@
+/**
+ * Every DigiCommerce screen that is not the settings: lists, single entries, reports, import and export.
+ * Uses the tokens of settings.css only. DigiCommerce Pro dresses its own screens with these classes.
+ */
+
+.digicommerce-admin-wrap {
+    --da-select: #f4f3f9;
+    --da-hover: #fafafc;
+}
+
+/* Lists: a panel holding the title, the views and the search, the table, the pages. */
+
+.digicommerce-list {
+    position: relative;
+}
+
+.digicommerce-list > .digicommerce-list-head {
+    margin: 0;
+    padding: 24px var(--da-pad) 0;
+}
+
+.digicommerce-list-head {
+    flex-wrap: wrap;
+
+    h1 {
+        line-height: 1.3;
+    }
+}
+
+.digicommerce-list-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 0 var(--da-pad);
+    border-bottom: 1px solid var(--da-line);
+
+    &:only-child {
+        margin-top: 0;
+    }
+}
+
+.digicommerce-list-views {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+
+    li {
+        margin: 0;
+    }
+
+    a {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-bottom: -1px;
+        padding: 0 0 12px;
+        border-bottom: 2px solid transparent;
+        color: var(--da-muted);
+        font-size: 13.5px;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus {
+            color: var(--da-ink);
+            box-shadow: none;
+        }
+
+        &.is-current {
+            border-bottom-color: var(--da-mark);
+            color: var(--da-ink);
+        }
+
+        span {
+            color: var(--da-muted);
+            font-size: 12.5px;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+}
+
+.digicommerce-list-search {
+    position: relative;
+    flex: 0 0 280px;
+    margin: 0 0 12px;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 11px;
+        width: 15px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E") center / 15px no-repeat;
+        pointer-events: none;
+    }
+
+    .digicommerce-admin-wrap & input[type="search"] {
+        padding-inline-start: 34px;
+    }
+}
+
+.digicommerce-admin-wrap input[type="search"] {
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    background-color: var(--da-panel);
+    border: 1px solid var(--da-field-line);
+    border-radius: var(--da-radius);
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    color: var(--da-ink);
+    font-size: 14px;
+
+    &::placeholder {
+        color: #a3a1b4;
+    }
+
+    &:focus {
+        border-color: var(--da-mark);
+        box-shadow: 0 0 0 3px var(--da-ring);
+        outline: 0;
+    }
+}
+
+/* What acts on the checked entries shows once one is checked. Until the script of the lists runs, the bar
+   stays out of sight; with an older DigiCommerce it shows as the select of WordPress. */
+
+.digicommerce-list-bulk:not(.is-ready) {
+    display: none;
+}
+
+.digicommerce-list-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 10px var(--da-pad);
+    background: var(--da-select);
+    border-bottom: 1px solid var(--da-line);
+
+    .digicommerce-admin-wrap & .digicommerce-link-button {
+        color: var(--da-ink);
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+
+        &.is-danger {
+            color: var(--da-alert);
+        }
+
+        &.is-quiet {
+            margin-inline-start: auto;
+            color: var(--da-muted);
+            font-weight: 400;
+        }
+    }
+
+    select,
+    .button {
+        display: none;
+    }
+}
+
+.digicommerce-list-selected {
+    color: var(--da-ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The table: no box inside the box, a soft line between rows, figures on the right. */
+
+.digicommerce-table-wrap {
+    overflow-x: auto;
+}
+
+.digicommerce-admin-wrap .digicommerce-table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    box-shadow: none;
+    font-size: 13.5px;
+
+    th,
+    thead td {
+        padding: 10px 12px;
+        background: none;
+        border-bottom: 1px solid var(--da-line);
+        color: var(--da-muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        text-align: start;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 13px 12px;
+        background: none;
+        border-bottom: 1px solid var(--da-line-soft);
+        color: var(--da-text);
+        font-size: 13.5px;
+        line-height: 1.45;
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    th:first-child,
+    td:first-child {
+        padding-inline-start: var(--da-pad);
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-inline-end: var(--da-pad);
+    }
+
+    .is-end {
+        text-align: end;
+    }
+
+    .check-column,
+    .is-check {
+        width: 52px;
+        padding-block: 13px;
+        padding-inline-end: 0;
+        vertical-align: middle;
+    }
+
+    input[type="checkbox"] {
+        margin: 0;
+    }
+
+    .is-figure {
+        color: var(--da-ink);
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+        white-space: nowrap;
+    }
+
+    .is-quiet {
+        color: var(--da-muted);
+    }
+
+    .is-second {
+        display: block;
+        margin-top: 2px;
+        overflow: hidden;
+        color: var(--da-muted);
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .is-strike {
+        color: var(--da-muted);
+        text-decoration: line-through;
+    }
+
+    .is-mono {
+        font-family: var(--da-mono);
+        font-size: 12.5px;
+    }
+
+    .is-time {
+        color: var(--da-muted);
+    }
+
+    .is-empty td {
+        padding-block: 40px;
+        color: var(--da-muted);
+        text-align: center;
+    }
+
+    a {
+        text-decoration: none;
+    }
+}
+
+.digicommerce-row-link,
+.digicommerce-admin-wrap .digicommerce-table .digicommerce-row-link {
+    color: var(--da-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+/* A list keeps one line per entry: long cells end with an ellipsis. */
+
+.digicommerce-list .digicommerce-table:not(.is-report) {
+    table-layout: fixed;
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+        background: var(--da-hover);
+    }
+
+    tbody tr.is-selected td,
+    tbody tr.is-selected th {
+        background: var(--da-select);
+    }
+
+    td:not(.check-column):not(.is-check) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .is-wrap {
+        white-space: normal !important;
+    }
+}
+
+/* Column widths of the lists, from the colgroup. */
+
+.digicommerce-table {
+    .is-w-6 { width: 6%; }
+    .is-w-8 { width: 8%; }
+    .is-w-10 { width: 10%; }
+    .is-w-12 { width: 12%; }
+    .is-w-14 { width: 14%; }
+    .is-w-16 { width: 16%; }
+    .is-w-18 { width: 18%; }
+    .is-w-20 { width: 20%; }
+    .is-w-24 { width: 24%; }
+    .is-w-28 { width: 28%; }
+    .is-w-32 { width: 32%; }
+}
+
+/* A status is a word. Only what asks for a look gets weight or colour. */
+
+.digicommerce-status {
+    color: var(--da-ink);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &.is-quiet {
+        color: var(--da-muted);
+        font-weight: 400;
+    }
+
+    &.is-strong {
+        color: var(--da-ink);
+        font-weight: 600;
+    }
+
+    &.is-alert {
+        color: var(--da-alert);
+        font-weight: 500;
+    }
+}
+
+.digicommerce-list-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px var(--da-pad);
+    border-top: 1px solid var(--da-line);
+    color: var(--da-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.digicommerce-list-pages {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .digicommerce-admin-wrap & .digicommerce-button-secondary {
+        justify-content: center;
+        width: 32px;
+        min-height: 32px;
+        padding: 0;
+    }
+
+    [aria-disabled="true"] {
+        color: #c4c3cf;
+        pointer-events: none;
+        box-shadow: none;
+    }
+
+    svg {
+        display: block;
+    }
+}
+
+.digicommerce-list-notice {
+    margin: 16px var(--da-pad) 0;
+}
+
+/* A small menu: the exports of a list. */
+
+.digicommerce-menu {
+    position: relative;
+
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: "";
+            width: 14px;
+            height: 14px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 14px no-repeat;
+        }
+    }
+}
+
+.digicommerce-menu-list {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: 30;
+    margin-top: 6px;
+    padding: 6px;
+    background: var(--da-panel);
+    border: 1px solid var(--da-field-line);
+    border-radius: var(--da-radius);
+    box-shadow: 0 10px 24px rgba(9, 5, 58, 0.1);
+    white-space: nowrap;
+
+    a {
+        display: block;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: var(--da-ink);
+        font-size: 13.5px;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            background: var(--da-ground);
+            box-shadow: none;
+        }
+    }
+}
+
+/* Single entry: a line back to the list, the title and its state, then the content beside a narrow column. */
+
+.digicommerce-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin: 0 0 20px;
+
+    h1 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 14px;
+        margin: 6px 0 0;
+        padding: 0;
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+
+        .digicommerce-status {
+            font-size: 14px;
+            letter-spacing: 0;
+        }
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: var(--da-muted);
+        font-size: 13px;
+    }
+}
+
+.digicommerce-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--da-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+
+    &::before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 4-4 4 4 4'/%3E%3C/svg%3E") center / 14px no-repeat;
+    }
+
+    .digicommerce-admin-wrap &:hover,
+    .digicommerce-admin-wrap &:focus {
+        color: var(--da-ink);
+        box-shadow: none;
+    }
+}
+
+.digicommerce-entry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.digicommerce-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 20px;
+
+    > * {
+        min-width: 0;
+    }
+
+    .digicommerce-sheet {
+        margin: 0;
+    }
+}
+
+.digicommerce-entry-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.digicommerce-entry-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Sections of a panel: a title, then the content. One rule between sections. */
+
+.digicommerce-panel-section {
+    padding: 22px var(--da-pad);
+
+    & + & {
+        border-top: 1px solid var(--da-line);
+    }
+
+    > h2,
+    .digicommerce-panel-title {
+        margin: 0 0 14px;
+        padding: 0;
+        color: var(--da-ink);
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1.35;
+    }
+
+    > .description {
+        margin: -8px 0 14px;
+    }
+
+    &.is-flush {
+        padding-inline: 0;
+
+        > h2,
+        > .digicommerce-panel-title,
+        > .description {
+            padding-inline: var(--da-pad);
+        }
+
+        .digicommerce-table th:first-child,
+        .digicommerce-table td:first-child {
+            padding-inline-start: var(--da-pad);
+        }
+    }
+
+    .digicommerce-entry-side & {
+        padding: 18px 20px;
+
+        > h2,
+        .digicommerce-panel-title {
+            margin-bottom: 12px;
+        }
+    }
+}
+
+.digicommerce-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+
+    h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .is-flush > & {
+        padding-inline: var(--da-pad);
+    }
+}
+
+/* Facts: a name on the left, its value on the right, a soft line between. */
+
+.digicommerce-facts {
+    margin: 0;
+
+    > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 0;
+        border-top: 1px solid var(--da-line-soft);
+
+        &:first-child {
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+    }
+
+    dt {
+        flex: none;
+        color: var(--da-muted);
+        font-size: 13px;
+    }
+
+    dd {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+        color: var(--da-ink);
+        font-size: 13.5px;
+        text-align: end;
+    }
+
+    &.is-wide {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 40px;
+
+        > div:nth-child(2) {
+            padding-top: 0;
+            border-top: 0;
+        }
+    }
+}
+
+/* Fields of an entry: two per line, the label above. */
+
+.digicommerce-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+
+    > p,
+    > div {
+        margin: 0;
+    }
+
+    label,
+    .digicommerce-field-label {
+        display: block;
+        margin: 0 0 6px;
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .is-full {
+        grid-column: 1 / -1;
+    }
+
+    .description {
+        margin-top: 6px;
+    }
+}
+
+.digicommerce-field {
+    margin: 0 0 16px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    label,
+    .digicommerce-field-label {
+        display: block;
+        margin: 0 0 6px;
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .description {
+        margin-top: 6px;
+    }
+}
+
+.digicommerce-entry-save {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+
+    .digicommerce-button {
+        flex: 1;
+    }
+
+    .spinner {
+        display: none;
+        margin: 0;
+
+        &.is-active {
+            display: inline-block;
+        }
+    }
+}
+
+/* Lines of an order and its totals. */
+
+.digicommerce-lines {
+    .digicommerce-line-name {
+        color: var(--da-ink);
+        font-weight: 500;
+    }
+}
+
+.digicommerce-totals {
+    display: grid;
+    justify-content: end;
+    margin: 0;
+    padding: 14px var(--da-pad) 0;
+    border-top: 1px solid var(--da-line);
+
+    > div {
+        display: grid;
+        grid-template-columns: minmax(160px, auto) minmax(110px, auto);
+        gap: 24px;
+        padding: 4px 0;
+    }
+
+    dt {
+        color: var(--da-muted);
+        font-size: 13px;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--da-ink);
+        font-size: 13.5px;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .is-total {
+        margin-top: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--da-line-soft);
+
+        dt,
+        dd {
+            color: var(--da-ink);
+            font-size: 14px;
+            font-weight: 650;
+        }
+    }
+}
+
+/* Notes: what was written, who wrote it and when, then a field to add one. */
+
+.digicommerce-notes {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+
+    li {
+        margin: 0;
+        padding: 10px 0;
+        border-top: 1px solid var(--da-line-soft);
+
+        &:first-child {
+            padding-top: 0;
+            border-top: 0;
+        }
+    }
+
+    p {
+        margin: 0;
+        color: var(--da-ink);
+        font-size: 13.5px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .digicommerce-note-meta {
+        display: block;
+        margin-top: 4px;
+        color: var(--da-muted);
+        font-size: 12px;
+    }
+}
+
+.digicommerce-admin-wrap .digicommerce-panel-section textarea {
+    min-height: 72px;
+}
+
+/* Figures: four numbers on one line, a rule between them. */
+
+.digicommerce-figures {
+    &.is-flat {
+        margin-top: 0;
+    }
+
+    .digicommerce-figure-value {
+        margin: 0;
+        color: var(--da-ink);
+        font-size: 26px;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .digicommerce-figure-name {
+        display: block;
+        margin: 0 0 6px;
+        color: var(--da-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .digicommerce-figure-change {
+        display: block;
+        margin-top: 4px;
+        color: var(--da-muted);
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+
+        &.is-down {
+            color: var(--da-alert);
+        }
+    }
+
+    .is-loading .digicommerce-figure-value {
+        color: #c4c3cf;
+    }
+
+    &.is-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &.is-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Reports: the period on the right of the title, the tabs, the figures, the chart. */
+
+.digicommerce-report-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .digicommerce-admin-wrap & select {
+        width: auto;
+        min-width: 170px;
+    }
+
+    .digicommerce-admin-wrap & input[type="date"] {
+        width: auto;
+    }
+}
+
+.digicommerce-report-body {
+    padding: 0 var(--da-pad) var(--da-pad);
+
+    .digicommerce-figures {
+        margin-top: 0;
+        border-top: 0;
+    }
+}
+
+.digicommerce-report-section {
+    margin-top: 28px;
+
+    > h2 {
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .digicommerce-table th:first-child,
+    .digicommerce-table td:first-child {
+        padding-inline-start: 0;
+    }
+
+    .digicommerce-table th:last-child,
+    .digicommerce-table td:last-child {
+        padding-inline-end: 0;
+    }
+
+    /* The name takes the room, each figure a narrow column close to the next. */
+    .digicommerce-table th:not(:first-child),
+    .digicommerce-table td:not(:first-child) {
+        width: 15%;
+    }
+}
+
+.digicommerce-chart {
+    position: relative;
+    height: 300px;
+}
+
+.digicommerce-report-message {
+    padding: 40px 0;
+    color: var(--da-muted);
+    text-align: center;
+}
+
+.digicommerce-report-body[aria-busy="true"] {
+    .digicommerce-figure-value,
+    .digicommerce-chart,
+    .digicommerce-table {
+        opacity: 0.45;
+        transition: opacity 0.15s ease;
+    }
+}
+
+/* Features of DigiCommerce Pro, shown while it is not installed. */
+
+.digicommerce-addons {
+    .digicommerce-addon-name {
+        margin: 0 0 2px;
+        color: var(--da-ink);
+        font-size: 14px;
+        font-weight: 600;
+    }
+}
+
+/* Import and export. */
+
+.digicommerce-checks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 10px 32px;
+    margin: 0;
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--da-ink);
+        font-size: 13.5px;
+    }
+
+    input[type="checkbox"] {
+        margin: 0;
+    }
+
+    .is-all {
+        grid-column: 1 / -1;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--da-line-soft);
+        font-weight: 600;
+    }
+}
+
+.digicommerce-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--da-ground);
+    border: 1px solid var(--da-line);
+    border-radius: var(--da-radius);
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+
+    &.dragover {
+        background: var(--da-accent-soft);
+        border-color: var(--da-accent);
+    }
+
+    .digicommerce-file-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--da-muted);
+        font-size: 13.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &.has-file .digicommerce-file-name {
+        color: var(--da-ink);
+        font-weight: 500;
+    }
+
+    .digicommerce-file-size {
+        color: var(--da-muted);
+        font-size: 12.5px;
+    }
+}
+
+.digicommerce-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#file-preview:not(.active) {
+    .file-name,
+    .file-size {
+        display: none;
+    }
+}
+
+#file-preview.active {
+    color: var(--da-ink);
+    font-weight: 500;
+
+    .digicommerce-file-empty {
+        display: none;
+    }
+
+    .file-size {
+        margin-inline-start: 8px;
+        font-weight: 400;
+    }
+}
+
+#dropzone-area:not(:has(#file-preview.active)) .file-remove {
+    display: none;
+}
+
+.digicommerce-file {
+    cursor: pointer;
+}
+
+.digicommerce-file-options {
+    margin-top: 16px;
+}
+
+/* Dialogs of import and export: they sit outside the screen, so they carry their own colours. */
+
+#digi-import-export-modals-container {
+    .digi-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(9, 5, 58, 0.32);
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        font-family: "Inter DCM", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+        &.active {
+            opacity: 1;
+        }
+
+        &.closing {
+            opacity: 0;
+        }
+    }
+
+    .digi-modal-content {
+        width: 100%;
+        max-width: 420px;
+        padding: 22px 24px 20px;
+        background: #fff;
+        border: 1px solid #e4e4ea;
+        border-radius: 12px;
+        box-shadow: 0 20px 48px rgba(9, 5, 58, 0.18);
+        color: #3b3856;
+        outline: 0;
+    }
+
+    .digi-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .digi-modal-title {
+        color: #09053a;
+        font-size: 16px;
+        font-weight: 650;
+    }
+
+    .digi-modal-close {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        color: #67647c;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover {
+            background: #f2f2f6;
+            color: #09053a;
+        }
+    }
+
+    .digi-modal-body p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .digi-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .digi-btn {
+        min-height: 36px;
+        padding: 0 16px;
+        border: 1px solid #d2d1dc;
+        border-radius: 8px;
+        background: #fff;
+        color: #09053a;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            background: #fafafc;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #09053a;
+            outline-offset: 2px;
+        }
+    }
+
+    .digi-btn-primary {
+        background: #ccb161;
+        border-color: #ccb161;
+        font-weight: 600;
+
+        &:hover {
+            background: #bfa24a;
+            border-color: #bfa24a;
+        }
+    }
+}
+
+/* Narrow screens. */
+
+@media (max-width: 1100px) {
+    .digicommerce-entry {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 960px) {
+    .digicommerce-checks {
+        grid-template-columns: repeat(2, minmax(0, max-content));
+    }
+
+    .digicommerce-figures.is-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 782px) {
+    .digicommerce-list > .digicommerce-list-head,
+    .digicommerce-list-bulk,
+    .digicommerce-list-foot {
+        padding-inline: 16px;
+    }
+
+    .digicommerce-list > .digicommerce-list-head {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .digicommerce-list-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 0;
+        border-bottom: 0;
+
+        .digicommerce-list-views {
+            padding: 0 16px;
+            border-bottom: 1px solid var(--da-line);
+            mask-image: linear-gradient(to right, #000 85%, transparent);
+        }
+
+        .digicommerce-list-search {
+            flex: none;
+            margin: 0 16px 8px;
+        }
+    }
+
+    .digicommerce-list-notice {
+        margin-inline: 16px;
+    }
+
+    .digicommerce-admin-wrap .digicommerce-table .is-hide-phone {
+        display: none;
+    }
+
+    .digicommerce-admin-wrap .digicommerce-table.is-report {
+        th,
+        td {
+            padding-inline: 6px;
+        }
+
+        th:first-child,
+        td:first-child {
+            padding-inline-start: 0;
+        }
+    }
+
+    /* Each entry becomes a block: the check, the first cell and the last cell on the first line, the rest below. */
+    .digicommerce-list .digicommerce-table:not(.is-report) {
+        display: block;
+        table-layout: auto;
+
+        colgroup,
+        thead,
+        tfoot {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: 24px minmax(0, 1fr) auto;
+            gap: 3px 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--da-line-soft);
+        }
+
+        tbody tr:last-child {
+            border-bottom: 0;
+        }
+
+        td,
+        th {
+            display: block;
+            width: auto;
+            padding: 0 !important;
+            border: 0;
+            text-align: start;
+        }
+
+        .check-column,
+        .is-check {
+            grid-column: 1;
+            grid-row: 1 / span 4;
+        }
+
+        .check-column + td,
+        .is-check + td {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        td:last-child:not(.check-column) {
+            grid-column: 3;
+            grid-row: 1;
+            text-align: end;
+        }
+
+        td:not(.check-column):not(.is-check):not(:last-child):not(.check-column + td):not(.is-check + td) {
+            grid-column: 2 / span 2;
+            color: var(--da-muted);
+            font-size: 12.5px;
+        }
+
+        .is-hide-phone {
+            display: none !important;
+        }
+
+        tbody tr:hover td {
+            background: none;
+        }
+
+        tr.is-empty {
+            display: block;
+        }
+
+        tr.is-empty td,
+        tr.is-empty td:only-child {
+            padding: 32px 0 !important;
+            text-align: center;
+        }
+    }
+
+    .digicommerce-panel-section {
+        padding: 20px 18px;
+
+        &.is-flush > h2,
+        &.is-flush > .digicommerce-panel-title,
+        &.is-flush > .description {
+            padding-inline: 18px;
+        }
+    }
+
+    .digicommerce-fields,
+    .digicommerce-facts.is-wide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .digicommerce-facts.is-wide > div:nth-child(2) {
+        padding-top: 8px;
+        border-top: 1px solid var(--da-line-soft);
+    }
+
+    .digicommerce-totals {
+        padding-inline: 18px;
+    }
+
+    .digicommerce-report-body {
+        padding: 0 18px 22px;
+    }
+
+    .digicommerce-chart {
+        height: 240px;
+    }
+
+    .digicommerce-checks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .digicommerce-figures.is-3,
+    .digicommerce-figures.is-2 {
+        grid-template-columns: minmax(0, 1fr);
+
+        > div + div {
+            padding-inline-start: 0;
+            border-inline-start: 0;
+            border-top: 1px solid var(--da-line);
+        }
+    }
+}

@@ -78,7 +78,7 @@ class DigiCommerce_Dashboard_Widget {
 	public function add_dashboard_widget() {
 		wp_add_dashboard_widget(
 			'digicommerce_dashboard_sales',
-			esc_html__( 'DigiCommerce Sales Summary', 'digicommerce' ),
+			esc_html__( 'DigiCommerce sales', 'digicommerce' ),
 			array( $this, 'render_dashboard_widget' )
 		);
 
@@ -247,72 +247,32 @@ class DigiCommerce_Dashboard_Widget {
 		$last_month_stats = $this->get_stats( 'last_month' );
 		$all_time_stats   = $this->get_stats( 'all_time' );
 		?>
+		<?php
+		$periods = array(
+			array( __( 'Today', 'digicommerce' ), $today_stats ),
+			array( __( 'This month', 'digicommerce' ), $month_stats ),
+			array( __( 'Last month', 'digicommerce' ), $last_month_stats ),
+			array( __( 'All time', 'digicommerce' ), $all_time_stats ),
+		);
+		?>
 		<div class="digicommerce-dashboard">
-			<div class="digicommerce-blocks">
-				<!-- Current month -->
-				<div class="digicommerce-element digicommerce-current-month">
-					<h3><?php esc_html_e( 'Current Month', 'digicommerce' ); ?></h3>
-					<hr>
-					<div class="stats">
-						<div class="earnings">
-							<?php esc_html_e( 'Earnings', 'digicommerce' ); ?>
-							<span class="price"><?php echo wp_kses_post( $this->format_price( $month_stats['earnings'] ) ); ?></span>
-						</div>
-						<div class="sales">
-							<?php esc_html_e( 'Sales', 'digicommerce' ); ?>
-							<span><?php echo esc_html( $month_stats['sales'] ); ?></span>
-						</div>
+			<dl class="digicommerce-widget-figures">
+				<?php foreach ( $periods as $period ) : ?>
+					<div>
+						<dt><?php echo esc_html( $period[0] ); ?></dt>
+						<dd>
+							<strong><?php echo wp_kses_post( $this->format_price( $period[1]['earnings'] ) ); ?></strong>
+							<span>
+								<?php
+								/* translators: %s: number of sales */
+								echo esc_html( sprintf( _n( '%s sale', '%s sales', (int) $period[1]['sales'], 'digicommerce' ), number_format_i18n( (int) $period[1]['sales'] ) ) );
+								?>
+							</span>
+						</dd>
 					</div>
-				</div>
-
-				<!-- Today -->
-				<div class="digicommerce-element digicommerce-today">
-					<h3><?php esc_html_e( 'Today', 'digicommerce' ); ?></h3>
-					<hr>
-					<div class="stats">
-						<div class="earnings">
-							<?php esc_html_e( 'Earnings', 'digicommerce' ); ?>
-							<span class="price"><?php echo wp_kses_post( $this->format_price( $today_stats['earnings'] ) ); ?></span>
-						</div>
-						<div class="sales">
-							<?php esc_html_e( 'Sales', 'digicommerce' ); ?>
-							<span><?php echo esc_html( $today_stats['sales'] ); ?></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- Last month -->
-				<div class="digicommerce-element digicommerce-last-month">
-					<h3><?php esc_html_e( 'Last Month', 'digicommerce' ); ?></h3>
-					<hr>
-					<div class="stats">
-						<div class="earnings">
-							<?php esc_html_e( 'Earnings', 'digicommerce' ); ?>
-							<span class="price"><?php echo wp_kses_post( $this->format_price( $last_month_stats['earnings'] ) ); ?></span>
-						</div>
-						<div class="sales">
-							<?php esc_html_e( 'Sales', 'digicommerce' ); ?>
-							<span><?php echo esc_html( $last_month_stats['sales'] ); ?></span>
-						</div>
-					</div>
-				</div>
-
-				<!-- All time -->
-				<div class="digicommerce-element digicommerce-total">
-					<h3><?php esc_html_e( 'All Time', 'digicommerce' ); ?></h3>
-					<hr>
-					<div class="stats">
-						<div class="earnings">
-							<?php esc_html_e( 'Earnings', 'digicommerce' ); ?>
-							<span class="price"><?php echo wp_kses_post( $this->format_price( $all_time_stats['earnings'] ) ); ?></span>
-						</div>
-						<div class="sales">
-							<?php esc_html_e( 'Sales', 'digicommerce' ); ?>
-							<span><?php echo esc_html( $all_time_stats['sales'] ); ?></span>
-						</div>
-					</div>
-				</div>
-			</div>
+				<?php endforeach; ?>
+			</dl>
+			<p class="digicommerce-widget-link"><a href="<?php echo esc_url( admin_url( 'admin.php?page=digicommerce-reports' ) ); ?>"><?php esc_html_e( 'Open the reports', 'digicommerce' ); ?></a></p>
 		</div>
 		<?php
 	}

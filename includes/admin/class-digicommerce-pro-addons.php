@@ -45,10 +45,10 @@ class DigiCommerce_Pro_Addons {
 	public function add_addons_menu() {
 		add_submenu_page(
 			'digicommerce-settings',
-			esc_html__( 'Pro Addons', 'digicommerce' ),
+			esc_html__( 'Pro features', 'digicommerce' ),
 			sprintf(
 				'<span class="digi-pro-menu-item">%s %s</span>',
-				esc_html__( 'Pro Addons', 'digicommerce' ),
+				esc_html__( 'Pro features', 'digicommerce' ),
 				'<span class="digi-pro-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="12" height="12" fill="currentColor"><path d="m2.8373 20.9773c-.6083-3.954-1.2166-7.9079-1.8249-11.8619-.1349-.8765.8624-1.4743 1.5718-.9422 1.8952 1.4214 3.7903 2.8427 5.6855 4.2641.624.468 1.513.3157 1.9456-.3333l4.7333-7.1c.5002-.7503 1.6026-.7503 2.1028 0l4.7333 7.1c.4326.649 1.3216.8012 1.9456.3333 1.8952-1.4214 3.7903-2.8427 5.6855-4.2641.7094-.5321 1.7067.0657 1.5719.9422-.6083 3.954-1.2166 7.9079-1.8249 11.8619z"></path><path d="m27.7902 27.5586h-23.5804c-.758 0-1.3725-.6145-1.3725-1.3725v-3.015h26.3255v3.015c-.0001.758-.6146 1.3725-1.3726 1.3725z"></path></svg></span>',
 			),
 			'manage_options',
@@ -63,16 +63,6 @@ class DigiCommerce_Pro_Addons {
 	 * @param string $hook The current admin page.
 	 */
 	public function enqueue_scripts( $hook ) {
-		// Enqueue the admin CSS
-		if ( 'digicommerce_page_digicommerce-addons' === $hook ) {
-			wp_enqueue_style(
-				'digicommerce-admin',
-				DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/admin.css',
-				array(),
-				DIGICOMMERCE_VERSION
-			);
-		}
-
 		// Enqueue this style everywhere
 		wp_enqueue_style(
 			'digicommerce-pro-addons',
@@ -119,13 +109,13 @@ class DigiCommerce_Pro_Addons {
 				'path'        => 'M0 64C0 28.7 28.7 0 64 0L352 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64l-149.3 0-81.1 60.8c-4.8 3.6-11.3 4.2-16.8 1.5s-8.8-8.2-8.8-14.3l0-48-32 0c-35.3 0-64-28.7-64-64L0 64zM256 352l96 0c53 0 96-43 96-96l0-128 128 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64l-32 0 0 48c0 6.1-3.4 11.6-8.8 14.3s-11.9 2.1-16.8-1.5L437.3 448 320 448c-35.3 0-64-28.7-64-64l0-32zM228 56c0-11-9-20-20-20s-20 9-20 20l0 14c-7.6 1.7-15.2 4.4-22.2 8.5c-13.9 8.3-25.9 22.8-25.8 43.9c.1 20.3 12 33.1 24.7 40.7c11 6.6 24.7 10.8 35.6 14l1.7 .5c12.6 3.8 21.8 6.8 28 10.7c5.1 3.2 5.8 5.4 5.9 8.2c.1 5-1.8 8-5.9 10.5c-5 3.1-12.9 5-21.4 4.7c-11.1-.4-21.5-3.9-35.1-8.5c-2.3-.8-4.7-1.6-7.2-2.4c-10.5-3.5-21.8 2.2-25.3 12.6s2.2 21.8 12.6 25.3c1.9 .6 4 1.3 6.1 2.1c0 0 0 0 0 0s0 0 0 0c8.3 2.9 17.9 6.2 28.2 8.4l0 14.6c0 11 9 20 20 20s20-9 20-20l0-13.8c8-1.7 16-4.5 23.2-9c14.3-8.9 25.1-24.1 24.8-45c-.3-20.3-11.7-33.4-24.6-41.6c-11.5-7.2-25.9-11.6-37.1-15l-.7-.2c-12.8-3.9-21.9-6.7-28.3-10.5c-5.2-3.1-5.3-4.9-5.3-6.7c0-3.7 1.4-6.5 6.2-9.3c5.4-3.2 13.6-5.1 21.5-5c9.6 .1 20.2 2.2 31.2 5.2c10.7 2.8 21.6-3.5 24.5-14.2s-3.5-21.6-14.2-24.5c-6.5-1.7-13.7-3.4-21.1-4.7L228 56z',
 			),
 			'abandoned-cart' => array(
-				'title'       => esc_html__( 'Abandoned Cart', 'digicommerce' ),
+				'title'       => esc_html__( 'Abandoned carts', 'digicommerce' ),
 				'description' => esc_html__( 'Emails that bring back customers who left the checkout before paying.', 'digicommerce' ),
 				'viewbox'     => '0 0 640 512',
 				'path'        => 'M0 24C0 10.7 10.7 0 24 0L69.5 0c22 0 41.5 12.8 50.6 32l411 0c26.3 0 45.5 25 38.6 50.4L538.8 197.2c-13.7-3.4-28.1-5.2-42.8-5.2c-68.4 0-127.7 39-156.8 96l-168.5 0 5.4 28.5c2.2 11.3 12.1 19.5 23.6 19.5l123.2 0c-1.9 10.4-2.9 21.1-2.9 32c0 5.4 .2 10.7 .7 16l-121 0c-34.6 0-64.3-24.6-70.7-58.5L77.4 54.5c-.7-3.8-4-6.5-7.9-6.5L24 48C10.7 48 0 37.3 0 24zM128 464a48 48 0 1 1 96 0 48 48 0 1 1 -96 0zM496 224a144 144 0 1 1 0 288 144 144 0 1 1 0-288zm59.3 107.3c6.2-6.2 6.2-16.4 0-22.6s-16.4-6.2-22.6 0L496 345.4l-36.7-36.7c-6.2-6.2-16.4-6.2-22.6 0s-6.2 16.4 0 22.6L473.4 368l-36.7 36.7c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L496 390.6l36.7 36.7c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6L518.6 368l36.7-36.7z',
 			),
 			'side-cart'       => array(
-				'title'       => esc_html__( 'Side Cart', 'digicommerce' ),
+				'title'       => esc_html__( 'Side cart', 'digicommerce' ),
 				'description' => esc_html__( 'A panel with the cart that opens on any page, so customers check out without leaving it.', 'digicommerce' ),
 				'viewbox'     => '0 0 640 512',
 				'path'        => 'M243.1 2.7c11.8 6.1 16.3 20.6 10.2 32.4L171.7 192l232.6 0L322.7 35.1c-6.1-11.8-1.5-26.3 10.2-32.4s26.2-1.5 32.4 10.2L458.4 192l85.6 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L492.1 463.5C485 492 459.4 512 430 512L146 512c-29.4 0-55-20-62.1-48.5L32 256c-17.7 0-32-14.3-32-32s14.3-32 32-32l85.6 0L210.7 12.9c6.1-11.8 20.6-16.3 32.4-10.2zM144 296a24 24 0 1 0 0-48 24 24 0 1 0 0 48zm312-24a24 24 0 1 0 -48 0 24 24 0 1 0 48 0z',
@@ -149,65 +139,47 @@ class DigiCommerce_Pro_Addons {
 				'path'        => 'M180.4 203c-.7 22.7 10.6 32.7 10.9 39.1a8.2 8.2 0 0 1 -4.1 6.3l-12.8 9a10.7 10.7 0 0 1 -5.6 1.9c-.4 0-8.2 1.8-20.5-25.6a78.6 78.6 0 0 1 -62.6 29.5c-16.3 .9-60.4-9.2-58.1-56.2-1.6-38.3 34.1-62.1 70.9-60.1 7.1 0 21.6 .4 47 6.3v-15.6c2.7-26.5-14.7-47-44.8-43.9-2.4 0-19.4-.5-45.8 10.1-7.4 3.4-8.3 2.8-10.8 2.8-7.4 0-4.4-21.5-2.9-24.2 5.2-6.4 35.9-18.4 65.9-18.2a76.9 76.9 0 0 1 55.7 17.3 70.3 70.3 0 0 1 17.7 52.4l0 69.3zM94 235.4c32.4-.5 46.2-20 49.3-30.5 2.5-10.1 2.1-16.4 2.1-27.4-9.7-2.3-23.6-4.9-39.6-4.9-15.2-1.1-42.8 5.6-41.7 32.3-1.2 16.8 11.1 31.4 30 30.5zm170.9 23.1c-7.9 .7-11.5-4.9-12.7-10.4l-49.8-164.7c-1-2.8-1.6-5.7-1.9-8.6a4.6 4.6 0 0 1 3.9-5.3c.2 0-2.1 0 22.3 0 8.8-.9 11.6 6 12.6 10.4l35.7 140.8 33.2-140.8c.5-3.2 2.9-11.1 12.8-10.2h17.2c2.2-.2 11.1-.5 12.7 10.4l33.4 142.6L421 80.1c.5-2.2 2.7-11.4 12.7-10.4h19.7c.9-.1 6.2-.8 5.3 8.6-.4 1.9 3.4-10.7-52.8 169.9-1.2 5.5-4.8 11.1-12.7 10.4h-18.7c-10.9 1.2-12.5-9.7-12.7-10.8L328.7 110.7l-32.8 137c-.2 1.1-1.7 11.9-12.7 10.8h-18.3zm273.5 5.6c-5.9 0-33.9-.3-57.4-12.3a12.8 12.8 0 0 1 -7.8-11.9v-10.8c0-8.5 6.2-6.9 8.8-5.9 10 4.1 16.5 7.1 28.8 9.6 36.7 7.5 52.8-2.3 56.7-4.5 13.2-7.8 14.2-25.7 5.3-35-10.5-8.8-15.5-9.1-53.1-21-4.6-1.3-43.7-13.6-43.8-52.4-.6-28.2 25.1-56.2 69.5-56 12.7 0 46.4 4.1 55.6 15.6 1.4 2.1 2 4.6 1.9 7v10.1c0 4.4-1.6 6.7-4.9 6.7-7.7-.9-21.4-11.2-49.2-10.8-6.9-.4-39.9 .9-38.4 25-.4 19 26.6 26.1 29.7 26.9 36.5 11 48.7 12.8 63.1 29.6 17.1 22.3 7.9 48.3 4.4 55.4-19.1 37.5-68.4 34.4-69.3 34.4zm40.2 104.9c-70 51.7-171.7 79.3-258.5 79.3A469.1 469.1 0 0 1 2.8 327.5c-6.5-5.9-.8-14 7.2-9.5a637.4 637.4 0 0 0 316.9 84.1 630.2 630.2 0 0 0 241.6-49.6c11.8-5 21.8 7.8 10.1 16.4zm29.2-33.3c-9-11.5-59.3-5.4-81.8-2.7-6.8 .8-7.9-5.1-1.8-9.5 40.1-28.2 105.9-20.1 113.4-10.6 7.6 9.5-2.1 75.4-39.6 106.9-5.8 4.9-11.3 2.3-8.7-4.1 8.4-21.3 27.4-68.5 18.4-80z',
 			),
 			'mailing-lists'   => array(
-				'title'       => esc_html__( 'Mailing Lists', 'digicommerce' ),
+				'title'       => esc_html__( 'Mailing lists', 'digicommerce' ),
 				'description' => esc_html__( 'A box on the checkout adds customers to Mailchimp, Brevo and six other services.', 'digicommerce' ),
 				'viewbox'     => '0 0 512 512',
 				'path'        => 'M512 448l0 64-64 0L64 512 0 512l0-64L0 244.8l4.1 2.9L246.7 421l9.3 6.6 9.3-6.6L507.9 247.7l4.1-2.9L512 448zm0-256l0 13.5-22.7 16.2L416 274.1l0-74.1 0-56 0-24 0-24-32 0-16 0-90.7 0-42.7 0L144 96l-16 0L96 96l0 24 0 24 0 56 0 74.1L22.7 221.7 0 205.5 0 192l48-36 0-60 0-48 48 0 96 0L256 0l64 48 96 0 48 0 0 48 0 60 48 36zM176 160l160 0 16 0 0 32-16 0-160 0-16 0 0-32 16 0zm0 64l160 0 16 0 0 32-16 0-160 0-16 0 0-32 16 0z',
 			),
 			'social-login'   => array(
-				'title'       => esc_html__( 'Social Login', 'digicommerce' ),
+				'title'       => esc_html__( 'Social login', 'digicommerce' ),
 				'description' => esc_html__( 'Customers log in with their Google, Facebook, LinkedIn, GitHub, Discord or Amazon account.', 'digicommerce' ),
 				'viewbox'     => '0 0 512 512',
 				'path'        => 'M352 96l64 0c17.7 0 32 14.3 32 32l0 256c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0c53 0 96-43 96-96l0-256c0-53-43-96-96-96l-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32zm-9.4 182.6c12.5-12.5 12.5-32.8 0-45.3l-128-128c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L242.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l210.7 0-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l128-128z',
 			),
 		);
+
+		$bundle = 'https://digihold.me/pricing/?utm_source=WordPress&utm_medium=addons-page&utm_campaign=digi';
 		?>
 		<div class="wrap digicommerce-admin-wrap">
 			<?php require DIGICOMMERCE_PLUGIN_DIR . 'admin/views/partials/header.php'; ?>
-			<div class="digicommerce digicommerce-legacy">
-			<!-- Header -->
-			
-
-			<!-- Addons Grid -->
-			<div class="flex flex-col gap-8 m-5 ltr:ml-0 rtl:mr-0">
-				<!-- Tab Description -->
-				<div class="digicommerce-tab-description">
-					<?php
-					printf(
-						/* translators: %s: link to the DigiBundle */
-						esc_html__( 'Each feature below comes with DigiCommerce Pro, in the %s.', 'digicommerce' ),
-						'<a href="https://digihold.me/pricing/?utm_source=WordPress&amp;utm_medium=addons-page&amp;utm_campaign=digi" target="_blank" rel="noopener noreferrer" class="digi__link">' . esc_html__( 'DigiBundle', 'digicommerce' ) . '</a>'
-					);
-					?>
+			<div class="digicommerce-sheet">
+				<div class="digicommerce-panel-section">
+					<div class="digicommerce-list-head">
+						<div>
+							<h1><?php esc_html_e( 'DigiCommerce Pro', 'digicommerce' ); ?></h1>
+							<p><?php esc_html_e( 'Each feature below comes with DigiCommerce Pro, in the DigiBundle.', 'digicommerce' ); ?></p>
+						</div>
+						<a class="digicommerce-button" href="<?php echo esc_url( $bundle ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See the DigiBundle', 'digicommerce' ); ?></a>
+					</div>
 				</div>
-
-				<div class="blocs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 4xl:grid-cols-5 gap-8 w-full">
-					<?php
-					foreach ( $blocs as $id => $bloc ) :
-						?>
-						<div class="flex flex-col items-center border border-solid border-gray-200 rounded-md overflow-hidden">
-							<div class="flex flex-col items-center gap-4 p-8">
-								<div class="flex items-center justify-center w-24 h-24 bg-light-blue rounded-full p-4">
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="<?php echo esc_attr( $bloc['viewbox'] ); ?>" class="fill-dark-blue w-10"><path d="<?php echo esc_attr( $bloc['path'] ); ?>"/></svg>
-								</div>
-								<div class="flex flex-col items-center justify-center gap-2 text-center">
-									<p class="title text-base font-bold"><?php echo esc_html( $bloc['title'] ); ?></p>
+				<section class="digicommerce-panel-section">
+					<ul class="digicommerce-todo digicommerce-addons">
+						<?php foreach ( $blocs as $id => $bloc ) : ?>
+							<li>
+								<div>
+									<p class="digicommerce-addon-name"><?php echo esc_html( $bloc['title'] ); ?></p>
 									<p class="description"><?php echo esc_html( $bloc['description'] ); ?></p>
 								</div>
-							</div>
-							<div class="mt-auto w-full">
-								<a class="digi__button" href="https://digihold.me/wordpress-ecommerce-plugin/<?php echo esc_attr( 's3' === $id ? 'amazon-s3' : $id ); ?>/?utm_source=WordPress&amp;utm_medium=addons-page&amp;utm_campaign=digi" target="_blank" rel="noopener noreferrer" class="default-transition">
-									<span class="text"><?php esc_html_e( 'How it works', 'digicommerce' ); ?></span>
-									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="12" height="12" class="fill-dark-blue default-transition"><path d="M11.2 2.8a.8.8 0 00-1.3 1L12.6 7h-11a.8.8 0 100 1.7h11L10 12a.8.8 0 101.3 1L15 8.6a.8.8 0 000-1.2l-3.8-4.5z"/></svg>
-								</a>
-							</div>
-						</div>
-						<?php
-					endforeach;
-					?>
-				</div>
+								<a class="digicommerce-button-secondary" href="<?php echo esc_url( 'https://digihold.me/wordpress-ecommerce-plugin/' . ( 's3' === $id ? 'amazon-s3' : $id ) . '/?utm_source=WordPress&utm_medium=addons-page&utm_campaign=digi' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'How it works', 'digicommerce' ); ?></a>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</section>
 			</div>
-		</div>
 		</div>
 		<?php
 	}

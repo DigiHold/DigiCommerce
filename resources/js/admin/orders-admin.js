@@ -18,4 +18,22 @@ document.addEventListener('DOMContentLoaded', function() {
             searchResultLimit: -1,
         });
     });
+
+    // Billing details read as text; the fields open on demand and are saved with the order.
+    const billingEdit = document.getElementById('digicommerce-billing-edit');
+    if (billingEdit) {
+        billingEdit.addEventListener('click', function() {
+            document.getElementById('digicommerce-billing-fields').hidden = false;
+            const view = document.getElementById('digicommerce-billing-view');
+            if (view) {
+                view.hidden = true;
+            }
+            billingEdit.hidden = true;
+            billingEdit.setAttribute('aria-expanded', 'true');
+            const first = document.getElementById('billing_first_name');
+            if (first) {
+                first.focus();
+            }
+        });
+    }
 });

@@ -67,15 +67,18 @@ class DigiCommerce_Import_Export {
 		?>
 		<div class="wrap digicommerce-admin-wrap">
 			<?php require DIGICOMMERCE_PLUGIN_DIR . 'admin/views/partials/header.php'; ?>
-			<div class="digicommerce digicommerce-legacy">
 			<?php $this->show_import_notices(); ?>
-	
-			<div class="flex flex-col bg-white box-border p-6 rounded-md m-5 ltr:ml-0 rtl:mr-0">
-				<h1 class="text-2xl font-bold m-0 mb-4"><?php esc_html_e('Import/Export', 'digicommerce'); ?></h1>
-            	<p class="mb-8"><?php esc_html_e('Import and export your DigiCommerce settings, products, and data.', 'digicommerce'); ?></p>
+			<div class="digicommerce-sheet">
+				<div class="digicommerce-panel-section">
+					<div class="digicommerce-list-head">
+						<div>
+							<h1><?php esc_html_e( 'Import and export', 'digicommerce' ); ?></h1>
+							<p><?php esc_html_e( 'Move the settings and the content of DigiCommerce from one site to another with one file.', 'digicommerce' ); ?></p>
+						</div>
+					</div>
+				</div>
 				<?php $this->render_import_export_content(); ?>
 			</div>
-		</div>
 		</div>
 		<?php
 	}
@@ -91,7 +94,7 @@ class DigiCommerce_Import_Export {
 			$import_results = get_transient( 'digicommerce_import_results' );
 			if ( $import_results ) {
 				if ( isset( $import_results['success'] ) && $import_results['success'] ) {
-					$message = esc_html__( 'Import completed successfully!', 'digicommerce' );
+					$message = esc_html__( 'The file is imported.', 'digicommerce' );
 					
 					// Add details about what was imported
 					$imported_items = array();
@@ -116,7 +119,7 @@ class DigiCommerce_Import_Export {
 					}
 					
 					if ( ! empty( $imported_items ) ) {
-						$message .= ' ' . esc_html__( 'Imported:', 'digicommerce' ) . ' ' . implode( ', ', $imported_items );
+						$message .= ' ' . esc_html__( 'It held:', 'digicommerce' ) . ' ' . implode( ', ', $imported_items ) . '.';
 					}
 					
 					add_settings_error(
@@ -154,142 +157,51 @@ class DigiCommerce_Import_Export {
 		}
 		?>
 
-		<!-- Export Section -->
-		<div class="section">
-			<div class="section-header">
-				<h2 class="section-title"><?php esc_html_e('Export', 'digicommerce'); ?></h2>
-			</div>
-			<div class="section-content">
-				<div class="card">
-					<div class="card-header">
-						<h3 class="card-title"><?php esc_html_e('Export DigiCommerce Data', 'digicommerce'); ?></h3>
-						<p class="card-description"><?php esc_html_e('Select which data you want to export:', 'digicommerce'); ?></p>
-					</div>
-					
-					<form id="digicommerce-export-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-						<input type="hidden" name="action" value="digicommerce_export">
-						<?php wp_nonce_field('digicommerce_export', 'digicommerce_export_nonce'); ?>
-
-						<div class="checkbox-group">
-							<label class="checkbox-item checkbox-parent">
-								<input type="checkbox" name="export_all" id="export-all" value="1">
-								<span><?php esc_html_e('Export All', 'digicommerce'); ?></span>
-							</label>
-							
-							<div class="checkbox-children">
-								<label class="checkbox-item">
-									<input type="checkbox" name="export_settings" id="export-settings" value="1" checked>
-									<span><?php esc_html_e('Settings', 'digicommerce'); ?></span>
-								</label>
-								
-								<label class="checkbox-item">
-									<input type="checkbox" name="export_products" id="export-products" value="1">
-									<span><?php esc_html_e('Products', 'digicommerce'); ?></span>
-								</label>
-								
-								<label class="checkbox-item">
-									<input type="checkbox" name="export_bookings" id="export-bookings" value="1">
-									<span><?php esc_html_e('Bookings', 'digicommerce'); ?></span>
-								</label>
-								
-								<label class="checkbox-item">
-									<input type="checkbox" name="export_programs" id="export-programs" value="1">
-									<span><?php esc_html_e('Programs', 'digicommerce'); ?></span>
-								</label>
-								
-								<label class="checkbox-item">
-									<input type="checkbox" name="export_affiliates" id="export-affiliates" value="1">
-									<span><?php esc_html_e('Affiliates', 'digicommerce'); ?></span>
-								</label>
-							</div>
-						</div>
-						
-						<div class="button-container">
-							<button type="submit" name="digicommerce_export_submit" class="btn btn-primary">
-								<span><?php esc_html_e('Export', 'digicommerce'); ?></span>
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" width="18" height="18" fill="currentColor">
-									<path d="M16 480c-8.8 0-16-7.2-16-16s7.2-16 16-16l352 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L16 480zM203.3 379.3c-6.2 6.2-16.4 6.2-22.6 0l-128-128c-6.2-6.2-6.2-16.4 0-22.6s16.4-6.2 22.6 0L176 329.4 176 224l0-176c0-8.8 7.2-16 16-16s16 7.2 16 16l0 176 0 105.4L308.7 228.7c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6l-128 128z"></path>
-								</svg>
-							</button>
-						</div>
-					</form>
+		<section class="digicommerce-panel-section">
+			<h2><?php esc_html_e( 'Export', 'digicommerce' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'Choose what goes in the file. It downloads as JSON, ready to import on another site.', 'digicommerce' ); ?></p>
+			<form id="digicommerce-export-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="digicommerce_export">
+				<?php wp_nonce_field( 'digicommerce_export', 'digicommerce_export_nonce' ); ?>
+				<div class="digicommerce-checks">
+					<label class="is-all"><input type="checkbox" name="export_all" id="export-all" value="1"> <?php esc_html_e( 'Everything', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="export_settings" id="export-settings" value="1" checked> <?php esc_html_e( 'Settings', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="export_products" id="export-products" value="1"> <?php esc_html_e( 'Products', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="export_bookings" id="export-bookings" value="1"> <?php esc_html_e( 'Bookings', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="export_programs" id="export-programs" value="1"> <?php esc_html_e( 'Programs', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="export_affiliates" id="export-affiliates" value="1"> <?php esc_html_e( 'Affiliates', 'digicommerce' ); ?></label>
 				</div>
-			</div>
-		</div>
-		
-		<!-- Import Section -->
-		<div class="section">
-			<div class="section-header">
-				<h2 class="section-title"><?php esc_html_e('Import', 'digicommerce'); ?></h2>
-			</div>
-			<div class="section-content">
-				<div class="card">
-					<div class="card-header">
-						<h3 class="card-title"><?php esc_html_e('Import DigiCommerce Data', 'digicommerce'); ?></h3>
-						<p class="card-description"><?php esc_html_e('Upload a DigiCommerce JSON file to import data:', 'digicommerce'); ?></p>
-					</div>
-					
-					<form id="digicommerce-import-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" enctype="multipart/form-data">
-						<input type="hidden" name="action" value="digicommerce_import">
-						<?php wp_nonce_field('digicommerce_import', 'digicommerce_import_nonce'); ?>
-
-						<div class="dropzone" id="dropzone-area">
-							<div class="dropzone-icon">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-									<path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clip-rule="evenodd" />
-								</svg>
-							</div>
-							<div class="dropzone-text">
-								<span><?php esc_html_e('Drag and drop or', 'digicommerce'); ?></span>
-								<label for="import-file" class="dropzone-browse"><?php esc_html_e('browse', 'digicommerce'); ?></label>
-								<input id="import-file" name="import_file" type="file" accept=".json" class="sr-only" required>
-							</div>
-						</div>
-						
-						<div class="file-preview" id="file-preview">
-							<div class="file-icon">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" width="24" height="24" fill="currentColor">
-									<path d="M0 64C0 28.7 28.7 0 64 0H224V128c0 17.7 14.3 32 32 32H384V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V64zm384 64H256V0L384 128z"/>
-								</svg>
-							</div>
-							<div class="file-info">
-								<div class="file-name">filename.json</div>
-								<div class="file-size">12.5 KB</div>
-							</div>
-							<div class="file-remove">
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-									<path d="M6 18L18 6M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-								</svg>
-							</div>
-						</div>
-						
-						<div class="import-options">
-							<h4 class="import-options-title"><?php esc_html_e('Import Options:', 'digicommerce'); ?></h4>
-							<div class="checkbox-group">
-								<label class="checkbox-item">
-									<input type="checkbox" name="import_settings_overwrite" id="import-settings-overwrite" value="1">
-									<span><?php esc_html_e('Overwrite existing settings', 'digicommerce'); ?></span>
-								</label>
-								
-								<label class="checkbox-item">
-									<input type="checkbox" name="import_license" id="import-license" value="1" checked>
-									<span><?php esc_html_e('Import license (if available)', 'digicommerce'); ?></span>
-								</label>
-							</div>
-						</div>
-						
-						<div class="button-container">
-							<button type="submit" name="digicommerce_import_submit" class="btn btn-primary">
-								<span><?php esc_html_e('Import', 'digicommerce'); ?></span>
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" width="18" height="18" fill="currentColor">
-									<path d="M203.3 36.7c-6.2-6.2-16.4-6.2-22.6 0l-128 128c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0L176 86.6 176 192l0 176c0 8.8 7.2 16 16 16s16-7.2 16-16l0-176 0-105.4L308.7 187.3c6.2 6.2 16.4 6.2 22.6 0s6.2-16.4 0-22.6l-128-128zM16 448c-8.8 0-16 7.2-16 16s7.2 16 16 16l352 0c8.8 0 16-7.2 16-16s-7.2-16-16-16L16 448z"></path>
-								</svg>
-							</button>
-						</div>
-					</form>
+				<div class="digicommerce-panel-actions">
+					<button type="submit" name="digicommerce_export_submit" class="digicommerce-button"><?php esc_html_e( 'Download the file', 'digicommerce' ); ?></button>
 				</div>
-			</div>
-		</div>
+			</form>
+		</section>
+
+		<section class="digicommerce-panel-section">
+			<h2><?php esc_html_e( 'Import', 'digicommerce' ); ?></h2>
+			<p class="description"><?php esc_html_e( 'A JSON file exported from DigiCommerce. Drop it on the field or choose it.', 'digicommerce' ); ?></p>
+			<form id="digicommerce-import-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+				<input type="hidden" name="action" value="digicommerce_import">
+				<?php wp_nonce_field( 'digicommerce_import', 'digicommerce_import_nonce' ); ?>
+				<div class="digicommerce-file" id="dropzone-area">
+					<label for="import-file" class="digicommerce-button-secondary"><?php esc_html_e( 'Choose a file', 'digicommerce' ); ?></label>
+					<input id="import-file" name="import_file" type="file" accept=".json,application/json" class="screen-reader-text">
+					<div class="digicommerce-file-name" id="file-preview">
+						<span class="digicommerce-file-empty"><?php esc_html_e( 'No file chosen', 'digicommerce' ); ?></span>
+						<span class="file-name"></span>
+						<span class="file-size digicommerce-file-size"></span>
+					</div>
+					<button type="button" class="digicommerce-link-button file-remove"><?php esc_html_e( 'Remove', 'digicommerce' ); ?></button>
+				</div>
+				<div class="digicommerce-checks digicommerce-file-options">
+					<label><input type="checkbox" name="import_settings_overwrite" id="import-settings-overwrite" value="1"> <?php esc_html_e( 'Replace the settings of this site', 'digicommerce' ); ?></label>
+					<label><input type="checkbox" name="import_license" id="import-license" value="1" checked> <?php esc_html_e( 'Import the license key when the file holds one', 'digicommerce' ); ?></label>
+				</div>
+				<div class="digicommerce-panel-actions">
+					<button type="submit" name="digicommerce_import_submit" class="digicommerce-button"><?php esc_html_e( 'Import the file', 'digicommerce' ); ?></button>
+				</div>
+			</form>
+		</section>
 		<?php
 	}
 
@@ -2407,13 +2319,6 @@ class DigiCommerce_Import_Export {
 			return;
 		}
 
-		wp_enqueue_style(
-			'digicommerce-import-export',
-			DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/import-export.css',
-			array(),
-			DIGICOMMERCE_VERSION
-		);
-
 		wp_enqueue_script(
 			'digicommerce-import-export',
 			DIGICOMMERCE_PLUGIN_URL . 'assets/js/admin/import-export.js',
@@ -2427,9 +2332,15 @@ class DigiCommerce_Import_Export {
 			'digicommerce-import-export',
 			'digiCommerceImportExport',
 			array(
-				'selectAll' => esc_html__( 'Select All', 'digicommerce' ),
-				'deselectAll' => esc_html__( 'Deselect All', 'digicommerce' ),
-				'confirmImport' => esc_html__( 'Are you sure you want to import this file? This may overwrite existing data.', 'digicommerce' ),
+				'confirmImport'   => esc_html__( 'Import this file? What it holds can replace the data of this site.', 'digicommerce' ),
+				'selectOneOption' => esc_html__( 'Choose at least one thing to export.', 'digicommerce' ),
+				'selectFile'      => esc_html__( 'Choose a file to import first.', 'digicommerce' ),
+				'jsonFileOnly'    => esc_html__( 'This file is not a JSON file exported from DigiCommerce.', 'digicommerce' ),
+				'notice'          => esc_html__( 'Import and export', 'digicommerce' ),
+				'confirmTitle'    => esc_html__( 'Import the file', 'digicommerce' ),
+				'ok'              => esc_html__( 'OK', 'digicommerce' ),
+				'cancel'          => esc_html__( 'Cancel', 'digicommerce' ),
+				'confirm'         => esc_html__( 'Import', 'digicommerce' ),
 			)
 		);
 	}

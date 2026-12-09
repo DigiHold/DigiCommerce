@@ -29,6 +29,11 @@ if ( defined( 'DIGICOMMERCE_PRO_VERSION' ) ) {
  * @param array $screens Page slug => label.
  */
 $screens = apply_filters( 'digicommerce_header_screens', $screens );
+
+// A screen of DigiCommerce Pro not linked above shows as the current tab at the end.
+if ( '' !== $current_page && ! isset( $screens[ $current_page ] ) ) {
+	$screens[ $current_page ] = wp_strip_all_tags( get_admin_page_title() );
+}
 ?>
 
 <header class="digicommerce-header">

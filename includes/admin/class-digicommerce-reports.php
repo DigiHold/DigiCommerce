@@ -98,14 +98,6 @@ class DigiCommerce_Reports {
 			true
 		);
 
-		// Enqueue our reports styles
-		wp_enqueue_style(
-			'digicommerce-reports',
-			DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/reports.css',
-			array(),
-			DIGICOMMERCE_VERSION
-		);
-
 		// Localize script
 		wp_localize_script(
 			'digicommerce-reports',
@@ -116,42 +108,56 @@ class DigiCommerce_Reports {
 				'currency'          => DigiCommerce()->get_option( 'currency', 'USD' ),
 				'currency_position' => DigiCommerce()->get_option( 'currency_position', 'left' ),
 				'countries'         => DigiCommerce()->get_countries(),
+				'locale'            => str_replace( '_', '-', get_user_locale() ),
+				'money'             => array(
+					'symbol'   => DigiCommerce_Product::instance()->get_currency_symbol( DigiCommerce()->get_option( 'currency', 'USD' ) ),
+					'position' => DigiCommerce()->get_option( 'currency_position', 'left' ),
+					'thousand' => DigiCommerce()->get_option( 'thousand_sep', ',' ),
+					'decimal'  => DigiCommerce()->get_option( 'decimal_sep', '.' ),
+					'decimals' => (int) DigiCommerce()->get_option( 'num_decimals', '2' ),
+				),
 				'i18n'              => array(
 					'revenue'              => esc_html__( 'Revenue', 'digicommerce' ),
-					'sales'                => esc_html__( 'Sales', 'digicommerce' ),
-					'orders'               => esc_html__( 'Orders', 'digicommerce' ),
-					'customers'            => esc_html__( 'Customers', 'digicommerce' ),
-					'loading'              => esc_html__( 'Loading...', 'digicommerce' ),
-					'error_loading'        => esc_html__( 'Error loading report data. Please try again.', 'digicommerce' ),
+					'loading'              => esc_html__( 'Loading', 'digicommerce' ),
+					'error_loading'        => esc_html__( 'The report did not load. Try again in a moment.', 'digicommerce' ),
 					'product'              => esc_html__( 'Product', 'digicommerce' ),
 					'orders_header'        => esc_html__( 'Orders', 'digicommerce' ),
 					'revenue_header'       => esc_html__( 'Revenue', 'digicommerce' ),
 					'country'              => esc_html__( 'Country', 'digicommerce' ),
-					'vat_rate'             => esc_html__( 'VAT Rate', 'digicommerce' ),
-					'vat_amount'           => esc_html__( 'VAT Amount', 'digicommerce' ),
-					'total_amount'         => esc_html__( 'Total Amount', 'digicommerce' ),
+					'vat_rate'             => esc_html__( 'VAT rate', 'digicommerce' ),
+					'vat_amount'           => esc_html__( 'VAT', 'digicommerce' ),
+					'total_amount'         => esc_html__( 'Total', 'digicommerce' ),
 					'customer'             => esc_html__( 'Customer', 'digicommerce' ),
-					'total_spent'          => esc_html__( 'Total Spent', 'digicommerce' ),
-					'last_order'           => esc_html__( 'Last Order', 'digicommerce' ),
-					'customer_lifetime'    => esc_html__( 'Customer Lifetime Value', 'digicommerce' ),
-					'avg_lifetime'         => esc_html__( 'Average Lifetime Value', 'digicommerce' ),
-					'max_lifetime'         => esc_html__( 'Maximum Lifetime Value', 'digicommerce' ),
-					'coupon_code'          => esc_html__( 'Coupon Code', 'digicommerce' ),
-					'usage_count'          => esc_html__( 'Usage Count', 'digicommerce' ),
-					'total_discount'       => esc_html__( 'Total Discount', 'digicommerce' ),
+					'total_spent'          => esc_html__( 'Spent', 'digicommerce' ),
+					'last_order'           => esc_html__( 'Last order', 'digicommerce' ),
+					'top_customers'        => esc_html__( 'Ten best customers', 'digicommerce' ),
+					'previous_none'        => esc_html__( 'Nothing in the period before', 'digicommerce' ),
+					/* translators: %s: change in percent, with its sign */
+					'previous_change'      => esc_html__( '%s on the period before', 'digicommerce' ),
+					'previous_same'        => esc_html__( 'Same as the period before', 'digicommerce' ),
+					'top_products'         => esc_html__( 'Products sold', 'digicommerce' ),
+					'vat_by_country'       => esc_html__( 'VAT by country', 'digicommerce' ),
+					'avg_lifetime'         => esc_html__( 'Average spent per customer', 'digicommerce' ),
+					'max_lifetime'         => esc_html__( 'Most spent by one customer', 'digicommerce' ),
+					'coupon_code'          => esc_html__( 'Coupon', 'digicommerce' ),
+					'coupons_used'         => esc_html__( 'Coupons used', 'digicommerce' ),
+					'usage_count'          => esc_html__( 'Uses', 'digicommerce' ),
+					'total_discount'       => esc_html__( 'Discount given', 'digicommerce' ),
 					'subscription_status'  => esc_html__( 'Status', 'digicommerce' ),
 					'subscription_count'   => esc_html__( 'Subscriptions', 'digicommerce' ),
-					'mrr'                  => esc_html__( 'Monthly Recurring Revenue', 'digicommerce' ),
-					'churn_rate'           => esc_html__( 'Churn Rate', 'digicommerce' ),
-					'no_data'              => esc_html__( 'No data available', 'digicommerce' ),
-					'active_subscriptions' => esc_html__( 'Active Subscriptions', 'digicommerce' ),
-					'total_abandoned'      => esc_html__( 'Total Abandoned', 'digicommerce' ),
-					'total_recovered'      => esc_html__( 'Total Recovered', 'digicommerce' ),
-					'recovery_rate'        => esc_html__( 'Recovery Rate', 'digicommerce' ),
-					'customer_email'       => esc_html__( 'Customer Email', 'digicommerce' ),
-					'recovered_date'       => esc_html__( 'Recovery Date', 'digicommerce' ),
-					'order_id'             => esc_html__( 'Order ID', 'digicommerce' ),
-					'coupon_used'          => esc_html__( 'Coupon Used', 'digicommerce' ),
+					'by_status'            => esc_html__( 'Subscriptions by status', 'digicommerce' ),
+					'mrr'                  => esc_html__( 'Monthly recurring revenue', 'digicommerce' ),
+					'churn_rate'           => esc_html__( 'Churn rate', 'digicommerce' ),
+					'no_data'              => esc_html__( 'Nothing in this period.', 'digicommerce' ),
+					'active_subscriptions' => esc_html__( 'Active', 'digicommerce' ),
+					'total_abandoned'      => esc_html__( 'Carts left', 'digicommerce' ),
+					'total_recovered'      => esc_html__( 'Carts recovered', 'digicommerce' ),
+					'recovery_rate'        => esc_html__( 'Recovery rate', 'digicommerce' ),
+					'recovered_carts'      => esc_html__( 'Recovered carts', 'digicommerce' ),
+					'customer_email'       => esc_html__( 'Email', 'digicommerce' ),
+					'recovered_date'       => esc_html__( 'Recovered on', 'digicommerce' ),
+					'order_id'             => esc_html__( 'Order', 'digicommerce' ),
+					'coupon_used'          => esc_html__( 'Coupon', 'digicommerce' ),
 				),
 			)
 		);
@@ -285,7 +291,7 @@ class DigiCommerce_Reports {
 
 		$dates = $this->get_date_range( $range, $start_date, $end_date );
 		$data  = array(
-			'top_customers'  => $this->get_top_customers( -1, $dates['start'], $dates['end'] ),
+			'top_customers'  => $this->get_top_customers( 10, $dates['start'], $dates['end'] ),
 			'lifetime_value' => $this->get_customer_lifetime_value( $dates['start'], $dates['end'] ),
 		);
 
@@ -449,12 +455,18 @@ class DigiCommerce_Reports {
 		// Get chart data
 		$chart_data = $this->get_chart_data( $dates['start'], $dates['end'] );
 
+		// The same length of time just before, for the comparison under each figure.
+		$start_time = strtotime( $dates['start'] );
+		$length     = max( 0, strtotime( $dates['end'] ) - $start_time );
+		$previous   = $this->get_period_data( gmdate( 'Y-m-d H:i:s', $start_time - 1 - $length ), gmdate( 'Y-m-d H:i:s', $start_time - 1 ) );
+
 		return array(
-			'revenue' => $current_data['revenue'],
-			'net'     => $current_data['net'],
-			'orders'  => $current_data['orders'],
-			'average' => $current_data['average'],
-			'chart'   => $chart_data,
+			'revenue'  => $current_data['revenue'],
+			'net'      => $current_data['net'],
+			'orders'   => $current_data['orders'],
+			'average'  => $current_data['average'],
+			'chart'    => $chart_data,
+			'previous' => $previous,
 		);
 	}
 
@@ -626,6 +638,7 @@ class DigiCommerce_Reports {
 		$query = "SELECT 
 			o.user_id,
 			u.display_name as name,
+			u.user_email as email,
 			COUNT(*) as orders,
 			SUM(o.total) as total_spent,
 			MAX(o.date_created) as last_order
@@ -637,7 +650,7 @@ class DigiCommerce_Reports {
 			$query .= $wpdb->prepare( ' AND o.date_created BETWEEN %s AND %s', $start_date, $end_date );
 		}
 
-		$query .= ' GROUP BY o.user_id, u.display_name
+		$query .= ' GROUP BY o.user_id, u.display_name, u.user_email
 					ORDER BY total_spent DESC';
 
 		if ( $limit > 0 ) {
@@ -918,92 +931,92 @@ class DigiCommerce_Reports {
 
 			// Add Abandoned Cart tab if enabled
 			if ( DigiCommerce()->get_option( 'enable_abandoned_cart', false ) ) {
-				$tabs['abandoned_cart'] = esc_html__( 'Abandoned Cart', 'digicommerce' );
+				$tabs['abandoned_cart'] = esc_html__( 'Abandoned carts', 'digicommerce' );
 			}
 		}
 
 		// Allow filtering of tabs
 		$tabs = apply_filters( 'digicommerce_report_tabs', $tabs );
 
+		if ( ! isset( $tabs[ $current_tab ] ) ) {
+			$current_tab = 'overview';
+		}
+
+		$ranges = array(
+			'today'        => esc_html__( 'Today', 'digicommerce' ),
+			'yesterday'    => esc_html__( 'Yesterday', 'digicommerce' ),
+			'this_week'    => esc_html__( 'This week', 'digicommerce' ),
+			'last_week'    => esc_html__( 'Last week', 'digicommerce' ),
+			'this_month'   => esc_html__( 'This month', 'digicommerce' ),
+			'last_month'   => esc_html__( 'Last month', 'digicommerce' ),
+			'this_quarter' => esc_html__( 'This quarter', 'digicommerce' ),
+			'last_quarter' => esc_html__( 'Last quarter', 'digicommerce' ),
+			'this_year'    => esc_html__( 'This year', 'digicommerce' ),
+			'last_year'    => esc_html__( 'Last year', 'digicommerce' ),
+			'custom'       => esc_html__( 'Dates of my choice', 'digicommerce' ),
+		);
+
+		$figures = array(
+			'revenue' => esc_html__( 'Gross revenue', 'digicommerce' ),
+			'net'     => esc_html__( 'Net revenue', 'digicommerce' ),
+			'orders'  => esc_html__( 'Orders', 'digicommerce' ),
+			'average' => esc_html__( 'Average order', 'digicommerce' ),
+		);
 		?>
 		<div class="wrap digicommerce-admin-wrap">
 			<?php require DIGICOMMERCE_PLUGIN_DIR . 'admin/views/partials/header.php'; ?>
-			<div class="digicommerce digicommerce-legacy">
-			<div class="flex flex-col 2xl:grid 2xl:grid-cols-12 m-5 ltr:ml-0 rtl:mr-0">
-				<!-- Left sidebar with tabs -->
-				<div class="digicommerce-tabs 2xl:col-span-2">
-					<?php foreach ( $tabs as $tab_id => $tab_label ) : ?>
-						<a href="#" data-tab="<?php echo esc_attr( $tab_id ); ?>" 
-							class="digicommerce-tab cursor-pointer flex justify-start w-full no-underline text-dark-blue hover:text-dark-blue bg-light-blue hover:bg-[#f2f5ff] select-none text-center box-border p-4 text-medium border-0 border-b border-solid border-[rgba(0,0,0,0.05)] first:2xl:rounded-[.375rem_0_0] last:2xl:rounded-[0_0_0_.375rem] last:border-b-0 default-transition <?php echo esc_attr( $current_tab === $tab_id ? 'active' : '' ); ?>">
-							<?php echo esc_html( $tab_label ); ?>
-						</a>
-					<?php endforeach; ?>
+
+			<div class="digicommerce-sheet digicommerce-list digicommerce-report">
+				<div class="digicommerce-list-head">
+					<h1><?php esc_html_e( 'Reports', 'digicommerce' ); ?></h1>
+					<div class="digicommerce-report-period">
+						<label class="screen-reader-text" for="digicommerce-report-range"><?php esc_html_e( 'Period', 'digicommerce' ); ?></label>
+						<select id="digicommerce-report-range" class="digi-date-range">
+							<?php foreach ( $ranges as $range_id => $range_label ) : ?>
+								<option value="<?php echo esc_attr( $range_id ); ?>" <?php selected( 'this_month', $range_id ); ?>><?php echo esc_html( $range_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<span class="custom-date-range digicommerce-report-period" hidden>
+							<label class="screen-reader-text" for="digicommerce-report-start"><?php esc_html_e( 'First day', 'digicommerce' ); ?></label>
+							<input type="date" id="digicommerce-report-start" class="start-date">
+							<label class="screen-reader-text" for="digicommerce-report-end"><?php esc_html_e( 'Last day', 'digicommerce' ); ?></label>
+							<input type="date" id="digicommerce-report-end" class="end-date">
+							<button type="button" class="digicommerce-button-secondary apply-custom-range"><?php esc_html_e( 'Show', 'digicommerce' ); ?></button>
+						</span>
+					</div>
 				</div>
 
-				<!-- Main content area -->
-				<div class="flex flex-col gap-12 bg-white box-border p-6 2xl:rounded-[0_.375rem_.375rem_0] 2xl:col-span-10">
-					<!-- Date Range Selector -->
-					<div class="date-range-selector flex flex-wrap gap-4 items-center">
-						<select class="digi-date-range">
-							<option value="today"><?php esc_html_e( 'Today', 'digicommerce' ); ?></option>
-							<option value="yesterday"><?php esc_html_e( 'Yesterday', 'digicommerce' ); ?></option>
-							<option value="this_week"><?php esc_html_e( 'This Week', 'digicommerce' ); ?></option>
-							<option value="last_week"><?php esc_html_e( 'Last Week', 'digicommerce' ); ?></option>
-							<option value="this_month" selected><?php esc_html_e( 'This Month', 'digicommerce' ); ?></option>
-							<option value="last_month"><?php esc_html_e( 'Last Month', 'digicommerce' ); ?></option>
-							<option value="this_quarter"><?php esc_html_e( 'This Quarter', 'digicommerce' ); ?></option>
-							<option value="last_quarter"><?php esc_html_e( 'Last Quarter', 'digicommerce' ); ?></option>
-							<option value="this_year"><?php esc_html_e( 'This Year', 'digicommerce' ); ?></option>
-							<option value="last_year"><?php esc_html_e( 'Last Year', 'digicommerce' ); ?></option>
-							<option value="custom"><?php esc_html_e( 'Custom', 'digicommerce' ); ?></option>
-						</select>
+				<div class="digicommerce-list-bar">
+					<ul class="digicommerce-list-views" role="tablist">
+						<?php foreach ( $tabs as $tab_id => $tab_label ) : ?>
+							<li role="presentation">
+								<a href="<?php echo esc_url( add_query_arg( 'tab', $tab_id, admin_url( 'admin.php?page=digicommerce-reports' ) ) ); ?>" data-tab="<?php echo esc_attr( $tab_id ); ?>" role="tab" aria-selected="<?php echo $current_tab === $tab_id ? 'true' : 'false'; ?>" class="digicommerce-tab<?php echo $current_tab === $tab_id ? ' is-current' : ''; ?>"><?php echo esc_html( $tab_label ); ?></a>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
 
-						<div class="custom-date-range masked">
-							<input type="date" class="start-date" />
-							<input type="date" class="end-date" />
-							<button type="button" class="apply-custom-range flex items-center justify-center gap-2 bg-dark-blue hover:bg-[#6c698a] text-white hover:text-white py-2 px-4 rounded default-transition">
-								<?php esc_html_e( 'Apply', 'digicommerce' ); ?>
-							</button>
-						</div>
+				<div class="digicommerce-report-body" aria-live="polite">
+					<div class="digicommerce-figures stats-overview"<?php echo 'overview' === $current_tab ? '' : ' hidden'; ?>>
+						<?php foreach ( $figures as $figure_id => $figure_label ) : ?>
+							<div>
+								<span class="digicommerce-figure-name"><?php echo esc_html( $figure_label ); ?></span>
+								<p class="digicommerce-figure-value <?php echo esc_attr( $figure_id ); ?>-amount">&nbsp;</p>
+								<span class="digicommerce-figure-change" data-figure="<?php echo esc_attr( $figure_id ); ?>">&nbsp;</span>
+							</div>
+						<?php endforeach; ?>
 					</div>
 
-					<!-- Stats Cards -->
-					<div class="stats-overview grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-						<!-- Gross Revenue -->
-						<div class="stat-card bg-light-blue p-4 rounded-lg">
-							<h3 class="text-dark-blue mb-2"><?php esc_html_e( 'Gross Revenue', 'digicommerce' ); ?></h3>
-							<p class="text-2xl font-bold revenue-amount">0</p>
+					<section class="digicommerce-report-section charts-container"<?php echo 'overview' === $current_tab ? '' : ' hidden'; ?>>
+						<h2><?php esc_html_e( 'Revenue by day', 'digicommerce' ); ?></h2>
+						<div class="digicommerce-chart">
+							<canvas id="revenueChart" role="img" aria-label="<?php esc_attr_e( 'Revenue of the period, day by day', 'digicommerce' ); ?>"></canvas>
 						</div>
+					</section>
 
-						<!-- Net Revenue -->
-						<div class="stat-card bg-light-blue p-4 rounded-lg">
-							<h3 class="text-dark-blue mb-2"><?php esc_html_e( 'Net Revenue', 'digicommerce' ); ?></h3>
-							<p class="text-2xl font-bold net-amount">0</p>
-						</div>
-
-						<!-- Orders -->
-						<div class="stat-card bg-light-blue p-4 rounded-lg">
-							<h3 class="text-dark-blue mb-2"><?php esc_html_e( 'Orders', 'digicommerce' ); ?></h3>
-							<p class="text-2xl font-bold orders-amount">0</p>
-						</div>
-
-						<!-- Average Order Value -->
-						<div class="stat-card bg-light-blue p-4 rounded-lg">
-							<h3 class="text-dark-blue mb-2"><?php esc_html_e( 'Average Order', 'digicommerce' ); ?></h3>
-							<p class="text-2xl font-bold average-amount">0</p>
-						</div>
-					</div>
-
-					<!-- Charts -->
-					<div class="charts-container" style="height: 400px;">
-						<canvas id="revenueChart"></canvas>
-					</div>
-
-					<!-- Tab specific content will be loaded here via AJAX -->
 					<div class="tab-content"></div>
 				</div>
 			</div>
-		</div>
 		</div>
 		<?php
 	}
