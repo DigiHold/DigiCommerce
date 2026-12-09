@@ -273,34 +273,43 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 							! function_exists( 'amt_has_disabled_gutenberg' );
 
 			foreach ( $pages as $slug => $page_data ) {
-				$page_exists = get_page_by_path( $slug );
+				$translated_title = wp_strip_all_tags( $page_data['title'] );
+				$translated_slug  = sanitize_title( $translated_title );
 
-				if ( ! $page_exists ) {
-					$translated_title = wp_strip_all_tags( $page_data['title'] );
-					$translated_slug  = sanitize_title( $translated_title );
-
-					// Format the content based on whether Gutenberg is active
-					if ( $use_gutenberg ) {
-						// Create content with Gutenberg shortcode block
-						$post_content = '<!-- wp:shortcode -->' . $page_data['content'] . '<!-- /wp:shortcode -->';
-					} else {
-						// Create content with regular shortcode
-						$post_content = $page_data['content'];
+				// A page of an earlier install, kept when the plugin was deleted, serves again, at its English or translated address.
+				foreach ( array_unique( array( $slug, $translated_slug ) ) as $path ) {
+					$page_exists = get_page_by_path( $path );
+					if ( $page_exists && false !== strpos( (string) $page_exists->post_content, rtrim( $page_data['content'], ']' ) ) ) {
+						if ( ! $this->get_option( $page_data['option_name'] ) ) {
+							$this->set_option( $page_data['option_name'], $page_exists->ID );
+						}
+						continue 2;
 					}
+				}
 
-					$page_id = wp_insert_post(
-						array(
-							'post_title'   => $translated_title,
-							'post_content' => wp_kses_post( $post_content ),
-							'post_status'  => 'publish',
-							'post_type'    => 'page',
-							'post_name'    => $translated_slug,
-						)
-					);
+				// Another plugin's page with the same address stays; WordPress gives ours a numbered address.
 
-					if ( ! is_wp_error( $page_id ) ) {
-						$this->set_option( $page_data['option_name'], $page_id );
-					}
+				// Format the content based on whether Gutenberg is active
+				if ( $use_gutenberg ) {
+					// Create content with Gutenberg shortcode block
+					$post_content = '<!-- wp:shortcode -->' . $page_data['content'] . '<!-- /wp:shortcode -->';
+				} else {
+					// Create content with regular shortcode
+					$post_content = $page_data['content'];
+				}
+
+				$page_id = wp_insert_post(
+					array(
+						'post_title'   => $translated_title,
+						'post_content' => wp_kses_post( $post_content ),
+						'post_status'  => 'publish',
+						'post_type'    => 'page',
+						'post_name'    => $translated_slug,
+					)
+				);
+
+				if ( ! is_wp_error( $page_id ) ) {
+					$this->set_option( $page_data['option_name'], $page_id );
 				}
 			}
 		}
