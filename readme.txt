@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -315,12 +315,13 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 
 == Changelog ==
 
-= 1.2.2 - December 9, 2026 =
+= 1.2.3 - December 9, 2026 =
 * Security: A buyer in another EU country pays no VAT only when VIES, the free register of the European Commission, confirms the VAT number exists. Before, a made up number in the right format was enough.
 * Added: The checkout checks the VAT number while the buyer fills in the rest of the form, and says under the field whether it's verified, so the payment almost never waits for it.
 * Added: When VIES doesn't answer within 10 seconds, VAT is charged and the buyer can type the number again to retry.
 * Added: The answer of VIES is saved in each order sold without VAT, as proof for your tax records, with the consultation number of VIES when your own VAT number is set in the General tab.
 * Fixed: Greek VAT numbers, which start with EL, are now accepted.
+* Fixed: The label of the VAT number field stays above the number once it's typed.
 
 = 1.2.1 - December 9, 2026 =
 * Updated: A subscription order now records what the buyer paid that day, which is nothing during a free trial, and the subscription keeps the price it renews at.

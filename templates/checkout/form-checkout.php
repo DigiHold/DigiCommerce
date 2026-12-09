@@ -272,7 +272,7 @@ if ( ! $minimal_style ) {
 										</label>
 									</div>
 									<span class="text-sm text-gray-500" id="vat_number_description">
-										⚠️ <?php esc_html_e( 'EU format: starts with your country code, no spaces.', 'digicommerce' ); ?>
+										<?php esc_html_e( 'EU format: starts with your country code, no spaces.', 'digicommerce' ); ?>
 									</span>
 								</div>
 

@@ -140,7 +140,8 @@ class VATCalculator {
             note.id = 'vat_number_status';
             note.className = 'text-sm m-0 mt-1';
             note.setAttribute('role', 'status');
-            this.vatNumberInput.insertAdjacentElement('afterend', note);
+            // After the field box, so the label keeps sitting right after its input and still floats.
+            (this.vatNumberInput.parentElement || this.vatNumberInput).insertAdjacentElement('afterend', note);
         }
         const texts = {
             pending: digicommerceVars.i18n.vat_checking,
