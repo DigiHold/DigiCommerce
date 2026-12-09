@@ -1039,7 +1039,7 @@ class DigiCommerce_Product_Metaboxes {
 							$decoded_files = json_decode( stripslashes( $variation['files'] ), true );
 							if ( json_last_error() === JSON_ERROR_NONE && is_array( $decoded_files ) ) {
 								foreach ( $decoded_files as $file ) {
-									if ( ! empty( $file['file'] ) && false === strpos( (string) $file['file'], '..' ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
+									if ( ! empty( $file['file'] ) && ! preg_match( '#(^|/)\.\.(/|$)#', wp_normalize_path( (string) $file['file'] ) ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
 										$files[] = array(
 											'id'       => $file['id'] ?? uniqid(),
 											'name'     => sanitize_text_field( $file['name'] ?? '' ),
@@ -1089,7 +1089,7 @@ class DigiCommerce_Product_Metaboxes {
 					$files = array();
 					foreach ( $decoded_files as $file ) {
 						// A stored path never leaves the files folder.
-						if ( ! empty( $file['file'] ) && false === strpos( (string) $file['file'], '..' ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
+						if ( ! empty( $file['file'] ) && ! preg_match( '#(^|/)\.\.(/|$)#', wp_normalize_path( (string) $file['file'] ) ) && 0 !== strpos( (string) $file['file'], '/' ) ) {
 							$files[] = array(
 								'id'       => $file['id'] ?? uniqid(),
 								'name'     => sanitize_text_field( $file['name'] ?? '' ),

@@ -124,6 +124,7 @@ class DigiCommerce_Emails {
 		// A link to choose the password, never the password itself in an email.
 		$user             = get_user_by( 'email', $user_email );
 		$key              = $user ? get_password_reset_key( $user ) : '';
+		$reset_page       = get_permalink( DigiCommerce()->get_option( 'reset_password_page_id' ) );
 		$set_password_url = ( $user && ! is_wp_error( $key ) ) ? add_query_arg(
 			array(
 				'action'  => 'rp',
@@ -131,7 +132,8 @@ class DigiCommerce_Emails {
 				'login'   => rawurlencode( $user->user_login ),
 				'expires' => time() + DAY_IN_SECONDS,
 			),
-			get_permalink( DigiCommerce()->get_option( 'reset_password_page_id' ) )
+			// Without the shop's reset page, the WordPress one takes the same key.
+			$reset_page ? $reset_page : network_site_url( 'wp-login.php', 'login' )
 		) : '';
 
 		ob_start();

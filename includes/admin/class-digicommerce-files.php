@@ -7,6 +7,12 @@ defined( 'ABSPATH' ) || exit;
  * Handles secure file uploads, downloads, and management for digital products
  */
 class DigiCommerce_Files {
+
+	/**
+	 * Full downloads a link sent by email serves before the buyer signs in to the account instead.
+	 */
+	const EMAIL_LINK_USES = 5;
+
 	/**
 	 * Singleton instance
 	 *
@@ -248,6 +254,16 @@ Options -Indexes
 	}
 
 	/**
+	 * Whether this request continues a download already started (a Range that does not begin at the first byte).
+	 *
+	 * @return bool
+	 */
+	private function is_continuation() {
+		$range = isset( $_SERVER['HTTP_RANGE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ) : '';
+		return (bool) preg_match( '/^bytes=\s*([0-9]+)-/', $range, $m ) && (int) $m[1] > 0;
+	}
+
+	/**
 	 * Handle download requests
 	 */
 	public function handle_download_request() {
@@ -307,13 +323,12 @@ Options -Indexes
 					return;
 				}
 	
-				$this->log_download( $token_data['file_id'], 0, 0 );
-
 				// Handle the file download
+				$log = array( $token_data['file_id'], 0, 0 );
 				if ( $this->stored_on_s3( $file_info ) ) {
-					$this->handle_s3_download( $file_info, $token_data );
+					$this->handle_s3_download( $file_info, $token_data, $log );
 				} else {
-					$this->handle_local_download( $file_info, $token_data );
+					$this->handle_local_download( $file_info, $token_data, $log );
 				}
 				exit;
 			} elseif ( ! empty( $token_data['order_token'] ) ) {
@@ -346,14 +361,24 @@ Options -Indexes
 				return;
 			}
 	
-			// Logged before the file leaves, since serving it ends the request.
-			$this->log_download( $token_data['file_id'], $token_data['order_id'], $token_data['user_id'] ?? 0 );
+			// A link sent by email is a key anyone holding the email can use: it serves a few full downloads, then the account takes over.
+			if ( ! empty( $token_data['is_email'] ) ) {
+				$token_data['uses']     = (int) ( $token_data['uses'] ?? 0 ) + ( $this->is_continuation() ? 0 : 1 );
+				$token_data['requests'] = (int) ( $token_data['requests'] ?? 0 ) + 1;
+				if ( $token_data['uses'] > self::EMAIL_LINK_USES || $token_data['requests'] > self::EMAIL_LINK_USES * 10 ) {
+					delete_transient( 'digicommerce_download_' . $token );
+					wp_die( esc_html__( 'This download link was used too many times. Sign in to your account to download the file again.', 'digicommerce' ) );
+					return;
+				}
+				set_transient( 'digicommerce_download_' . $token, $token_data, max( 60, (int) $token_data['expires'] - time() ) );
+			}
 
 			// Handle the file download based on storage type
+			$log = array( $token_data['file_id'], $token_data['order_id'], $token_data['user_id'] ?? 0 );
 			if ( $this->stored_on_s3( $file_info ) ) {
-				$this->handle_s3_download( $file_info, $token_data );
+				$this->handle_s3_download( $file_info, $token_data, $log );
 			} else {
-				$this->handle_local_download( $file_info, $token_data );
+				$this->handle_local_download( $file_info, $token_data, $log );
 			}
 	
 		} catch ( Exception $e ) {
@@ -364,7 +389,7 @@ Options -Indexes
 	/**
 	 * Handle S3 downloads using presigned URLs
 	 */
-	private function handle_s3_download( $file_info, $token_data ) {
+	private function handle_s3_download( $file_info, $token_data, $log = array() ) {
 		try {
 			// Get the base name from file info
 			$stored_name = $file_info['name'] ?? $file_info['itemName'] ?? '';
@@ -391,6 +416,11 @@ Options -Indexes
 			if ( ! $signed_url ) {
 				throw new Exception( 'Failed to generate S3 signed URL' );
 			}
+
+			// Logged once the file is reachable, since the redirect ends the request.
+			if ( $log ) {
+				$this->log_download( ...$log );
+			}
 	
 			// Redirect to the presigned URL
 			wp_redirect( $signed_url ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The signed link points to the storage host, outside this site.
@@ -404,11 +434,16 @@ Options -Indexes
 	/**
 	 * Handle local file downloads
 	 */
-	private function handle_local_download( $file_info, $token_data ) {
+	private function handle_local_download( $file_info, $token_data, $log = array() ) {
 		$file_path = $this->safe_path( $file_info['file'] ?? '' );
 	
 		if ( ! $file_path ) {
 			throw new Exception( 'Local file not found' );
+		}
+
+		// Logged once the file is found, since sending it ends the request; the next parts of a resumed download are the same download.
+		if ( $log && ! $this->is_continuation() ) {
+			$this->log_download( ...$log );
 		}
 	
 		// Get the base name from file info
@@ -460,6 +495,12 @@ Options -Indexes
 		// Clean output buffer
 		while ( ob_get_level() ) {
 			ob_end_clean();
+		}
+
+		if ( false === $range ) {
+			status_header( 416 );
+			header( 'Content-Range: bytes */' . $size );
+			return true;
 		}
 
 		// Set headers
@@ -712,7 +753,8 @@ Options -Indexes
 	private function safe_path( $name ) {
 		$this->initialize_directory();
 		$name = wp_normalize_path( (string) $name );
-		if ( '' === $name || false !== strpos( $name, '..' ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
+		// Two dots are refused only as a folder step: a name like theme..v2.zip is a file.
+		if ( '' === $name || preg_match( '#(^|/)\.\.(/|$)#', $name ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
 			return false;
 		}
 		$real   = realpath( trailingslashit( $this->upload_dir ) . $name );
@@ -876,11 +918,13 @@ Options -Indexes
 			$range_values = explode( '-', $range_parts[1] );
 
 			if ( count( $range_values ) == 2 ) {
-				$range['start'] = empty( $range_values[0] ) ? 0 : intval( $range_values[0] );
-				$range['end']   = empty( $range_values[1] ) ? ( $file_size - 1 ) : intval( $range_values[1] );
+				$range['start'] = '' === trim( $range_values[0] ) ? 0 : intval( $range_values[0] );
+				// An end past the file means the end of the file.
+				$range['end'] = '' === trim( $range_values[1] ) ? ( $file_size - 1 ) : min( intval( $range_values[1] ), $file_size - 1 );
 
-				if ( $range['start'] < 0 || $range['end'] >= $file_size || $range['start'] > $range['end'] ) {
-					return null;
+				// A range the file cannot serve is refused, never answered with the whole file.
+				if ( $range['start'] < 0 || $range['start'] >= $file_size || $range['start'] > $range['end'] ) {
+					return false;
 				}
 
 				return $range;

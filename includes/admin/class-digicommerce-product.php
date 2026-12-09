@@ -889,7 +889,7 @@ class DigiCommerce_Product {
 
 		// Only a file inside the DigiCommerce files folder, or an S3 key without a way out of it.
 		$name = wp_normalize_path( $file['file'] );
-		if ( false !== strpos( $name, '..' ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
+		if ( preg_match( '#(^|/)\.\.(/|$)#', $name ) || 0 === strpos( $name, '/' ) || preg_match( '#^[a-z]+:#i', $name ) ) {
 			return new WP_Error( 'invalid_file', __( 'This file cannot be deleted.', 'digicommerce' ), array( 'status' => 400 ) );
 		}
 

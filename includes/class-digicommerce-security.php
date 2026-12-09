@@ -191,8 +191,17 @@ class DigiCommerce_Security {
 		if ( isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) && $this->is_cloudflare( $remote ) ) {
 			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
 		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && filter_var( $remote, FILTER_VALIDATE_IP ) && ! filter_var( $remote, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-			$forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
-			$ip        = trim( $forwarded[0] );
+			// Each proxy appends the address it saw, so the visitor is the last public address read from the right; what the visitor sent stays on the left.
+			$forwarded = array_reverse( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) ) );
+			foreach ( $forwarded as $hop ) {
+				if ( ! filter_var( $hop, FILTER_VALIDATE_IP ) ) {
+					break;
+				}
+				$ip = $hop;
+				if ( filter_var( $hop, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+					break;
+				}
+			}
 		}
 
 		/**
@@ -246,7 +255,15 @@ class DigiCommerce_Security {
 	 * @return WP_User|WP_Error
 	 */
 	public function signon( $login, $password, $remember = false ) {
-		$user = wp_signon(
+		// A password saved by an older version matches only in its cleaned form. It is checked first, so one attempt counts as one attempt for lockout plugins.
+		$legacy  = sanitize_text_field( wp_unslash( $password ) );
+		$account = is_email( $login ) ? get_user_by( 'email', $login ) : false;
+		$account = $account ? $account : get_user_by( 'login', $login );
+		if ( $account && '' !== $legacy && $legacy !== $password && ! wp_check_password( $password, $account->user_pass, $account->ID ) && wp_check_password( $legacy, $account->user_pass, $account->ID ) ) {
+			$password = $legacy;
+		}
+
+		return wp_signon(
 			array(
 				'user_login'    => $login,
 				'user_password' => $password,
@@ -254,19 +271,6 @@ class DigiCommerce_Security {
 			),
 			is_ssl()
 		);
-
-		$legacy = sanitize_text_field( wp_unslash( $password ) );
-		if ( is_wp_error( $user ) && $legacy !== $password && '' !== $legacy ) {
-			$user = wp_signon(
-				array(
-					'user_login'    => $login,
-					'user_password' => $legacy,
-					'remember'      => $remember,
-				),
-				is_ssl()
-			);
-		}
-		return $user;
 	}
 
 	/**

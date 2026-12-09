@@ -656,7 +656,9 @@ class DigiCommerce_MCP_Tools {
 		if ( 'refunded' === $order['status'] ) {
 			throw new Exception( esc_html__( 'A refunded order keeps its status.', 'digicommerce' ) );
 		}
-		DigiCommerce_Orders::instance()->update_order_status( $order['id'], $to );
+		if ( ! DigiCommerce_Orders::instance()->update_order_status( $order['id'], $to ) ) {
+			throw new Exception( esc_html__( 'The order status could not be changed, so it stays as it was.', 'digicommerce' ) );
+		}
 		DigiCommerce_Orders::instance()->add_order_note( $order['id'], sprintf( /* translators: %s: new status */ __( 'Status set to %s by an AI app.', 'digicommerce' ), $to ) );
 		return array(
 			'id'     => (int) $order['id'],

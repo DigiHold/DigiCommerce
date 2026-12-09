@@ -529,10 +529,24 @@ class DigiCommerce_PayPal {
 	 */
 	public function create_plan( $product_id, $name, $price, $subscription_data ) {
 		// The same plan serves every checkout with the same price, so the buyer does not wait for a new one each time.
-		$cache_key = 'digicommerce_paypal_plan_' . md5( wp_json_encode( array( $this->client_id, $this->is_sandbox, DigiCommerce()->get_option( 'currency', 'USD' ), $name, $price, $subscription_data ) ) );
+		$cache_key = 'digicommerce_paypal_plan_' . md5( wp_json_encode( array( $this->client_id, $this->is_sandbox, DigiCommerce()->get_option( 'currency', 'USD' ), (int) $product_id, $name, $price, $subscription_data ) ) );
 		$cached    = get_transient( $cache_key );
-		if ( is_string( $cached ) && '' !== $cached ) {
-			return $cached;
+		if ( is_array( $cached ) && ! empty( $cached['id'] ) ) {
+			// Checked with PayPal once a day, so a plan turned off or deleted there is made again.
+			if ( time() - (int) ( $cached['checked'] ?? 0 ) < DAY_IN_SECONDS ) {
+				return $cached['id'];
+			}
+			try {
+				$plan = $this->api_get( '/v1/billing/plans/' . rawurlencode( $cached['id'] ) );
+			} catch ( Exception $e ) {
+				// PayPal cannot be asked right now: the known plan serves.
+				return $cached['id'];
+			}
+			if ( 'ACTIVE' === ( $plan['status'] ?? '' ) ) {
+				set_transient( $cache_key, array( 'id' => $cached['id'], 'checked' => time() ), 30 * DAY_IN_SECONDS );
+				return $cached['id'];
+			}
+			delete_transient( $cache_key );
 		}
 
 		try {
@@ -714,7 +728,7 @@ class DigiCommerce_PayPal {
 				throw new Exception( 'PayPal plan ID not found in response' );
 			}
 
-			set_transient( $cache_key, $response_data['id'], 30 * DAY_IN_SECONDS );
+			set_transient( $cache_key, array( 'id' => $response_data['id'], 'checked' => time() ), 30 * DAY_IN_SECONDS );
 			return $response_data['id'];
 
 		} catch ( Exception $e ) {

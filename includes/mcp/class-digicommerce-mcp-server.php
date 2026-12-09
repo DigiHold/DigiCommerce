@@ -169,6 +169,41 @@ class DigiCommerce_MCP_Server {
 	}
 
 	/**
+	 * Encrypts a secret with a key drawn from this site's salts.
+	 *
+	 * @param string $secret Secret.
+	 * @return string
+	 */
+	public static function seal( $secret ) {
+		$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+		return base64_encode( $nonce . sodium_crypto_secretbox( $secret, $nonce, self::sealing_key() ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary to text.
+	}
+
+	/**
+	 * Decrypts what seal() made, or returns an empty string.
+	 *
+	 * @param string $sealed Encrypted secret.
+	 * @return string
+	 */
+	public static function unseal( $sealed ) {
+		$raw = base64_decode( (string) $sealed, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Text to binary.
+		if ( false === $raw || strlen( $raw ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
+			return '';
+		}
+		$secret = sodium_crypto_secretbox_open( substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ), substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ), self::sealing_key() );
+		return false === $secret ? '' : $secret;
+	}
+
+	/**
+	 * Key of seal(), never stored.
+	 *
+	 * @return string
+	 */
+	private static function sealing_key() {
+		return sodium_crypto_generichash( wp_salt( 'auth' ) . '|digicommerce_mcp', '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+	}
+
+	/**
 	 * Creates the application password AI apps sign in with, turns MCP on, and shows the ready to copy settings once.
 	 */
 	public static function connect() {
@@ -199,7 +234,8 @@ class DigiCommerce_MCP_Server {
 		DigiCommerce()->set_options( array( 'mcp_enabled' => true ) );
 
 		// Shown once, to this admin only, then gone.
-		set_transient( 'digicommerce_mcp_shown_' . $user->ID, 'Basic ' . base64_encode( $user->user_login . ':' . $created[0] ), 10 * MINUTE_IN_SECONDS ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic authentication value.
+		// Kept encrypted for the two minutes the settings page needs to show it once, so a database copy never holds it readable.
+		set_transient( 'digicommerce_mcp_shown_' . $user->ID, self::seal( 'Basic ' . base64_encode( $user->user_login . ':' . $created[0] ) ), 2 * MINUTE_IN_SECONDS ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- HTTP Basic authentication value.
 		wp_safe_redirect( add_query_arg( 'mcp', 'created', $back ) );
 		exit;
 	}

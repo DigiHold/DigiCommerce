@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a method: its variables are local.
 
 $endpoint = rest_url( 'digicommerce/v1/mcp' );
-$header   = get_transient( 'digicommerce_mcp_shown_' . get_current_user_id() );
+$header   = DigiCommerce_MCP_Server::unseal( get_transient( 'digicommerce_mcp_shown_' . get_current_user_id() ) );
 if ( $header ) {
 	// The password shows once.
 	delete_transient( 'digicommerce_mcp_shown_' . get_current_user_id() );
