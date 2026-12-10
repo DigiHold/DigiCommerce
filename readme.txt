@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -314,6 +314,24 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 11. **Checkout Page With All Fields**: Checkout with all fields and login form.
 
 == Changelog ==
+
+= 1.4.0 - December 10, 2026 =
+* Updated: The Product details sidebar of the block editor has the look of the settings. Each closed section shows what it holds, the prices form a list, and each price opens in its own view.
+* Updated: The product boxes of the classic editor have the same look, with each price opening in place.
+* Updated: Free for an email says that it works only when buyers do not name the price and the payment does not recur.
+* Fixed: When the Classic Editor plugin lets each user choose, a product opened in the classic editor now shows its DigiCommerce boxes, where it had none before.
+* Fixed: Clearing a sale price no longer stops the product from saving in the block editor, and typing a new price no longer clears the sale price.
+* Fixed: A sale price of 0 no longer shows on the product page as a sale at 0.00.
+* Fixed: The Bundle and Upgrade paths panels of the block editor list your products again.
+* Fixed: Changing the product of an upgrade path now clears the price chosen on the previous product.
+* Fixed: Saving in the classic editor no longer gives each price a new ID, which broke its upgrade paths, and no longer drops the files of each price.
+* Fixed: Saving in the classic editor now keeps a bundle product or an upgrade path whose product is not published, such as a draft.
+* Fixed: Editing a file no longer loses its size, its Amazon S3 flag or the date of each version.
+* Fixed: Removing a price in the classic editor now deletes its files from your server, as the block editor does.
+* Fixed: Only one price can be the default price of a product.
+* Fixed: The classic editor shows the highest version of a file, and writes amounts with the currency position and decimal separator of your settings.
+* Fixed: A backslash typed in a product field is kept, and the API data keys the form does not show stay saved.
+* Fixed: Upload errors show the reason given by your server.
 
 = 1.3.0 - December 10, 2026 =
 * Updated: Orders, Reports and Import and export now share the look of the settings, with the header of DigiCommerce on each screen.

@@ -1,1318 +1,682 @@
-(function() {
-    'use strict';
+/**
+ * Boxes of a product in the classic editor: prices, files and their versions, gallery, upgrade paths.
+ * The shared behaviour (switches, lists, copy) comes from metabox-kit.js.
+ */
+(function () {
+	'use strict';
 
-    // Wait for DOM to be ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initProductMetaboxes);
-    } else {
-        initProductMetaboxes();
-    }
+	const vars = window.digicommerceVars || { i18n: {} };
+	const i18n = vars.i18n || {};
+	const kit = window.digicommerceMetaboxKit;
+	const SEMVER = /^\d+\.\d+\.\d+$/;
+	const ACCEPT = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip', 'rar', '7z', 'jpg', 'jpeg', 'png', 'gif', 'svg', 'mp4', 'mp3', 'wav'];
+	const MAX_SIZE = 100 * 1024 * 1024;
 
-    function initProductMetaboxes() {
-        initPricingMode();
-        initVariations();
-        initFiles();
-        initFeatures();
-        initGallery();
-        initBundleProducts();
-        initUpgradePaths();
-        initApiData();
-		initDirectUrls();
-    }
+	const format = (text, ...values) => {
+		let i = 0;
+		return String(text || '')
+			.replace(/%(\d+)\$[sd]/g, (m, n) => values[Number(n) - 1])
+			.replace(/%[sd]/g, () => values[i++]);
+	};
 
-    // Pricing Mode Management
-    function initPricingMode() {
-        const priceModeInputs = document.querySelectorAll('input[name="digi_price_mode"]');
-        const singlePricing = document.querySelector('.pricing-single');
-        const variationsPricing = document.querySelector('.pricing-variations');
+	const parse = (json, fallback) => {
+		try {
+			const value = JSON.parse(json);
+			return value === null || value === undefined ? fallback : value;
+		} catch (e) {
+			return fallback;
+		}
+	};
 
-        if (!priceModeInputs.length || !singlePricing || !variationsPricing) {
-            return;
-        }
+	const money = (value) => {
+		const number = Number(value);
+		if (value === '' || value === null || Number.isNaN(number)) {
+			return '';
+		}
+		// Same writing as the block sidebar and the shop: symbol side and decimal separator of the settings.
+		let text = Number.isInteger(number) ? String(number) : number.toFixed(2);
+		if (vars.decimal_sep && '.' !== vars.decimal_sep) {
+			text = text.replace('.', vars.decimal_sep);
+		}
+		const symbol = vars.currency || '';
+		switch (vars.currency_position) {
+			case 'left_space':
+				return `${symbol} ${text}`;
+			case 'right':
+				return `${text}${symbol}`;
+			case 'right_space':
+				return `${text} ${symbol}`;
+			default:
+				return `${symbol}${text}`;
+		}
+	};
 
-        priceModeInputs.forEach(input => {
-            input.addEventListener('change', function() {
-                if (this.value === 'single') {
-                    singlePricing.style.display = 'block';
-                    variationsPricing.style.display = 'none';
-                } else {
-                    singlePricing.style.display = 'none';
-                    variationsPricing.style.display = 'block';
-                }
-            });
-        });
-    }
-
-    // Price Variations Management
-    function initVariations() {
-        const addVariationBtn = document.querySelector('.add-variation');
-        const variationsList = document.querySelector('.variations-list');
-        const template = document.getElementById('variation-template');
-
-        if (!addVariationBtn || !variationsList || !template) {
-            return;
-        }
-
-        // Add variation
-        addVariationBtn.addEventListener('click', function() {
-            const existingVariations = variationsList.querySelectorAll('.variation-item');
-            const newIndex = existingVariations.length;
-            let templateHTML = template.innerHTML;
-
-            // Replace placeholders
-            templateHTML = templateHTML.replace(/\{\{INDEX\}\}/g, newIndex);
-            templateHTML = templateHTML.replace(/\{\{NUMBER\}\}/g, newIndex + 1);
-
-            variationsList.insertAdjacentHTML('beforeend', templateHTML);
-            updateVariationNumbers();
-			updateVariationUrls();
-        });
-
-        // Remove variation
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-variation')) {
-                if (confirm(digicommerceVars.i18n.removeConfirm)) {
-                    e.target.closest('.variation-item').remove();
-                    updateVariationNumbers();
-                }
-            }
-        });
-
-		document.addEventListener('input', function(e) {
-			if (e.target.classList.contains('variation-file-name') || 
-				e.target.classList.contains('variation-file-item-name') ||
-				e.target.classList.contains('version-number') ||
-				e.target.classList.contains('version-changelog')) {
-				updateVariationFilesData();
-			}
-		});
-
-        // Default checkbox handling
-        document.addEventListener('change', function(e) {
-            if (e.target.type === 'checkbox' && e.target.name && e.target.name.includes('[isDefault]')) {
-                if (e.target.checked) {
-                    // Uncheck all other default checkboxes
-                    const allDefaults = document.querySelectorAll('input[name*="[isDefault]"]');
-                    allDefaults.forEach(checkbox => {
-                        if (checkbox !== e.target) {
-                            checkbox.checked = false;
-                        }
-                    });
-                }
-            }
-        });
-
-        // Add variation file upload handlers
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-variation-file-btn')) {
-                handleVariationFileUpload(e);
-            }
-            if (e.target.classList.contains('remove-variation-file-btn')) {
-                handleVariationFileRemoval(e);
-            }
-        });
-    }
-
-    function updateVariationNumbers() {
-        const variations = document.querySelectorAll('.variation-item');
-        variations.forEach((variation, index) => {
-            variation.dataset.index = index;
-            const numberSpan = variation.querySelector('.variation-number');
-            if (numberSpan) {
-                numberSpan.textContent = index + 1;
-            }
-
-            // Update input names
-            const inputs = variation.querySelectorAll('input, select, textarea');
-            inputs.forEach(input => {
-                if (input.name) {
-                    input.name = input.name.replace(/\[\d+\]/, `[${index}]`);
-                }
-            });
-
-            // Update data attributes
-            const fileBtn = variation.querySelector('.add-variation-file-btn');
-            if (fileBtn) {
-                fileBtn.dataset.variationIndex = index;
-            }
-        });
-    }
-
-    // ==============================================
-    // FILE MANAGEMENT WITH REST API
-    // ==============================================
-    
-    // File Uploader Class
-    class FileUploader {
-        constructor() {
-            this.isUploading = false;
-        }
-
-        async uploadFile(fileInput, onSuccess, onError) {
-            const file = fileInput.files[0];
-            if (!file) return;
-
-            // Validate file size (max 100MB)
-            const maxSize = 100 * 1024 * 1024;
-            if (file.size > maxSize) {
-                if (onError) onError(digicommerceVars.i18n.file_too_large);
-                return;
-            }
-
-            // Validate file type
-            const allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip', 'rar', '7z', 'jpg', 'jpeg', 'png', 'gif', 'svg', 'mp4', 'mp3', 'wav'];
-            const fileExtension = file.name.split('.').pop().toLowerCase();
-            
-            if (!allowedExtensions.includes(fileExtension)) {
-                if (onError) onError(digicommerceVars.i18n.invalid_file);
-                return;
-            }
-
-            this.isUploading = true;
-            
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-                formData.append('action', 'digicommerce_upload_file');
-                formData.append('upload_nonce', digicommerceVars.upload_nonce);
-
-                const response = await fetch(digicommerceVars.ajaxurl, {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    const fileData = {
-                        id: result.data.id,
-                        name: this.formatFileName(file.name),
-                        file: result.data.file,
-                        type: file.type,
-                        size: file.size,
-                        itemName: this.formatFileName(file.name),
-                        s3: digicommerceVars.s3_enabled,
-                        versions: []
-                    };
-
-                    if (onSuccess) onSuccess(fileData);
-                } else {
-                    if (onError) onError(result.data || digicommerceVars.i18n.upload_failed);
-                }
-            } catch (error) {
-                console.error('Upload error:', error);
-                if (onError) onError(digicommerceVars.i18n.upload_failed);
-            } finally {
-                this.isUploading = false;
-            }
-        }
-
-        async deleteFile(fileData, onSuccess, onError) {
-			try {
-				const response = await wp.apiFetch({
-					path: '/wp/v2/digicommerce/delete-file',
-					method: 'POST',
-					data: { 
-						file: fileData,
-						is_s3: digicommerceVars.s3_enabled
-					}
-				});
-		
-				if (response.success) {
-					let noticeMessage = response.message;
-					
-					// Customize message based on status
-					if (response.status === 'not_found') {
-						noticeMessage = digicommerceVars.s3_enabled 
-							? digicommerceVars.i18n.file_removed_s3
-							: digicommerceVars.i18n.file_removed_server;
-					} else if (digicommerceVars.s3_enabled) {
-						noticeMessage = digicommerceVars.i18n.file_deleted_s3;
-					}
-					
-					if (onSuccess) onSuccess(response);
-				} else {
-					if (onError) onError(response.message || digicommerceVars.i18n.delete_failed);
-				}
-			} catch (error) {
-				console.error('Delete error:', error);
-				
-				let errorMessage = error.message || digicommerceVars.i18n.delete_failed;
-				
-				if (digicommerceVars.s3_enabled && error.message && error.message.includes('S3')) {
-					errorMessage = digicommerceVars.i18n.s3_delete_failed;
-				}
-				
-				if (onError) onError(errorMessage);
+	// Compares two version numbers part by part: 1.10.0 is above 1.9.2.
+	const compareVersions = (a, b) => {
+		const left = String(a).split('.').map((part) => parseInt(part, 10) || 0);
+		const right = String(b).split('.').map((part) => parseInt(part, 10) || 0);
+		for (let i = 0; i < Math.max(left.length, right.length); i++) {
+			const diff = (left[i] || 0) - (right[i] || 0);
+			if (diff) {
+				return diff;
 			}
 		}
+		return 0;
+	};
 
-        formatFileName(fileName) {
-            // Remove file extension and replace hyphens with spaces
-            const nameWithoutExt = fileName.replace(/\.[^/.]+$/, "");
-            return nameWithoutExt.replace(/-/g, " ");
-        }
+	const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : '');
 
-        formatFileSize(bytes) {
-            if (bytes === 0) return '0 Bytes';
-            const k = 1024;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-        }
-    }
+	// ------------------------------------------------------------------ Notes
 
-    const fileUploader = new FileUploader();
-
-    function initFiles() {
-        // Main file upload
-        const uploadBtn = document.querySelector('.upload-file-btn');
-        if (uploadBtn) {
-            uploadBtn.addEventListener('click', handleMainFileUpload);
-        }
-
-        // File removal
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-file-btn')) {
-                handleFileRemoval(e);
-            }
-        });
-
-        // Version management
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-version-btn')) {
-                handleAddVersion(e);
-            }
-            if (e.target.classList.contains('remove-version-btn')) {
-                handleRemoveVersion(e);
-            }
-            if (e.target.classList.contains('upload-version-btn')) {
-                handleVersionFileUpload(e);
-            }
-        });
-
-        // File field updates
-        document.addEventListener('input', function(e) {
-            if (e.target.classList.contains('file-name-input') || 
-                e.target.classList.contains('file-item-name-input') ||
-                e.target.classList.contains('version-number')) {
-                updateFilesInput();
-            }
-        });
-    }
-
-    function handleMainFileUpload() {
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar,.7z,.jpg,.jpeg,.png,.gif,.svg,.mp4,.mp3,.wav';
-        
-        fileInput.addEventListener('change', function() {
-            if (this.files[0]) {
-                showUploadProgress(digicommerceVars.s3_enabled ? digicommerceVars.i18n.s3_uploading : digicommerceVars.i18n.uploading);
-                
-                fileUploader.uploadFile(
-                    this,
-                    function(fileData) {
-                        addFileToList(fileData);
-                        updateFilesInput();
-                        hideUploadProgress();
-                        showNotice(digicommerceVars.i18n.saved, 'success');
-                    },
-                    function(error) {
-                        hideUploadProgress();
-                        showNotice(error, 'error');
-                    }
-                );
-            }
-        });
-        
-        fileInput.click();
-    }
-
-    function handleVariationFileUpload(e) {
-        const variationIndex = e.target.dataset.variationIndex;
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar,.7z,.jpg,.jpeg,.png,.gif,.svg,.mp4,.mp3,.wav';
-        
-        fileInput.addEventListener('change', function() {
-            if (this.files[0]) {
-                showUploadProgress(digicommerceVars.s3_enabled ? digicommerceVars.i18n.s3_uploading : digicommerceVars.i18n.uploading);
-                
-                fileUploader.uploadFile(
-                    this,
-                    function(fileData) {
-                        addFileToVariation(variationIndex, fileData);
-                        hideUploadProgress();
-                        showNotice(digicommerceVars.i18n.saved, 'success');
-                    },
-                    function(error) {
-                        hideUploadProgress();
-                        showNotice(error, 'error');
-                    }
-                );
-            }
-        });
-        
-        fileInput.click();
-    }
-
-    function handleVersionFileUpload(e) {
-        const versionItem = e.target.closest('.version-item');
-        const fileItem = e.target.closest('.file-item, .variation-file-item');
-        
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar,.7z,.jpg,.jpeg,.png,.gif,.svg,.mp4,.mp3,.wav';
-        
-        fileInput.addEventListener('change', function() {
-            if (this.files[0]) {
-                showUploadProgress(digicommerceVars.s3_enabled ? digicommerceVars.i18n.s3_uploading : digicommerceVars.i18n.uploading);
-                
-                fileUploader.uploadFile(
-                    this,
-                    function(fileData) {
-                        const versionFileInput = versionItem.querySelector('.version-file');
-                        versionFileInput.value = fileData.file;
-                        updateFilesInput();
-                        hideUploadProgress();
-                        showNotice(digicommerceVars.i18n.saved, 'success');
-                    },
-                    function(error) {
-                        hideUploadProgress();
-                        showNotice(error, 'error');
-                    }
-                );
-            }
-        });
-        
-        fileInput.click();
-    }
-
-    function handleFileRemoval(e) {
-        if (!confirm(digicommerceVars.i18n.removeConfirm)) {
-            return;
-        }
-
-        const fileItem = e.target.closest('.file-item');
-        const fileData = getFileDataFromItem(fileItem);
-        
-        showUploadProgress(digicommerceVars.i18n.deleting);
-        
-        fileUploader.deleteFile(
-            fileData,
-            function(result) {
-                fileItem.remove();
-                updateFilesInput();
-                hideUploadProgress();
-                showNotice(result.message || digicommerceVars.i18n.remove, 'success');
-            },
-            function(error) {
-                hideUploadProgress();
-                showNotice(error, 'error');
-            }
-        );
-    }
-
-    function handleVariationFileRemoval(e) {
-		if (!confirm(digicommerceVars.i18n.removeConfirm)) {
+	function note(container, message, isError) {
+		const el = container ? container.querySelector('[data-dc-note]') : null;
+		if (!el) {
 			return;
 		}
-	
-		const variationFileItem = e.target.closest('.variation-file-item');
-		const fileData = getFileDataFromVariationItem(variationFileItem);
-		
-		showUploadProgress(digicommerceVars.i18n.deleting);
-		
-		fileUploader.deleteFile(
-			fileData,
-			function(result) {
-				variationFileItem.remove();
-				updateVariationFilesData(); // Add this line
-				hideUploadProgress();
-				showNotice(result.message || digicommerceVars.i18n.remove, 'success');
-			},
-			function(error) {
-				hideUploadProgress();
-				showNotice(error, 'error');
+		if (!message) {
+			el.hidden = true;
+			el.textContent = '';
+			return;
+		}
+		el.hidden = false;
+		el.classList.toggle('is-error', !!isError);
+		el.textContent = message;
+	}
+
+	// ------------------------------------------------------------------ Prices
+
+	function field(scope, suffix) {
+		return scope.querySelector('[name$="' + suffix + '"]');
+	}
+
+	// Name, amount and terms on the ruled line of a price.
+	function summarizePrice(li) {
+		const body = li.querySelector('.digicommerce-price-body');
+		const amountEl = li.querySelector('[data-dc-amount]');
+		const termsEl = li.querySelector('[data-dc-terms]');
+		if (!body || !amountEl || !termsEl) {
+			return;
+		}
+		const price = body.querySelector('[data-dc-field="price"]');
+		const sale = body.querySelector('[data-dc-field="sale"]');
+		const regular = money(price ? price.value || 0 : 0);
+		const saleValue = sale && sale.value !== '' && Number(sale.value) > 0 ? money(sale.value) : '';
+		amountEl.textContent = '';
+		if (saleValue) {
+			const s = document.createElement('s');
+			s.textContent = regular;
+			amountEl.appendChild(s);
+			amountEl.appendChild(document.createTextNode(saleValue));
+		} else {
+			amountEl.textContent = regular;
+		}
+
+		const terms = [];
+		const license = field(body, '[license_enabled]');
+		if (license && license.checked) {
+			const limit = parseInt((field(body, '[license_limit]') || {}).value, 10) || 1;
+			terms.push(limit === 1 ? i18n.oneSite : format(i18n.sites, limit));
+		}
+		const recurring = field(body, '[subscription_enabled]');
+		if (recurring && recurring.checked) {
+			const duration = parseInt((field(body, '[subscription_free_trial][duration]') || {}).value, 10) || 0;
+			if (duration > 0) {
+				const unit = (field(body, '[subscription_free_trial][period]') || {}).value || 'days';
+				terms.push(format(i18n.trial, duration, (i18n.trialUnits || {})[unit] || unit));
 			}
-		);
+			const period = (field(body, '[subscription_period]') || {}).value || 'month';
+			terms.push(format(i18n.renews, (i18n.periods || {})[period] || period));
+		}
+		termsEl.textContent = capitalize(terms.join(', '));
+		termsEl.hidden = terms.length === 0;
 	}
 
-    function addFileToList(fileData) {
-        const filesContainer = document.querySelector('.files-container');
-        if (!filesContainer) return;
-        
-        // Remove "no files" message if exists
-        const noFilesMsg = filesContainer.querySelector('p');
-        if (noFilesMsg && noFilesMsg.textContent.includes('No files')) {
-            noFilesMsg.remove();
-        }
-        
-        const fileIndex = filesContainer.children.length;
-        const fileItemHTML = createFileItemHTML(fileData, fileIndex);
-        filesContainer.insertAdjacentHTML('beforeend', fileItemHTML);
-    }
-
-    function addFileToVariation(variationIndex, fileData) {
-		const variationItem = document.querySelector(`.variation-item[data-index="${variationIndex}"]`);
-		if (!variationItem) return;
-		
-		const filesContainer = variationItem.querySelector('.variation-files-container');
-		if (!filesContainer) {
-			// Create the files container if it doesn't exist
-			const filesSection = `
-				<div class="variation-files-section">
-					<h5>${digicommerceVars.i18n.downloadFiles}</h5>
-					<div class="variation-files-container"></div>
-					<button type="button" class="button add-variation-file-btn" data-variation-index="${variationIndex}">
-						${digicommerceVars.i18n.addDownloadFile}
-					</button>
-				</div>
-			`;
-			
-			const basicFields = variationItem.querySelector('.variation-basic-fields');
-			basicFields.insertAdjacentHTML('afterend', filesSection);
-			return addFileToVariation(variationIndex, fileData); // Try again
+	// The direct purchase link of each price follows its position.
+	function updatePriceLinks(list) {
+		const postId = (document.getElementById('post_ID') || {}).value;
+		if (!postId || !vars.checkout_url) {
+			return;
 		}
-		
-		const noFilesMsg = filesContainer.querySelector('.no-variation-files');
-		if (noFilesMsg) {
-			noFilesMsg.remove();
-		}
-		
-		const fileIndex = filesContainer.children.length;
-		const fileItemHTML = createVariationFileItemHTML(fileData, fileIndex);
-		filesContainer.insertAdjacentHTML('beforeend', fileItemHTML);
-		
-		// Update variation files data
-		updateVariationFilesData();
+		kit.items(list).forEach((li, index) => {
+			const out = li.querySelector('[data-dc-price-link]');
+			if (!out) {
+				return;
+			}
+			const url = new URL(vars.checkout_url);
+			url.searchParams.set('id', postId);
+			url.searchParams.set('variation', String(index + 1));
+			out.textContent = url.toString();
+			out.title = url.toString();
+		});
 	}
 
-	function updateVariationFilesData() {
-		const variations = document.querySelectorAll('.variation-item');
-		
-		variations.forEach(function(variation, variationIndex) {
-			const filesContainer = variation.querySelector('.variation-files-container');
-			const files = [];
-			
-			if (filesContainer) {
-				const fileItems = filesContainer.querySelectorAll('.variation-file-item');
-				fileItems.forEach(function(fileItem) {
-					const fileData = getFileDataFromVariationItem(fileItem);
-					if (fileData.file) { // Only add if file path exists
-						// Get versions if license is enabled
-						if (digicommerceVars.license_enabled) {
-							fileData.versions = getVersionsFromVariationFileItem(fileItem);
-						}
-						files.push(fileData);
+	function initPrices() {
+		const list = document.querySelector('[data-dc-list="prices"]');
+		if (!list) {
+			return;
+		}
+		kit.items(list).forEach(summarizePrice);
+
+		list.addEventListener('input', (e) => {
+			const li = e.target.closest('[data-dc-price]');
+			if (li) {
+				summarizePrice(li);
+			}
+		});
+		list.addEventListener('change', (e) => {
+			const li = e.target.closest('[data-dc-price]');
+			if (!li) {
+				return;
+			}
+			// One price only is selected by default.
+			if (e.target.matches('[data-dc-default]') && e.target.checked) {
+				kit.items(list).forEach((other) => {
+					const box = other.querySelector('[data-dc-default]');
+					if (other !== li && box && box.checked) {
+						box.checked = false;
+						kit.applyControls(other);
 					}
 				});
 			}
-			
-			// Create or update hidden input for this variation's files
-			let hiddenInput = variation.querySelector('.variation-files-data');
-			if (!hiddenInput) {
-				hiddenInput = document.createElement('input');
-				hiddenInput.type = 'hidden';
-				hiddenInput.className = 'variation-files-data';
-				hiddenInput.name = `variations[${variationIndex}][files]`;
-				variation.appendChild(hiddenInput);
-			} else {
-				hiddenInput.name = `variations[${variationIndex}][files]`;
-			}
-			
-			hiddenInput.value = JSON.stringify(files);
+			summarizePrice(li);
 		});
-	}
-
-	function getVersionsFromVariationFileItem(fileItem) {
-		const versions = [];
-		const versionItems = fileItem.querySelectorAll('.version-item');
-		
-		versionItems.forEach(function(versionItem) {
-			const version = versionItem.querySelector('.version-number').value;
-			const changelog = versionItem.querySelector('.version-changelog')?.value || '';
-			
-			if (version.trim()) {
-				const versionRegex = /^\d+\.\d+\.\d+$/;
-				if (versionRegex.test(version.trim())) {
-					versions.push({ 
-						version: version.trim(), 
-						changelog: changelog.trim(),
-						release_date: new Date().toISOString()
-					});
-				}
+		list.addEventListener('dc:reindex', (e) => {
+			if (e.target === list) {
+				updatePriceLinks(list);
 			}
 		});
-		
-		return versions;
-	}
-
-    function createFileItemHTML(file, index) {
-		return `
-			<div class="file-item" data-index="${index}">
-				<div class="file-header">
-					<h4>${digicommerceVars.i18n.downloadFiles} #${index + 1}</h4>
-					<button type="button" class="button-link-delete remove-file-btn">
-						${digicommerceVars.i18n.remove}
-					</button>
-				</div>
-				
-				<div class="file-details">
-					<div class="field-group">
-						<label>${digicommerceVars.i18n.fileName}</label>
-						<input type="text" class="file-name-input" value="${file.name || ''}" placeholder="${digicommerceVars.i18n.fileName}" />
-					</div>
-					
-					<div class="field-group">
-						<label>${digicommerceVars.i18n.itemName}</label>
-						<input type="text" class="file-item-name-input" value="${file.itemName || ''}" placeholder="${digicommerceVars.i18n.itemName}" />
-					</div>
-					
-					<div class="field-group">
-						<label>${digicommerceVars.i18n.filePath}</label>
-						<input type="text" class="file-path-input" value="${file.file || ''}" readonly />
-					</div>
-					
-					${file.size ? `
-					<div class="field-group">
-						<label>${digicommerceVars.i18n.fileSize}</label>
-						<span class="file-size">${fileUploader.formatFileSize(file.size)}</span>
-					</div>
-					` : ''}
-				</div>
-				
-				${digicommerceVars.license_enabled ? `
-				<div class="file-versions">
-					<h5>${digicommerceVars.i18n.versions}</h5>
-					<div class="versions-container">
-						<p class="no-versions">${digicommerceVars.i18n.noVersionsAdded}</p>
-					</div>
-					<button type="button" class="button add-version-btn" data-file-index="${index}">
-						${digicommerceVars.i18n.addVersion}
-					</button>
-				</div>
-				` : ''}
-				
-				<!-- Hidden data -->
-				<input type="hidden" class="file-id" value="${file.id || ''}" />
-				<input type="hidden" class="file-type" value="${file.type || ''}" />
-			</div>
-		`;
-	}
-
-    function createVariationFileItemHTML(file, index) {
-		return `
-			<div class="variation-file-item" data-file-index="${index}">
-				<div class="variation-file-header">
-					<span>${file.name || digicommerceVars.i18n.unnamedFile}</span>
-					<button type="button" class="button-link-delete remove-variation-file-btn">
-						${digicommerceVars.i18n.remove}
-					</button>
-				</div>
-				<div class="variation-file-details">
-					<p>
-						<label>${digicommerceVars.i18n.fileName}</label>
-						<input type="text" class="variation-file-name" value="${file.name || ''}" />
-					</p>
-					<p>
-						<label>${digicommerceVars.i18n.itemName}</label>
-						<input type="text" class="variation-file-item-name" value="${file.itemName || ''}" />
-					</p>
-					<p>
-						<label>${digicommerceVars.i18n.filePath}</label>
-						<input type="text" class="variation-file-path" value="${file.file || ''}" readonly />
-					</p>
-					
-					${digicommerceVars.license_enabled ? `
-					<div class="variation-file-versions">
-						<h5>${digicommerceVars.i18n.versions}</h5>
-						<div class="versions-container">
-							<p class="no-versions">${digicommerceVars.i18n.noVersionsAdded}</p>
-						</div>
-						<button type="button" class="button add-version-btn" data-file-type="variation" data-file-index="${index}">
-							${digicommerceVars.i18n.addVersion}
-						</button>
-					</div>
-					` : ''}
-					
-					<!-- Hidden fields -->
-					<input type="hidden" class="variation-file-id" value="${file.id || ''}" />
-					<input type="hidden" class="variation-file-type" value="${file.type || ''}" />
-				</div>
-			</div>
-		`;
-	}
-
-    function getFileDataFromItem(fileItem) {
-        return {
-            id: fileItem.querySelector('.file-id').value,
-            name: fileItem.querySelector('.file-name-input').value,
-            file: fileItem.querySelector('.file-path-input').value,
-            type: fileItem.querySelector('.file-type').value,
-            itemName: fileItem.querySelector('.file-item-name-input').value
-        };
-    }
-
-    function getFileDataFromVariationItem(variationFileItem) {
-        return {
-            id: variationFileItem.querySelector('.variation-file-id').value,
-            name: variationFileItem.querySelector('.variation-file-name').value,
-            file: variationFileItem.querySelector('.variation-file-path').value,
-            type: variationFileItem.querySelector('.variation-file-type').value,
-            itemName: variationFileItem.querySelector('.variation-file-item-name').value
-        };
-    }
-
-    function updateFilesInput() {
-        const filesContainer = document.querySelector('.files-list');
-        const hiddenInput = document.querySelector('#digi_files');
-        
-        if (!filesContainer || !hiddenInput) return;
-        
-        const files = [];
-        const fileItems = filesContainer.querySelectorAll('.file-item');
-        
-        fileItems.forEach(function(item) {
-            const fileData = getFileDataFromItem(item);
-            
-            // Get versions if license is enabled
-            if (digicommerceVars.license_enabled) {
-                fileData.versions = getVersionsFromFileItem(item);
-            }
-            
-            files.push(fileData);
-        });
-        
-        hiddenInput.value = JSON.stringify(files);
-    }
-
-    function getVersionsFromFileItem(fileItem) {
-		const versions = [];
-		const versionItems = fileItem.querySelectorAll('.version-item');
-		
-		versionItems.forEach(function(versionItem) {
-			const version = versionItem.querySelector('.version-number').value;
-			const changelog = versionItem.querySelector('.version-changelog').value;
-			
-			if (version.trim()) {
-				// Basic version validation (semantic versioning)
-				const versionRegex = /^\d+\.\d+\.\d+$/;
-				if (versionRegex.test(version.trim())) {
-					versions.push({ 
-						version: version.trim(), 
-						changelog: changelog.trim(),
-						release_date: new Date().toISOString()
-					});
-				}
+		list.addEventListener('dc:added', (e) => {
+			if (e.target.matches('[data-dc-price]')) {
+				summarizePrice(e.target);
 			}
 		});
-		
-		return versions;
 	}
 
-    // Version Management
-    function handleAddVersion(e) {
-		const fileItem = e.target.closest('.file-item, .variation-file-item');
-		const versionsContainer = fileItem.querySelector('.versions-container, .variation-file-versions .versions-container');
-		const noVersionsMsg = versionsContainer.querySelector('.no-versions');
-		
-		if (noVersionsMsg) {
-			noVersionsMsg.remove();
+	// ------------------------------------------------------------------ Files
+
+	function fileContainer(el) {
+		return el.closest('[data-dc-files]');
+	}
+
+	function fileList(container) {
+		return container.querySelector(':scope > [data-dc-list="files"], :scope > [data-dc-list="price-files"]');
+	}
+
+	function fileInput(container) {
+		if (container.getAttribute('data-dc-files') === 'product') {
+			return container.querySelector('[data-dc-files-input]');
 		}
-		
-		const versionIndex = versionsContainer.children.length;
-		const versionHTML = createVersionItemHTML(versionIndex);
-		versionsContainer.insertAdjacentHTML('beforeend', versionHTML);
-		
-		// Add validation on version number input
-		const newVersionItem = versionsContainer.lastElementChild;
-		const versionInput = newVersionItem.querySelector('.version-number');
-		
-		versionInput.addEventListener('blur', function() {
-			const versionRegex = /^\d+\.\d+\.\d+$/;
-			if (this.value && !versionRegex.test(this.value.trim())) {
-				showNotice(digicommerceVars.i18n.semanticVersioning, 'error');
-				this.focus();
-			}
-		});
-		
-		updateFilesInput();
+		const body = container.closest('.digicommerce-price-body');
+		return body ? body.querySelector(':scope > [data-dc-files-input]') : null;
 	}
 
-    function handleRemoveVersion(e) {
-        if (!confirm(digicommerceVars.i18n.removeConfirm)) {
-            return;
-        }
-        
-        const versionItem = e.target.closest('.version-item');
-        versionItem.remove();
-        updateFilesInput();
-    }
-
-    function createVersionItemHTML(index) {
-		return `
-			<div class="version-item" data-version-index="${index}">
-				<div class="version-header">
-					<span class="version-label">${digicommerceVars.i18n.versions} ${index + 1}</span>
-					<button type="button" class="button-link-delete remove-version-btn">
-						${digicommerceVars.i18n.remove}
-					</button>
-				</div>
-				<div class="version-fields">
-					<p>
-						<label>${digicommerceVars.i18n.versionNumber}</label>
-						<input type="text" class="version-number" value="" placeholder="${digicommerceVars.i18n.versionPlaceholder}" />
-					</p>
-					<p>
-						<label>${digicommerceVars.i18n.changelog}</label>
-						<textarea class="version-changelog" rows="3" placeholder="${digicommerceVars.i18n.changelogPlaceholder}"></textarea>
-					</p>
-				</div>
-			</div>
-		`;
+	// Versions of a file entry, as stored: only numbers like 1.0.5 are kept.
+	function readVersions(li) {
+		const list = li.querySelector('[data-dc-list="versions"]');
+		if (!list) {
+			return null;
+		}
+		const versions = [];
+		kit.items(list).forEach((row) => {
+			const number = (row.querySelector('[data-dc-version-field="version"]') || {}).value || '';
+			const changelog = (row.querySelector('[data-dc-version-field="changelog"]') || {}).value || '';
+			if (!SEMVER.test(number.trim())) {
+				return;
+			}
+			const original = parse(row.getAttribute('data-dc-version'), {});
+			versions.push(Object.assign({}, original, {
+				version: number.trim(),
+				changelog: changelog.trim(),
+				release_date: original.release_date || new Date().toISOString(),
+			}));
+		});
+		return versions;
 	}
 
-    // ==============================================
-    // EXISTING FUNCTIONALITY (UNCHANGED)
-    // ==============================================
-
-    // Features Management
-    function initFeatures() {
-        const addFeatureBtn = document.querySelector('.add-feature');
-        if (!addFeatureBtn) return;
-
-        addFeatureBtn.addEventListener('click', function() {
-            const featuresList = document.querySelector('.features-list');
-            const featuresCount = featuresList.children.length;
-            
-            const featureHTML = `
-                <div class="feature-item">
-                    <p>
-                        <label>${digicommerceVars.i18n.featureName}</label>
-                        <input type="text" name="features[${featuresCount}][name]" value="" />
-                    </p>
-                    <p>
-                        <label>${digicommerceVars.i18n.featureDescription}</label>
-                        <input type="text" name="features[${featuresCount}][text]" value="" />
-                    </p>
-                    <p>
-                        <button type="button" class="button-link-delete remove-feature">${digicommerceVars.i18n.remove}</button>
-                    </p>
-                </div>
-            `;
-            
-            featuresList.insertAdjacentHTML('beforeend', featureHTML);
-        });
-
-        // Remove feature
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-feature')) {
-                if (confirm(digicommerceVars.i18n.removeConfirm)) {
-                    e.target.closest('.feature-item').remove();
-                }
-            }
-        });
-    }
-
-    // Gallery Management
-    function initGallery() {
-        const selectGalleryBtn = document.querySelector('.select-gallery');
-        if (!selectGalleryBtn) return;
-
-        selectGalleryBtn.addEventListener('click', function() {
-            openMediaUploader('gallery', function(attachments) {
-                updateGalleryDisplay(attachments);
-            });
-        });
-    }
-
-    function updateGalleryDisplay(attachments) {
-        const preview = document.querySelector('.gallery-preview');
-        const input = document.querySelector('#digi_gallery');
-
-        const galleryData = attachments.map(attachment => ({
-            id: attachment.id,
-            url: attachment.sizes && attachment.sizes.thumbnail ? 
-                 attachment.sizes.thumbnail.url : attachment.url,
-            alt: attachment.alt || ''
-        }));
-
-        input.value = JSON.stringify(galleryData);
-
-        // Update preview
-        let previewHTML = '<div class="gallery-images">';
-        galleryData.forEach(image => {
-            previewHTML += `
-                <div class="gallery-image">
-                    <img src="${image.url}" alt="${image.alt}" style="max-width: 100px; height: auto;" />
-                </div>
-            `;
-        });
-        previewHTML += '</div>';
-
-        preview.innerHTML = previewHTML;
-    }
-
-    // Bundle Products Management
-    function initBundleProducts() {
-		const addBundleBtn = document.querySelector('.add-bundle-product');
-		const bundleList = document.querySelector('.bundle-products-list');
-		
-		if (!addBundleBtn || !bundleList) return;
-	
-		addBundleBtn.addEventListener('click', function() {
-			const bundleCount = bundleList.children.length;
-			
-			// Build options HTML from available products
-			let optionsHTML = `<option value="">${digicommerceVars.i18n.selectProduct}</option>`;
-			
-			if (digicommerceVars.available_products && digicommerceVars.available_products.length > 0) {
-				digicommerceVars.available_products.forEach(function(product) {
-					optionsHTML += `<option value="${product.id}">${escapeHtml(product.title)}</option>`;
-				});
-			}
-			
-			const bundleHTML = `
-				<div class="bundle-product-item">
-					<p>
-						<label>${digicommerceVars.i18n.product}</label>
-						<select name="bundle_products[${bundleCount}]">
-							${optionsHTML}
-						</select>
-					</p>
-					<p>
-						<button type="button" class="button-link-delete remove-bundle-product">${digicommerceVars.i18n.remove}</button>
-					</p>
-				</div>
-			`;
-			
-			bundleList.insertAdjacentHTML('beforeend', bundleHTML);
-			
-			// Update the "no products" message if it exists
-			const noProductsMsg = bundleList.querySelector('p');
-			if (noProductsMsg && noProductsMsg.textContent.includes('No products selected yet')) {
-				noProductsMsg.remove();
-			}
-		});
-	
-		// Remove bundle product
-		document.addEventListener('click', function(e) {
-			if (e.target.classList.contains('remove-bundle-product')) {
-				if (confirm(digicommerceVars.i18n.removeConfirm)) {
-					const bundleItem = e.target.closest('.bundle-product-item');
-					bundleItem.remove();
-					
-					// Show "no products" message if no items left
-					const remainingItems = document.querySelectorAll('.bundle-product-item');
-					if (remainingItems.length === 0) {
-						bundleList.innerHTML = '<p>' + digicommerceVars.i18n.noProductsSelected + '</p>';
-					}
-				}
-			}
-		});
+	function readFile(li) {
+		const data = parse(li.getAttribute('data-dc-file'), {});
+		const name = li.querySelector('[data-dc-file-field="name"]');
+		const item = li.querySelector('[data-dc-file-field="itemName"]');
+		if (name) {
+			data.name = name.value;
+		}
+		if (item) {
+			data.itemName = item.value;
+		}
+		const versions = readVersions(li);
+		if (versions !== null) {
+			data.versions = versions;
+		}
+		return data;
 	}
 
-	// Helper function to escape HTML
-	function escapeHtml(text) {
-		const map = {
-			'&': '&amp;',
-			'<': '&lt;',
-			'>': '&gt;',
-			'"': '&quot;',
-			"'": '&#039;'
+	function fileMeta(file) {
+		const parts = [];
+		const versions = Array.isArray(file.versions) ? file.versions : [];
+		// The highest version, whatever the order of the list.
+		const latest = versions.reduce((best, entry) => (entry && entry.version && (!best || compareVersions(entry.version, best) > 0) ? entry.version : best), '');
+		if (latest) {
+			parts.push(format(i18n.version, latest));
+		}
+		if (file.size) {
+			parts.push(formatSize(file.size));
+		}
+		return parts.join(', ');
+	}
+
+	function formatSize(bytes) {
+		if (!bytes) {
+			return '0 B';
+		}
+		const sizes = ['B', 'KB', 'MB', 'GB'];
+		const i = Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)));
+		return parseFloat((bytes / Math.pow(1024, i)).toFixed(1)) + ' ' + sizes[i];
+	}
+
+	// Writes the files of a container into its hidden field, as JSON.
+	function syncFiles(container) {
+		const list = fileList(container);
+		const input = fileInput(container);
+		if (!list || !input) {
+			return;
+		}
+		const files = kit.items(list).map((li) => {
+			const file = readFile(li);
+			const meta = li.querySelector('[data-dc-file-meta]');
+			if (meta) {
+				meta.textContent = fileMeta(file);
+			}
+			return file;
+		});
+		input.value = JSON.stringify(files);
+	}
+
+	function formatFileName(name) {
+		return name.replace(/\.[^/.]+$/, '').replace(/-/g, ' ');
+	}
+
+	function upload(file, container) {
+		const extension = file.name.split('.').pop().toLowerCase();
+		if (file.size > MAX_SIZE) {
+			note(container, i18n.file_too_large, true);
+			return;
+		}
+		if (ACCEPT.indexOf(extension) === -1) {
+			note(container, i18n.invalid_file, true);
+			return;
+		}
+
+		const button = container.querySelector('[data-dc-upload]');
+		const label = vars.s3_enabled ? i18n.s3_uploading : i18n.uploading;
+		const data = new FormData();
+		data.append('file', file);
+		data.append('action', 'digicommerce_upload_file');
+		data.append('upload_nonce', vars.upload_nonce);
+
+		const request = new XMLHttpRequest();
+		request.open('POST', vars.ajaxurl);
+		request.upload.addEventListener('progress', (e) => {
+			if (e.lengthComputable) {
+				note(container, label + ', ' + Math.round((e.loaded / e.total) * 100) + '%');
+			}
+		});
+		request.addEventListener('load', () => {
+			button.disabled = false;
+			const result = parse(request.responseText, {});
+			if (!result.success || !result.data) {
+				note(container, (result.data && result.data.message) || (typeof result.data === 'string' ? result.data : '') || i18n.upload_failed, true);
+				return;
+			}
+			addFile(container, {
+				id: result.data.id,
+				name: formatFileName(file.name),
+				file: result.data.file,
+				type: file.type,
+				size: file.size,
+				itemName: formatFileName(file.name),
+				s3: !!vars.s3_enabled,
+				versions: [],
+			});
+			note(container, i18n.uploaded);
+		});
+		request.addEventListener('error', () => {
+			button.disabled = false;
+			note(container, i18n.upload_failed, true);
+		});
+		button.disabled = true;
+		note(container, label);
+		request.send(data);
+	}
+
+	function addFile(container, file) {
+		const list = fileList(container);
+		const li = kit.addItem(list, 'digicommerce-file-template');
+		if (!li) {
+			return;
+		}
+		li.setAttribute('data-dc-file', JSON.stringify(file));
+		const set = (selector, value) => {
+			const el = li.querySelector(selector);
+			if (el) {
+				el.value = value || '';
+			}
 		};
-		return text.replace(/[&<>"']/g, function(m) { return map[m]; });
-	}
-
-    // Upgrade Paths Management
-    function initUpgradePaths() {
-        const addBtn = document.querySelector('.add-upgrade-path');
-        const listContainer = document.querySelector('.upgrade-paths-list');
-        const template = document.getElementById('upgrade-path-template');
-
-        if (!addBtn || !listContainer || !template) {
-            return;
-        }
-
-        addBtn.addEventListener('click', function() {
-            const existingItems = listContainer.querySelectorAll('.upgrade-path-item');
-            const newIndex = existingItems.length;
-            const newNumber = newIndex + 1;
-
-            let templateHTML = template.innerHTML;
-            templateHTML = templateHTML.replace(/\{\{INDEX\}\}/g, newIndex);
-            templateHTML = templateHTML.replace(/\{\{NUMBER\}\}/g, newNumber);
-
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = templateHTML;
-            const newItem = tempDiv.firstElementChild;
-
-            listContainer.appendChild(newItem);
-            attachUpgradePathHandlers(newItem, true); // true = isNewItem
-        });
-
-        // Attach handlers to existing items WITHOUT modifying their content
-        document.querySelectorAll('.upgrade-path-item').forEach(item => {
-            attachUpgradePathHandlers(item, false); // false = isExistingItem
-        });
-    }
-
-    function attachUpgradePathHandlers(item, isNewItem = false) {
-        // Prevent double attachment
-        if (item.dataset.handlersAttached === 'true') {
-            return;
-        }
-
-        // Remove handler
-        const removeBtn = item.querySelector('.remove-upgrade-path');
-        if (removeBtn) {
-            removeBtn.addEventListener('click', function() {
-                if (confirm(digicommerceVars.i18n.removeConfirm)) {
-                    item.remove();
-                    updateUpgradePathNumbers();
-                }
-            });
-        }
-
-        // Coupon toggle
-        const couponCheckbox = item.querySelector('.include-coupon-checkbox');
-        const couponOptions = item.querySelector('.coupon-options');
-        if (couponCheckbox && couponOptions) {
-            couponCheckbox.addEventListener('change', function() {
-                couponOptions.style.display = this.checked ? 'block' : 'none';
-            });
-        }
-
-        // Product selection handler
-        const productSelect = item.querySelector('.target-product-select');
-        const variationSelect = item.querySelector('.target-variation-select');
-        
-        if (productSelect && variationSelect) {
-            productSelect.addEventListener('change', function() {
-                // Always update variations when user changes the product
-                updateVariationOptions(this, variationSelect);
-            });
-            
-            // For NEW items only, initialize the variation select
-            if (isNewItem && productSelect.value) {
-                updateVariationOptions(productSelect, variationSelect);
-            }
-            
-            // For EXISTING items, do NOT call updateVariationOptions
-            // This preserves the server-rendered content
-        }
-
-        // Mark as having handlers attached
-        item.dataset.handlersAttached = 'true';
-    }
-
-    function updateVariationOptions(productSelect, variationSelect) {
-        const productId = productSelect.value;
-        
-        // Clear existing options
-		variationSelect.innerHTML = `<option value="">${digicommerceVars.i18n.selectVariation}</option>`;
-        
-        if (!productId) {
-			variationSelect.innerHTML = `<option value="">${digicommerceVars.i18n.selectProductFirst}</option>`;
-            variationSelect.disabled = true;
-            return;
-        }
-        
-        // Get variations from the selected option's data attribute
-        const selectedOption = productSelect.querySelector(`option[value="${productId}"]`);
-        if (!selectedOption) {
-            variationSelect.disabled = true;
-            return;
-        }
-        
-        let variations = [];
-        try {
-            const variationsData = selectedOption.getAttribute('data-variations');
-            if (variationsData) {
-                const allVariations = JSON.parse(variationsData);
-                // Filter for license-enabled variations
-                variations = allVariations.filter(variation => variation.license_enabled);
-            }
-        } catch (e) {
-            console.error('Error parsing variations data:', e);
-			variationSelect.innerHTML = `<option value="">${digicommerceVars.i18n.errorLoadingVariations}</option>`;
-            variationSelect.disabled = true;
-            return;
-        }
-        
-        // Also check global variations data if available
-        if (variations.length === 0 && window.digicommerceProductVariations && window.digicommerceProductVariations[productId]) {
-            variations = window.digicommerceProductVariations[productId];
-        }
-        
-        if (variations.length === 0) {
-			variationSelect.innerHTML = `<option value="">${digicommerceVars.i18n.noLicensedVariations}</option>`;
-            variationSelect.disabled = true;
-            return;
-        }
-        
-        // Populate variations
-        variationSelect.disabled = false;
-        
-        variations.forEach(variation => {
-            const option = document.createElement('option');
-            option.value = variation.id || '';
-			option.textContent = variation.name || digicommerceVars.i18n.unnamedVariation;
-            variationSelect.appendChild(option);
-        });
-    }
-
-    function updateUpgradePathNumbers() {
-        const items = document.querySelectorAll('.upgrade-path-item');
-        items.forEach((item, index) => {
-            const numberSpan = item.querySelector('.path-number');
-            if (numberSpan) {
-                numberSpan.textContent = index + 1;
-            }
-
-            // Update input names
-            const inputs = item.querySelectorAll('input, select');
-            inputs.forEach(input => {
-                if (input.name) {
-                    input.name = input.name.replace(/\[\d+\]/, '[' + index + ']');
-                }
-                // Update data-index for product selects
-                if (input.classList.contains('target-product-select')) {
-                    input.setAttribute('data-index', index);
-                }
-            });
-
-            item.dataset.index = index;
-        });
-    }
-
-    // API Data Contributors Management
-    function initApiData() {
-        const addBtn = document.querySelector('.add-contributor');
-        const listContainer = document.querySelector('.contributors-list');
-        const template = document.getElementById('contributor-template');
-
-        if (!addBtn || !listContainer || !template) {
-            return;
-        }
-
-        addBtn.addEventListener('click', function() {
-            const existingItems = listContainer.querySelectorAll('.contributor-item');
-            const newIndex = existingItems.length;
-
-            let templateHTML = template.innerHTML;
-            templateHTML = templateHTML.replace(/\{\{INDEX\}\}/g, newIndex);
-
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = templateHTML;
-            const newItem = tempDiv.firstElementChild;
-
-            listContainer.appendChild(newItem);
-            attachContributorRemoveHandler(newItem);
-        });
-
-        // Attach remove handlers to existing items
-        document.querySelectorAll('.remove-contributor').forEach(btn => {
-            btn.addEventListener('click', function() {
-                if (confirm(digicommerceVars.i18n.removeConfirm)) {
-                    this.closest('.contributor-item').remove();
-                }
-            });
-        });
-    }
-
-	// Direct URL Management
-	function initDirectUrls() {
-		const postId = document.querySelector('#post_ID')?.value;
-		const checkoutUrl = digicommerceVars.checkout_url;
-		
-		if (!postId || !checkoutUrl) return;
-		
-		// Single price URL
-		const singleUrlField = document.querySelector('.digi-direct-url');
-		if (singleUrlField) {
-			const singleUrl = new URL(checkoutUrl);
-			singleUrl.searchParams.set('id', postId);
-			singleUrlField.value = singleUrl.toString();
-			
-			addUrlFieldHandlers(singleUrlField);
+		set('[data-dc-file-field="name"]', file.name);
+		set('[data-dc-file-field="itemName"]', file.itemName);
+		set('input[readonly]', file.file);
+		const title = li.querySelector('[data-dc-title-out]');
+		if (title) {
+			title.textContent = file.name || i18n.unnamedFile;
 		}
-		
-		// Update variation URLs
-		updateVariationUrls();
+		const remove = li.querySelector('[data-dc-remove]');
+		if (remove) {
+			remove.setAttribute('aria-label', (remove.getAttribute('aria-label') || '').replace(/this file|\S+$/, file.name));
+		}
+		syncFiles(container);
 	}
 
-	function updateVariationUrls() {
-		const postId = document.querySelector('#post_ID')?.value;
-		const checkoutUrl = digicommerceVars.checkout_url;
-		
-		if (!postId || !checkoutUrl) return;
-		
-		const variationUrlFields = document.querySelectorAll('.digi-direct-url-variation');
-		variationUrlFields.forEach((field, index) => {
-			const variationUrl = new URL(checkoutUrl);
-			variationUrl.searchParams.set('id', postId);
-			variationUrl.searchParams.set('variation', index + 1);
-			field.value = variationUrl.toString();
-			
-			addUrlFieldHandlers(field);
+	function removeFile(li) {
+		const container = fileContainer(li);
+		const message = vars.s3_enabled ? i18n.removeFileConfirmS3 : i18n.removeFileConfirm;
+		if (!window.confirm(message)) {
+			return;
+		}
+		const file = readFile(li);
+		note(container, i18n.deleting);
+		window.wp.apiFetch({
+			path: '/wp/v2/digicommerce/delete-file',
+			method: 'POST',
+			data: { file, is_s3: !!vars.s3_enabled },
+		}).then((response) => {
+			if (response && response.success) {
+				kit.removeItem(li);
+				syncFiles(container);
+				note(container, i18n.deleted);
+			} else {
+				note(container, (response && response.message) || i18n.delete_failed, true);
+			}
+		}).catch((error) => {
+			note(container, (error && error.message) || i18n.delete_failed, true);
 		});
 	}
 
-	function addUrlFieldHandlers(field) {
-		const wrapper = field.closest('.digi-url-field-wrapper');
-		const tooltip = wrapper.querySelector('.digi-url-tooltip');
-		
-		// Click to copy with fallback
-		field.addEventListener('click', async function() {
-			try {
-				// Check if modern Clipboard API is available
-				if (navigator.clipboard && navigator.clipboard.writeText) {
-					await navigator.clipboard.writeText(this.value);
-				} else {
-					// Fallback for older browsers or non-HTTPS
-					this.select();
-					this.setSelectionRange(0, 99999); // For mobile devices
-					document.execCommand('copy');
+	// A price leaves with its own files, deleted on the server first, as in the block editor.
+	function removePrice(li) {
+		const fileItems = Array.from(li.querySelectorAll('[data-dc-file]'));
+		const message = fileItems.length
+			? (vars.s3_enabled ? i18n.removePriceFilesConfirmS3 : i18n.removePriceFilesConfirm)
+			: i18n.removePriceConfirm;
+		if (!window.confirm(message || 'Remove this price?')) {
+			return;
+		}
+		const container = fileItems.length ? fileContainer(fileItems[0]) : null;
+		if (container) {
+			note(container, i18n.deleting);
+		}
+		fileItems.reduce(
+			(chain, fileLi) => chain.then(() => window.wp.apiFetch({
+				path: '/wp/v2/digicommerce/delete-file',
+				method: 'POST',
+				data: { file: readFile(fileLi), is_s3: !!vars.s3_enabled },
+			}).then((response) => {
+				if (!response || !response.success) {
+					throw new Error((response && response.message) || i18n.delete_failed);
 				}
-				
-				tooltip.textContent = digicommerceVars.i18n.linkCopied || 'Link copied';
-				setTimeout(() => {
-					tooltip.textContent = digicommerceVars.i18n.clickToCopy || 'Click to copy';
-				}, 2000);
-			} catch (err) {
-				console.error('Failed to copy:', err);
-				// Show error message to user
-				tooltip.textContent = 'Copy failed - please select and copy manually';
-				setTimeout(() => {
-					tooltip.textContent = digicommerceVars.i18n.clickToCopy || 'Click to copy';
-				}, 3000);
+			})),
+			Promise.resolve()
+		).then(() => {
+			kit.removeItem(li);
+		}).catch((error) => {
+			if (container) {
+				note(container, (error && error.message) || i18n.delete_failed, true);
 			}
 		});
-		
-		// Tooltip handlers
-		field.addEventListener('mouseenter', function() {
-			tooltip.style.display = 'block';
+	}
+
+	function initFiles() {
+		document.addEventListener('click', (e) => {
+			const button = e.target.closest('[data-dc-upload]');
+			if (!button) {
+				return;
+			}
+			e.preventDefault();
+			const container = fileContainer(button);
+			const picker = document.createElement('input');
+			picker.type = 'file';
+			picker.accept = ACCEPT.map((ext) => '.' + ext).join(',');
+			picker.addEventListener('change', () => {
+				if (picker.files[0]) {
+					upload(picker.files[0], container);
+				}
+			});
+			picker.click();
 		});
-		
-		field.addEventListener('mouseleave', function() {
-			tooltip.style.display = 'none';
+
+		// A file leaves the list only once the server deleted it.
+		document.addEventListener('dc:beforeremove', (e) => {
+			const li = e.detail.item;
+			if (li.hasAttribute('data-dc-file')) {
+				e.preventDefault();
+				removeFile(li);
+			} else if (li.hasAttribute('data-dc-price')) {
+				e.preventDefault();
+				removePrice(li);
+			}
+		});
+
+		document.addEventListener('input', (e) => {
+			if (e.target.matches('[data-dc-file-field], [data-dc-version-field]')) {
+				const container = fileContainer(e.target);
+				if (container) {
+					syncFiles(container);
+				}
+			}
+		});
+
+		['dc:added', 'dc:removed'].forEach((type) => {
+			document.addEventListener(type, (e) => {
+				const list = e.target.closest('[data-dc-list="versions"]') || (e.target.matches('[data-dc-list="versions"]') ? e.target : null);
+				if (!list) {
+					return;
+				}
+				if (type === 'dc:added' && e.target.matches('[data-dc-item]')) {
+					e.target.setAttribute('data-dc-version', JSON.stringify({ release_date: new Date().toISOString() }));
+				}
+				const container = fileContainer(list);
+				if (container) {
+					syncFiles(container);
+				}
+			});
+		});
+
+		// A version reads as three numbers.
+		document.addEventListener('focusout', (e) => {
+			if (!e.target.matches('[data-dc-version-field="version"]')) {
+				return;
+			}
+			const value = e.target.value.trim();
+			const bad = value !== '' && !SEMVER.test(value);
+			e.target.setAttribute('aria-invalid', bad ? 'true' : 'false');
+			const container = fileContainer(e.target);
+			if (bad) {
+				note(container, i18n.semanticVersioning, true);
+			} else if (container) {
+				const el = container.querySelector('[data-dc-note]');
+				if (el && el.classList.contains('is-error')) {
+					note(container, '');
+				}
+			}
 		});
 	}
 
-    function attachContributorRemoveHandler(item) {
-        const removeBtn = item.querySelector('.remove-contributor');
-        if (removeBtn) {
-            removeBtn.addEventListener('click', function() {
-                if (confirm(digicommerceVars.i18n.removeConfirm)) {
-                    item.remove();
-                }
-            });
-        }
-    }
+	// ------------------------------------------------------------------ Gallery
 
-    // Media Uploader Helper
-    function openMediaUploader(type, callback) {
-        if (typeof wp === 'undefined' || !wp.media) {
-            console.error('WordPress media uploader not available');
-            return;
-        }
+	function initGallery() {
+		const button = document.querySelector('[data-dc-gallery-pick]');
+		const input = document.getElementById('digi_gallery');
+		const preview = document.querySelector('[data-dc-gallery]');
+		const empty = document.querySelector('[data-dc-gallery-empty]');
+		const label = document.querySelector('[data-dc-gallery-label]');
+		if (!button || !input || !preview || !window.wp || !window.wp.media) {
+			return;
+		}
+		let frame = null;
 
-        let frame;
+		button.addEventListener('click', (e) => {
+			e.preventDefault();
+			if (!frame) {
+				frame = window.wp.media({
+					title: i18n.selectImages,
+					button: { text: i18n.useImages },
+					multiple: true,
+					library: { type: 'image' },
+				});
+				// The images already chosen come selected, to keep or to remove.
+				frame.on('open', () => {
+					const selection = frame.state().get('selection');
+					selection.reset();
+					parse(input.value, []).forEach((image) => {
+						const attachment = window.wp.media.attachment(image.id);
+						attachment.fetch();
+						selection.add(attachment);
+					});
+				});
+				frame.on('select', () => {
+					const attachments = frame.state().get('selection').toJSON();
+					const gallery = attachments.map((a) => ({
+						id: a.id,
+						url: a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url,
+						alt: a.alt || '',
+					}));
+					input.value = JSON.stringify(gallery);
+					preview.textContent = '';
+					attachments.forEach((a) => {
+						const li = document.createElement('li');
+						const img = document.createElement('img');
+						img.src = a.sizes && a.sizes.medium ? a.sizes.medium.url : a.url;
+						img.alt = a.alt || '';
+						li.appendChild(img);
+						preview.appendChild(li);
+					});
+					preview.hidden = gallery.length === 0;
+					if (empty) {
+						empty.hidden = gallery.length > 0;
+					}
+					if (label) {
+						label.textContent = gallery.length ? i18n.editImages : i18n.addImages;
+					}
+				});
+			}
+			frame.open();
+		});
+	}
 
-        if (type === 'gallery') {
-            frame = wp.media({
-                title: digicommerceVars.i18n.selectImages,
-                button: {
-                    text: digicommerceVars.i18n.useImages
-                },
-                multiple: true,
-                library: {
-                    type: 'image'
-                }
-            });
-        } else {
-            frame = wp.media({
-                title: digicommerceVars.i18n.selectFile,
-                button: {
-                    text: digicommerceVars.i18n.useFile
-                },
-                multiple: false
-            });
-        }
+	// ------------------------------------------------------------------ Upgrade paths
 
-        frame.on('select', function() {
-            if (type === 'gallery') {
-                const attachments = frame.state().get('selection').toJSON();
-                callback(attachments);
-            } else {
-                const attachment = frame.state().get('selection').first().toJSON();
-                callback(attachment);
-            }
-        });
+	function fillPrices(productSelect, priceSelect, keep) {
+		const option = productSelect.options[productSelect.selectedIndex];
+		const selected = keep ? priceSelect.getAttribute('data-selected') || priceSelect.value : '';
+		priceSelect.textContent = '';
+		const add = (value, text) => {
+			const o = document.createElement('option');
+			o.value = value;
+			o.textContent = text;
+			priceSelect.appendChild(o);
+			return o;
+		};
+		if (!productSelect.value || !option) {
+			add('', i18n.chooseProductFirst);
+			priceSelect.disabled = true;
+			return;
+		}
+		const prices = parse(option.getAttribute('data-variations'), []).filter((v) => v && v.license_enabled);
+		if (!prices.length) {
+			add('', i18n.noLicensedPrice);
+			priceSelect.disabled = true;
+			return;
+		}
+		priceSelect.disabled = false;
+		add('', i18n.choosePrice);
+		prices.forEach((v) => {
+			const o = add(v.id || '', v.name || i18n.unnamedPrice);
+			if (selected && String(v.id) === String(selected)) {
+				o.selected = true;
+			}
+		});
+	}
 
-        frame.open();
-    }
+	function summarizePath(li) {
+		const title = li.querySelector('[data-dc-path-title]');
+		const meta = li.querySelector('[data-dc-path-meta]');
+		const product = li.querySelector('.target-product-select');
+		const price = li.querySelector('.target-variation-select');
+		if (!title || !meta || !product) {
+			return;
+		}
+		const option = product.options[product.selectedIndex];
+		const productName = product.value && option ? option.getAttribute('data-title') || option.textContent.trim() : '';
+		const priceName = price && price.value ? price.options[price.selectedIndex].textContent.trim() : '';
+		if (productName && priceName) {
+			title.textContent = format(i18n.pathTo, productName, priceName);
+		} else if (productName) {
+			title.textContent = format(i18n.pathToProduct, productName);
+		} else {
+			title.textContent = i18n.newPath;
+		}
+		const parts = [];
+		const prorate = field(li, '[prorate]');
+		parts.push(prorate && prorate.checked ? i18n.payDifference : i18n.fullPrice);
+		const coupon = field(li, '[include_coupon]');
+		const amount = field(li, '[discount_amount]');
+		if (coupon && coupon.checked && amount && Number(amount.value) > 0) {
+			const type = (field(li, '[discount_type]') || {}).value;
+			parts.push(format(i18n.off, type === 'percentage' ? Number(amount.value) + '%' : money(amount.value)));
+		}
+		meta.textContent = parts.join(', ');
+	}
 
-    // Utility Functions
-    function showUploadProgress(message) {
-        let progress = document.querySelector('.digicommerce-upload-progress');
-        if (!progress) {
-            progress = document.createElement('div');
-            progress.className = 'digicommerce-upload-progress';
-            progress.style.cssText = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: rgba(0, 0, 0, 0.8);
-                color: white;
-                padding: 20px;
-                border-radius: 5px;
-                z-index: 9999;
-            `;
-            document.body.appendChild(progress);
-        }
-        progress.textContent = message;
-        progress.style.display = 'block';
-    }
+	function initUpgradePaths() {
+		const list = document.querySelector('[data-dc-list="upgrade-paths"]');
+		if (!list) {
+			return;
+		}
+		kit.items(list).forEach(summarizePath);
+		list.addEventListener('change', (e) => {
+			const li = e.target.closest('[data-dc-path]');
+			if (!li) {
+				return;
+			}
+			if (e.target.matches('.target-product-select')) {
+				fillPrices(e.target, li.querySelector('.target-variation-select'), false);
+			}
+			summarizePath(li);
+		});
+		list.addEventListener('input', (e) => {
+			const li = e.target.closest('[data-dc-path]');
+			if (li) {
+				summarizePath(li);
+			}
+		});
+		list.addEventListener('dc:added', (e) => {
+			if (e.target.matches('[data-dc-path]')) {
+				summarizePath(e.target);
+			}
+		});
+	}
 
-    function hideUploadProgress() {
-        const progress = document.querySelector('.digicommerce-upload-progress');
-        if (progress) {
-            progress.style.display = 'none';
-        }
-    }
+	function init() {
+		if (!kit) {
+			return;
+		}
+		initPrices();
+		initFiles();
+		initGallery();
+		initUpgradePaths();
+	}
 
-    function showNotice(message, type = 'info') {
-        const notice = document.createElement('div');
-        notice.className = `notice notice-${type} is-dismissible`;
-        notice.innerHTML = `
-            <p>${message}</p>
-            <button type="button" class="notice-dismiss">
-                <span class="screen-reader-text">${digicommerceVars.i18n.dismissNotice}</span>
-            </button>
-        `;
-
-        const target = document.querySelector('.wrap') || document.querySelector('.postbox-container');
-        if (target) {
-            target.insertBefore(notice, target.firstChild);
-        }
-
-        setTimeout(function() {
-            if (notice.parentNode) {
-                notice.parentNode.removeChild(notice);
-            }
-        }, 5000);
-
-        const dismissBtn = notice.querySelector('.notice-dismiss');
-        if (dismissBtn) {
-            dismissBtn.addEventListener('click', function() {
-                notice.parentNode.removeChild(notice);
-            });
-        }
-    }
-
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
 })();

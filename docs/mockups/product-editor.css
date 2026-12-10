@@ -1,0 +1,920 @@
+/**
+ * Product details in the block editor (mockup).
+ *
+ * The first block only draws a fake WordPress editor around the panel and is never shipped.
+ * Everything under .digi-product-sidebar is the design: the tokens and controls of admin.css,
+ * the prices as a ruled list, one price open at a time, a summary beside each closed panel title.
+ */
+
+/* Fake WordPress editor, never shipped. */
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #1e1e1e;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    font-size: 13px;
+}
+
+.ed-adminbar {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    background: #1d2327;
+    color: #f0f0f1;
+    font-size: 13px;
+}
+
+.ed-adminbar span:last-child {
+    margin-left: auto;
+}
+
+.ed-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 64px;
+    padding: 0 12px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.ed-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 2px;
+    color: #1e1e1e;
+}
+
+.ed-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.ed-icon.is-wp-blue {
+    width: 32px;
+    height: 32px;
+    margin: 0 6px;
+    background: #3858e9;
+    color: #fff;
+}
+
+.ed-icon.is-pressed {
+    background: #1e1e1e;
+    color: #fff;
+}
+
+.ed-title {
+    flex: 0 1 440px;
+    margin: 0 auto;
+    padding: 9px 16px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.ed-title span {
+    color: #757575;
+}
+
+.ed-save {
+    margin-left: 8px;
+    padding: 0 14px;
+    height: 32px;
+    background: #3858e9;
+    border: 0;
+    border-radius: 2px;
+    color: #fff;
+    font: inherit;
+}
+
+.ed-body {
+    display: flex;
+    min-height: calc(100vh - 96px);
+}
+
+.ed-canvas {
+    flex: 1;
+    min-width: 0;
+    padding: 64px 48px;
+}
+
+.ed-canvas-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    color: #1e1e1e;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.ed-canvas h1 {
+    margin: 0 0 28px;
+    font-size: 46px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.ed-sidebar {
+    flex: none;
+    width: 280px;
+    border-left: 1px solid #e0e0e0;
+    background: #fff;
+}
+
+.ed-sidebar-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0 8px 0 16px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ed-sidebar-head strong {
+    flex: 1;
+}
+
+.ed-sidebar-head .ed-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.ed-sidebar-head .ed-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+@media (max-width: 782px) {
+    .ed-adminbar,
+    .ed-header,
+    .ed-canvas {
+        display: none;
+    }
+
+    .ed-sidebar {
+        width: 100%;
+        border: 0;
+    }
+}
+
+/* The design. */
+
+.digicommerce-admin-wrap.digi-product-sidebar {
+    max-width: none;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+
+    p {
+        margin: 0;
+    }
+
+    /* Controls a size smaller than in the settings: the panel is 280px wide. */
+    input[type="text"],
+    input[type="number"],
+    select {
+        min-height: 32px;
+        font-size: 13.5px;
+    }
+
+    textarea {
+        font-size: 13.5px;
+    }
+
+    .digicommerce-unit-field span,
+    .digi-money span {
+        height: 32px;
+    }
+
+    .digicommerce-toggle-switch {
+        width: 32px;
+        height: 18px;
+    }
+
+    .digicommerce-toggle-slider::before {
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+    }
+
+    .digicommerce-toggle-switch input:checked + .digicommerce-toggle-slider::before {
+        transform: translateX(14px);
+    }
+
+    /* Numbers without the browser arrows, which eat a narrow field. */
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            margin: 0;
+            -webkit-appearance: none;
+        }
+    }
+
+    .digicommerce-joined-field output {
+        display: block;
+        overflow: hidden;
+        padding: 7px 10px;
+        font-family: var(--da-font);
+        font-size: 12.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+
+    .digicommerce-joined-field button {
+        padding: 0 12px;
+    }
+
+    .digicommerce-button-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+
+        span {
+            padding: 5px 8px;
+            font-size: 13px;
+            text-align: center;
+        }
+    }
+}
+
+/* A panel: its title, a summary of what it holds while closed, its body. */
+
+.digi-panel {
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.digi-panel-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 16px;
+    background: none;
+    border: 0;
+    color: var(--da-ink);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--da-ground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: -2px;
+    }
+
+    svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--da-muted);
+        transition: transform 0.15s ease;
+    }
+
+    &[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+    }
+}
+
+.digi-panel-name {
+    flex: 1;
+}
+
+.digi-panel-sum {
+    overflow: hidden;
+    max-width: 120px;
+    color: var(--da-muted);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.digi-panel-toggle[aria-expanded="true"] .digi-panel-sum {
+    display: none;
+}
+
+.digi-panel-body {
+    display: grid;
+    gap: 16px;
+    padding: 0 16px 24px;
+}
+
+.digi-stack {
+    display: grid;
+    gap: 14px;
+}
+
+/* A field: a quiet label above, the control, one sentence under it when it says something new. */
+
+.digi-field {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+
+    > label,
+    > .digi-label {
+        color: var(--da-muted);
+        font-size: 12px;
+        font-weight: 500;
+    }
+}
+
+.digi-help {
+    color: var(--da-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.digi-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* A property: its name on the left, its control on the right, like an inspector. */
+
+.digi-prop {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    align-items: center;
+    min-height: 32px;
+
+    > label,
+    > .digi-label {
+        color: var(--da-text);
+        font-size: 13px;
+    }
+
+    > .digicommerce-toggle-switch,
+    > .digi-add {
+        justify-self: end;
+    }
+
+    > .digi-help {
+        grid-column: 1 / -1;
+    }
+}
+
+/* A switch or a single action needs no column of its own: the name keeps the line. */
+.digi-prop:has(> .digicommerce-toggle-switch),
+.digi-prop:has(> .digi-add) {
+    grid-template-columns: 1fr auto;
+}
+
+/* Groups of the price view: white space between them, no rule. A parent switch is heavier than what it turns on. */
+
+.digi-group {
+    display: grid;
+    gap: 8px;
+
+    & + & {
+        margin-top: 24px;
+    }
+}
+
+.digi-depends {
+    display: grid;
+    gap: 8px;
+}
+
+.digi-group,
+.digi-stack,
+.digi-depends,
+.digi-field,
+.digi-panel-body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.digi-prop.is-alone {
+    grid-template-columns: 1fr;
+}
+
+.digi-prop.is-parent {
+    > label,
+    > .digi-label {
+        color: var(--da-ink);
+        font-size: 13.5px;
+        font-weight: 600;
+    }
+}
+
+/* A price in its own view: a way back, its name, its groups. */
+
+.digi-view {
+    padding: 0 16px 28px;
+}
+
+.digi-view-head {
+    padding: 14px 0 16px;
+
+    h2 {
+        margin: 10px 0 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+}
+
+.digi-back {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    margin: 0 0 0 -4px;
+    padding: 2px 4px;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    color: var(--da-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover {
+        color: var(--da-ink);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--da-mark);
+    }
+}
+
+/* Money: the currency before the amount, inside the field. */
+
+.digi-money {
+    position: relative;
+
+    span {
+        position: absolute;
+        top: 0;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        color: var(--da-muted);
+        pointer-events: none;
+    }
+
+    input[type="number"] {
+        padding-left: 26px;
+    }
+}
+
+.digi-product-sidebar .digicommerce-unit-field {
+    width: 100%;
+}
+
+/* A number and its unit chosen in one box. */
+
+.digi-period {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+
+    input[type="number"] {
+        padding: 0 8px;
+        border-radius: var(--da-radius) 0 0 var(--da-radius);
+    }
+
+    select {
+        min-width: 0;
+        margin-left: -1px;
+        padding: 0 24px 0 9px;
+        background-position: right 6px center;
+        border-radius: 0 var(--da-radius) var(--da-radius) 0;
+    }
+}
+
+/* Quiet actions: add, edit. */
+
+.digi-add {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-self: start;
+    margin: 0;
+    padding: 4px 0;
+    background: none;
+    border: 0;
+    color: var(--da-ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        color: var(--da-muted);
+    }
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+}
+
+/* Drag handles sit in the left margin of the panel, at the same place in every list. */
+
+.digi-grip {
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    color: var(--da-muted);
+    opacity: 0;
+    cursor: grab;
+    transition: opacity 0.12s ease;
+}
+
+li:hover > .digi-grip,
+li:hover > button > .digi-grip,
+li:focus-within > .digi-grip {
+    opacity: 1;
+}
+
+/* The prices: a ruled list, one line each; the open one is tinted and shows its fields. */
+
+.digi-prices {
+    margin: 0 -16px;
+    padding: 0;
+    border-top: 1px solid var(--da-line);
+    list-style: none;
+}
+
+.digi-price {
+    position: relative;
+    margin: 0;
+    border-bottom: 1px solid var(--da-line);
+
+    &.is-open {
+        background: var(--da-ground);
+        box-shadow: inset 2px 0 0 var(--da-ink);
+    }
+}
+
+.digi-price-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 16px;
+    gap: 0 8px;
+    align-items: start;
+    width: 100%;
+    margin: 0;
+    padding: 12px 16px;
+    background: none;
+    border: 0;
+    color: var(--da-text);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--da-ground);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: -2px;
+    }
+
+    .digi-grip {
+        top: 22px;
+    }
+}
+
+.digi-price-go {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    color: var(--da-muted);
+}
+
+.digi-price-chevron {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    color: var(--da-muted);
+    transition: transform 0.15s ease;
+}
+
+.digi-price.is-open .digi-price-chevron {
+    transform: rotate(180deg);
+}
+
+.digi-price-name {
+    overflow: hidden;
+    line-height: 1.4;
+    color: var(--da-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.digi-price-amount {
+    color: var(--da-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+
+    s {
+        margin-right: 5px;
+        color: var(--da-muted);
+        font-weight: 400;
+    }
+}
+
+.digi-price-terms {
+    grid-column: 1 / 3;
+    margin-top: 3px;
+    color: var(--da-muted);
+    font-size: 12.5px;
+}
+
+.digi-price-default {
+    margin-left: 8px;
+    color: var(--da-muted);
+    font-size: 12.5px;
+    font-weight: 400;
+}
+
+.digi-price-fields {
+    display: grid;
+    gap: 14px;
+    padding: 2px 16px 16px;
+}
+
+.digi-price.is-open .digi-price-line {
+    padding-bottom: 8px;
+
+    &:hover {
+        background: none;
+    }
+}
+
+.digi-price-foot {
+    padding-top: 12px;
+    border-top: 1px solid var(--da-line);
+}
+
+.digi-remove {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    justify-self: start;
+    color: var(--da-alert);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+/* Files, features, upgrade paths, bundled products: a ruled list of rows, the end slot removes. */
+
+.digi-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.digi-ruled {
+    margin: -6px -16px 0;
+}
+
+.digi-ruled > :last-child,
+.digi-facts.digi-ruled > :nth-last-child(-n + 2) {
+    border-bottom: 0;
+}
+
+.digi-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+    align-items: center;
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--da-line);
+}
+
+.digi-row-main {
+    min-width: 0;
+}
+
+.digi-row-title {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--da-ink);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+button.digi-row-title {
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.digi-row-meta {
+    margin-top: 1px;
+    overflow: hidden;
+    color: var(--da-muted);
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.digi-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 -6px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--da-muted);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--da-alert-soft);
+        color: var(--da-alert);
+    }
+
+    svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+/* Gallery: the images themselves, three a line. */
+
+.digi-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    li:first-child {
+        grid-column: 1 / -1;
+    }
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border: 1px solid var(--da-line);
+        border-radius: var(--da-radius);
+    }
+}
+
+/* API data: what WordPress shows in the update screen, as facts. */
+
+.digi-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+
+    dt,
+    dd {
+        padding: 9px 16px;
+        border-bottom: 1px solid var(--da-line);
+    }
+
+    dt {
+        color: var(--da-text);
+    }
+
+    dd {
+        margin: 0;
+        color: var(--da-ink);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+}
+
+@media (max-width: 782px) {
+    .digicommerce-admin-wrap.digi-product-sidebar {
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            min-height: 40px;
+            font-size: 16px;
+        }
+
+        .digicommerce-unit-field span,
+        .digi-money span {
+            height: 40px;
+        }
+    }
+
+    .digi-panel-sum {
+        max-width: 160px;
+    }
+
+    .digi-panel-toggle {
+        font-size: 16px;
+    }
+
+    .digi-price-name,
+    .digi-price-amount,
+    .digi-row-title,
+    .digi-prop > label,
+    .digi-prop > .digi-label,
+    .digi-add,
+    .digi-remove,
+    .digi-facts {
+        font-size: 15px;
+    }
+
+    .digi-field > label,
+    .digi-field > .digi-label,
+    .digi-help,
+    .digi-price-terms,
+    .digi-row-meta {
+        font-size: 14px;
+    }
+
+    .digi-prop {
+        grid-template-columns: 1fr 150px;
+        min-height: 40px;
+    }
+
+    .digi-period {
+        grid-template-columns: 56px 1fr;
+    }
+
+    .digi-x {
+        width: 40px;
+        height: 40px;
+    }
+
+    .digi-view-head h2 {
+        font-size: 20px;
+    }
+
+    .digi-prop.is-parent > label,
+    .digi-prop.is-parent > .digi-label,
+    .digi-back {
+        font-size: 15px;
+    }
+}

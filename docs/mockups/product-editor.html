@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce product details (mockup)</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="product-editor.css">
+</head>
+<body>
+
+<svg width="0" height="0" class="ed-defs" aria-hidden="true">
+	<symbol id="i-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></symbol>
+	<symbol id="i-grip" viewBox="0 0 14 14" fill="currentColor"><circle cx="5" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="5" cy="7" r="1.2"/><circle cx="9" cy="7" r="1.2"/><circle cx="5" cy="11" r="1.2"/><circle cx="9" cy="11" r="1.2"/></symbol>
+	<symbol id="i-plus" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></symbol>
+	<symbol id="i-pen" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 13l1-3.5 6.5-6.5 2.5 2.5L6.5 12z"/></symbol>
+	<symbol id="i-next" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4"/></symbol>
+	<symbol id="i-back" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4-4 4 4 4"/></symbol>
+	<symbol id="i-x" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+</svg>
+
+<div class="ed-adminbar"><span>My store</span><span>View product</span><span>admin</span></div>
+<header class="ed-header">
+	<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m14 6-6 6 6 6"/></svg></span>
+	<span class="ed-icon is-wp-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6v12M6 12h12"/></svg></span>
+	<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 8 5 12l4 4M5 12h9a5 5 0 0 1 0 10h-2"/></svg></span>
+	<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+	<div class="ed-title">DigiCommerce Pro <span>· Digital product</span></div>
+	<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="16" height="11" rx="1"/><path d="M8 20h8"/></svg></span>
+	<span class="ed-icon is-pressed" title="Product details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.2"/><circle cx="17" cy="19" r="1.2"/></svg></span>
+	<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M14 4v16"/></svg></span>
+	<button class="ed-save" type="button">Save</button>
+</header>
+
+<div class="ed-body">
+	<main class="ed-canvas">
+		<div class="ed-canvas-inner">
+			<h1>DigiCommerce Pro</h1>
+			<p>Everything a shop of digital products needs after its first sales: subscriptions that renew through Stripe and PayPal, license keys for your plugins and themes, an affiliate program and online courses.</p>
+			<p>It works with the free DigiCommerce plugin and keeps every order, customer and setting you already have.</p>
+		</div>
+	</main>
+
+	<aside class="ed-sidebar" aria-label="Product details">
+		<div class="ed-sidebar-head">
+			<strong>Product details</strong>
+			<span class="ed-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg></span>
+			<span class="ed-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m7 7 10 10M17 7 7 17"/></svg></span>
+		</div>
+
+		<div class="digicommerce-admin-wrap digi-product-sidebar">
+
+		<div id="view-main">
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="true" aria-controls="p-pricing"><span class="digi-panel-name">Pricing</span><span class="digi-panel-sum">3 prices</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-pricing">
+					<div class="digicommerce-button-group" role="radiogroup" aria-label="Pricing">
+						<label><input type="radio" name="mode" value="one"><span>One price</span></label>
+						<label><input type="radio" name="mode" value="several" checked><span>Several prices</span></label>
+					</div>
+
+					<div class="digi-stack" data-mode="several">
+						<ol class="digi-prices digi-ruled">
+							<li class="digi-price">
+								<button type="button" class="digi-price-line" data-open-price="1">
+									<span class="digi-price-name">Starter</span>
+									<span class="digi-price-amount">$59</span>
+									<svg class="digi-price-go"><use href="#i-next"/></svg>
+									<span class="digi-price-terms">1 site, renews every year</span>
+								</button>
+							</li>
+							<li class="digi-price">
+								<button type="button" class="digi-price-line" data-open-price="2">
+									<span class="digi-price-name">Business<span class="digi-price-default">Default</span></span>
+									<span class="digi-price-amount">$99</span>
+									<svg class="digi-price-go"><use href="#i-next"/></svg>
+									<span class="digi-price-terms">5 sites, 14 days free, then every year</span>
+								</button>
+							</li>
+							<li class="digi-price">
+								<button type="button" class="digi-price-line" data-open-price="3">
+									<span class="digi-price-name">Agency</span>
+									<span class="digi-price-amount"><s>$199</s>$149</span>
+									<svg class="digi-price-go"><use href="#i-next"/></svg>
+									<span class="digi-price-terms">Unlimited sites, renews every year</span>
+								</button>
+							</li>
+						</ol>
+						<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add a price</button>
+					</div>
+
+					<div class="digi-stack" data-mode="one" hidden>
+						<div class="digi-pair">
+							<div class="digi-field">
+								<label for="s-price">Price</label>
+								<div class="digi-money"><span>$</span><input type="number" id="s-price" value="59" min="0" step="0.01" inputmode="decimal"></div>
+							</div>
+							<div class="digi-field">
+								<label for="s-sale">Sale price</label>
+								<div class="digi-money"><span>$</span><input type="number" id="s-sale" min="0" step="0.01" inputmode="decimal" placeholder="None"></div>
+							</div>
+						</div>
+						<div class="digi-prop is-parent">
+							<label for="s-pwyw">Buyers name the price</label>
+							<span class="digicommerce-toggle-switch"><input type="checkbox" id="s-pwyw"><span class="digicommerce-toggle-slider"></span></span>
+							<p class="digi-help">Buyers pay what they want, never less than your minimum.</p>
+						</div>
+						<div class="digi-prop is-parent">
+							<label for="s-recurring">Recurring payment</label>
+							<span class="digicommerce-toggle-switch"><input type="checkbox" id="s-recurring"><span class="digicommerce-toggle-slider"></span></span>
+						</div>
+						<div class="digi-prop is-parent">
+							<label for="s-license">License keys</label>
+							<span class="digicommerce-toggle-switch"><input type="checkbox" id="s-license"><span class="digicommerce-toggle-slider"></span></span>
+						</div>
+						<div class="digi-field">
+							<label for="s-offer">Offer after purchase</label>
+							<select id="s-offer"><option>No offer</option><option>DigiBlocks Pro</option><option>DigiFlash Pro</option></select>
+							<p class="digi-help">Shown on the thank you page for 30 minutes, paid in one click with the card just used.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-files"><span class="digi-panel-name">Files</span><span class="digi-panel-sum">2 files</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-files" hidden>
+					<ul class="digi-rows digi-ruled">
+						<li class="digi-row"><div class="digi-row-main"><button type="button" class="digi-row-title">digicommerce-pro.zip</button><div class="digi-row-meta">Version 1.3.0, 6.4 MB</div></div><button type="button" class="digi-x" aria-label="Remove digicommerce-pro.zip and delete it from your server"><svg><use href="#i-x"/></svg></button></li>
+						<li class="digi-row"><div class="digi-row-main"><button type="button" class="digi-row-title">getting-started.pdf</button><div class="digi-row-meta">Version 1.0, 820 KB</div></div><button type="button" class="digi-x" aria-label="Remove getting-started.pdf and delete it from your server"><svg><use href="#i-x"/></svg></button></li>
+					</ul>
+					<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add a file</button>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-gallery"><span class="digi-panel-name">Gallery</span><span class="digi-panel-sum">3 images</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-gallery" hidden>
+					<ul class="digi-gallery">
+						<li><img src="img/gallery-reports.jpg" alt="Reports"></li>
+						<li><img src="img/gallery-orders.jpg" alt="Orders"></li>
+						<li><img src="img/gallery-subscriptions.jpg" alt="Subscriptions"></li>
+					</ul>
+					<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add or remove images</button>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-description"><span class="digi-panel-name">Description</span><span class="digi-panel-sum">Written</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-description" hidden>
+					<div class="digi-field">
+						<textarea aria-label="Description" rows="4">Subscriptions, license keys, affiliates and courses for your DigiCommerce shop, in one plugin.</textarea>
+						<p class="digi-help">Shown under the title on the product page and in the shop.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-features"><span class="digi-panel-name">Features</span><span class="digi-panel-sum">4 features</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-features" hidden>
+					<ul class="digi-rows digi-ruled">
+						<li class="digi-row"><svg class="digi-grip"><use href="#i-grip"/></svg><div class="digi-row-main"><button type="button" class="digi-row-title">Sites</button><div class="digi-row-meta">1, 5 or unlimited</div></div><button type="button" class="digi-x" aria-label="Remove Sites"><svg><use href="#i-x"/></svg></button></li>
+						<li class="digi-row"><svg class="digi-grip"><use href="#i-grip"/></svg><div class="digi-row-main"><button type="button" class="digi-row-title">Updates</button><div class="digi-row-meta">For one year</div></div><button type="button" class="digi-x" aria-label="Remove Updates"><svg><use href="#i-x"/></svg></button></li>
+						<li class="digi-row"><svg class="digi-grip"><use href="#i-grip"/></svg><div class="digi-row-main"><button type="button" class="digi-row-title">Support</button><div class="digi-row-meta">By email</div></div><button type="button" class="digi-x" aria-label="Remove Support"><svg><use href="#i-x"/></svg></button></li>
+						<li class="digi-row"><svg class="digi-grip"><use href="#i-grip"/></svg><div class="digi-row-main"><button type="button" class="digi-row-title">Refund</button><div class="digi-row-meta">Within 14 days</div></div><button type="button" class="digi-x" aria-label="Remove Refund"><svg><use href="#i-x"/></svg></button></li>
+					</ul>
+					<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add a feature</button>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-instructions"><span class="digi-panel-name">Download instructions</span><span class="digi-panel-sum">Empty</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-instructions" hidden>
+					<div class="digi-field">
+						<textarea aria-label="Download instructions" rows="4" placeholder="Install the plugin, then paste your license key in DigiCommerce, License."></textarea>
+						<p class="digi-help">Shown to customers after their purchase.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-upgrades"><span class="digi-panel-name">Upgrade paths</span><span class="digi-panel-sum">1 path</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-upgrades" hidden>
+					<ul class="digi-rows digi-ruled">
+						<li class="digi-row"><div class="digi-row-main"><button type="button" class="digi-row-title">To DigiCommerce Pro, Agency</button><div class="digi-row-meta">Prorated, 20% off</div></div><button type="button" class="digi-x" aria-label="Remove this upgrade path"><svg><use href="#i-x"/></svg></button></li>
+					</ul>
+					<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add an upgrade path</button>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-api"><span class="digi-panel-name">API data</span><span class="digi-panel-sum">WordPress 6.0</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-api" hidden>
+					<dl class="digi-facts digi-ruled">
+						<dt>Requires WordPress</dt><dd>6.0</dd>
+						<dt>Requires PHP</dt><dd>7.4</dd>
+						<dt>Tested up to</dt><dd>7.2</dd>
+						<dt>Contributors</dt><dd>1</dd>
+					</dl>
+					<button type="button" class="digi-add"><svg><use href="#i-pen"/></svg>Edit the API data</button>
+				</div>
+			</section>
+
+			<section class="digi-panel">
+				<button type="button" class="digi-panel-toggle" aria-expanded="false" aria-controls="p-bundle"><span class="digi-panel-name">Bundle</span><span class="digi-panel-sum">Not a bundle</span><svg><use href="#i-chevron"/></svg></button>
+				<div class="digi-panel-body" id="p-bundle" hidden>
+					<p class="digi-help">Buyers get the downloads of every product you add here.</p>
+					<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add a product</button>
+				</div>
+			</section>
+		</div>
+
+		<div id="view-price" class="digi-view" hidden>
+			<div class="digi-view-head">
+				<button type="button" class="digi-back" data-back><svg><use href="#i-back"/></svg>All prices</button>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-field">
+					<label for="v2-name">Name</label>
+					<input type="text" id="v2-name" value="Business">
+				</div>
+				<div class="digi-pair">
+					<div class="digi-field">
+						<label for="v2-price">Price</label>
+						<div class="digi-money"><span>$</span><input type="number" id="v2-price" value="99" min="0" step="0.01" inputmode="decimal"></div>
+					</div>
+					<div class="digi-field">
+						<label for="v2-sale">Sale price</label>
+						<div class="digi-money"><span>$</span><input type="number" id="v2-sale" min="0" step="0.01" inputmode="decimal" placeholder="None"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-prop is-parent">
+					<label for="v2-recurring">Recurring payment</label>
+					<span class="digicommerce-toggle-switch"><input type="checkbox" id="v2-recurring" checked data-controls="v2-recurring-fields"><span class="digicommerce-toggle-slider"></span></span>
+				</div>
+				<div class="digi-depends" id="v2-recurring-fields">
+					<div class="digi-prop">
+						<label for="v2-period">Renews</label>
+						<select id="v2-period"><option>Every day</option><option>Every week</option><option>Every month</option><option selected>Every year</option></select>
+					</div>
+					<div class="digi-prop">
+						<label for="v2-trial">Free trial</label>
+						<div class="digi-period"><input type="number" id="v2-trial" value="14" min="0" step="1" inputmode="numeric"><select aria-label="Trial unit"><option>days</option><option>weeks</option><option>months</option></select></div>
+					</div>
+					<div class="digi-prop">
+						<label for="v2-fee">Signup fee</label>
+						<div class="digi-money"><span>$</span><input type="number" id="v2-fee" min="0" step="0.01" inputmode="decimal" placeholder="None"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-prop is-parent">
+					<label for="v2-license">License keys</label>
+					<span class="digicommerce-toggle-switch"><input type="checkbox" id="v2-license" checked data-controls="v2-license-fields"><span class="digicommerce-toggle-slider"></span></span>
+				</div>
+				<div class="digi-depends" id="v2-license-fields">
+					<div class="digi-prop">
+						<label for="v2-sites">Sites per key</label>
+						<div class="digicommerce-unit-field"><input type="number" id="v2-sites" value="5" min="0" step="1" inputmode="numeric"><span>sites</span></div>
+						<p class="digi-help">0 lets one key work on any number of sites.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-prop">
+					<label for="v2-default">Selected by default</label>
+					<span class="digicommerce-toggle-switch"><input type="checkbox" id="v2-default" checked><span class="digicommerce-toggle-slider"></span></span>
+				</div>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-prop is-parent is-alone"><span class="digi-label">Files of this price</span></div>
+				<p class="digi-help">No file of its own yet.</p>
+				<button type="button" class="digi-add"><svg><use href="#i-plus"/></svg>Add a file</button>
+			</div>
+
+			<div class="digi-group">
+				<div class="digi-field">
+					<label for="v2-link">Direct purchase link</label>
+					<div class="digicommerce-joined-field"><output id="v2-link" title="https://mystore.com/checkout/?id=18&amp;variation=2">mystore.com/checkout/?id=18&amp;variation=2</output><button type="button" data-copy>Copy</button></div>
+				</div>
+			</div>
+
+			<div class="digi-group">
+				<button type="button" class="digi-remove">Remove this price</button>
+			</div>
+		</div>
+
+		</div>
+	</aside>
+</div>
+
+<script>
+// Panels open and close; ?all opens every panel for the screenshots.
+document.querySelectorAll('.digi-panel-toggle').forEach(function (toggle) {
+	var body = document.getElementById(toggle.getAttribute('aria-controls'));
+	function set(open) {
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		body.hidden = !open;
+	}
+	if (/[?&]all\b/.test(location.search)) {
+		set(true);
+	}
+	toggle.addEventListener('click', function () {
+		set(body.hidden);
+	});
+});
+
+// A price opens in its own view; the back link returns to the panel.
+var main = document.getElementById('view-main');
+var priceView = document.getElementById('view-price');
+function showPrice(open, quiet) {
+	main.hidden = open;
+	priceView.hidden = !open;
+	if (open && !quiet) {
+		priceView.querySelector('[data-back]').focus();
+	}
+}
+document.querySelectorAll('[data-open-price]').forEach(function (line) {
+	line.addEventListener('click', function () { showPrice(true); });
+});
+priceView.querySelector('[data-back]').addEventListener('click', function () { showPrice(false); });
+if (/[?&]price\b/.test(location.search)) {
+	showPrice(true, true);
+}
+
+// One price or several prices.
+document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+	radio.addEventListener('change', function () {
+		document.querySelectorAll('[data-mode]').forEach(function (block) {
+			block.hidden = block.getAttribute('data-mode') !== radio.value;
+		});
+	});
+});
+
+// A switch shows the fields it turns on.
+document.querySelectorAll('[data-controls]').forEach(function (box) {
+	var target = document.getElementById(box.getAttribute('data-controls'));
+	box.addEventListener('change', function () {
+		target.hidden = !box.checked;
+	});
+});
+
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+	button.addEventListener('click', function () {
+		button.textContent = 'Copied';
+		setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+	});
+});
+</script>
+</body>
+</html>

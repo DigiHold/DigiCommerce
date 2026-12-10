@@ -36,6 +36,9 @@ class DigiCommerce_Product {
 		// Load editor interface after post type is registered
 		add_action( 'admin_init', array( $this, 'load_editor_interface' ), 20 );
 
+		// Look of every DigiCommerce editor, block and classic.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_editor_style' ) );
+
 		// If CPT is not disabled.
 		if ( ! DigiCommerce()->get_option( 'product_cpt' ) ) {
 			// Enqueue.
@@ -164,47 +167,12 @@ class DigiCommerce_Product {
 	 * Load appropriate editor interface after post type registration
 	 */
 	public function load_editor_interface() {
-		// Conditionally load editor interface based on editor type
-		if ( $this->is_using_gutenberg() ) {
-			// Load Gutenberg sidebar for block editor
-			add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor_assets' ) );
-			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_styles' ) );
-		} else {
-			// Load metaboxes for classic editor
-			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-product-metaboxes.php';
-		}
-	}
+		// The block editor gets the sidebar; the hook only fires there.
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor_assets' ) );
 
-	/**
-	 * Check if Gutenberg editor is being used for product post type
-	 * 
-	 * @return bool True if using Gutenberg, false if using Classic Editor
-	 */
-	public function is_using_gutenberg() {
-		// Only check in admin
-		if ( ! is_admin() ) {
-			return false;
-		}
-
-		// Check if block editor functions exist
-		if ( ! function_exists( 'use_block_editor_for_post_type' ) ) {
-			return false;
-		}
-
-		// Check if block editor is enabled for our product post type
-		if ( ! use_block_editor_for_post_type( 'digi_product' ) ) {
-			return false;
-		}
-
-		// Check if Classic Editor plugin is forcing classic mode
-		if ( class_exists( 'Classic_Editor' ) ) {
-			$settings = get_option( 'classic-editor-settings', array() );
-			if ( isset( $settings['editor'] ) && 'classic' === $settings['editor'] ) {
-				return false;
-			}
-		}
-
-		return true;
+		// The boxes cover the classic editor however it is chosen: for every post, per user, or by a filter.
+		// They are registered as back compat boxes, so the block editor does not show them twice.
+		require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-product-metaboxes.php';
 	}
 
 	/**
@@ -653,6 +621,8 @@ class DigiCommerce_Product {
 				'wp-data',
 				'wp-editor',
 				'wp-block-editor',
+				'wp-api-fetch',
+				'wp-url',
 			),
 			DIGICOMMERCE_VERSION,
 			true
@@ -675,34 +645,31 @@ class DigiCommerce_Product {
 				'pro_active'       => $pro_active,
 				's3_enabled'       => $s3_enabled,
 				'license_enabled'  => $license_enabled,
-				'i18n'             => array(
-					'downloading'      => esc_html__( 'Downloading...', 'digicommerce' ),
-					'download_failed'  => esc_html__( 'Download failed. Please try again.', 'digicommerce' ),
-					's3_upload_failed' => esc_html__( 'Upload to Amazon S3 failed. Please check your connection.', 'digicommerce' ),
-					's3_uploading'     => esc_html__( 'Uploading to Amazon S3...', 'digicommerce' ),
-				),
-				'checkout_page_id' => DigiCommerce()->get_option( 'checkout_page_id', '' ),
-				'checkout_url'     => get_permalink( DigiCommerce()->get_option( 'checkout_page_id', '' ) ),
+				'checkout_page_id'  => DigiCommerce()->get_option( 'checkout_page_id', '' ),
+				'checkout_url'      => get_permalink( DigiCommerce()->get_option( 'checkout_page_id', '' ) ),
+				'currency_symbol'   => $this->get_currency_symbol( DigiCommerce()->get_option( 'currency', 'USD' ) ),
+				'currency_position' => DigiCommerce()->get_option( 'currency_position', 'left' ),
+				'decimal_sep'       => DigiCommerce()->get_option( 'decimal_sep', '.' ),
 			)
 		);
 	}
 
 	/**
-	 * Enqueue admin styles
-	 *
-	 * @param string $hook The current admin page.
+	 * Stylesheet of the DigiCommerce editors, on the edit screen of every DigiCommerce post type.
 	 */
-	public function enqueue_admin_styles( $hook ) {
-		global $post_type;
+	public function enqueue_editor_style() {
+		$screen = get_current_screen();
 
-		if ( 'digi_product' === $post_type ) {
-			wp_enqueue_style(
-				'digi-sidebar',
-				DIGICOMMERCE_PLUGIN_URL . 'assets/css/blocks/sidebar.css',
-				array(),
-				DIGICOMMERCE_VERSION
-			);
+		if ( ! $screen || 'post' !== $screen->base || 0 !== strpos( (string) $screen->post_type, 'digi_' ) ) {
+			return;
 		}
+
+		wp_enqueue_style(
+			'digicommerce-editor',
+			DIGICOMMERCE_PLUGIN_URL . 'assets/css/admin/editor.css',
+			array(),
+			DIGICOMMERCE_VERSION
+		);
 	}
 
 	/**

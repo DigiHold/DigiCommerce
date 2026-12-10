@@ -187,8 +187,8 @@ class DigiCommerce_Add_To_Cart_Block {
 		$html .= '<div class="variations-container">';
 
 		foreach ( $price_variations as $index => $variation ) {
-			$variation_price = isset( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'];
-			$has_sale = isset( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'];
+			$variation_price = ! empty( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'];
+			$has_sale = ! empty( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'];
 			$formatted_price = $product ? $product->format_price( $variation_price, 'variation-price', true ) : '$' . number_format( $variation_price, 2 );
 			$is_default = isset( $variation['isDefault'] ) && $variation['isDefault'];
 

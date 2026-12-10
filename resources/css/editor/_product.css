@@ -1,0 +1,160 @@
+/* Product details sidebar of the block editor: what the kit does not cover. */
+
+/* A price being dragged, and the place it will land. */
+.digicommerce-price {
+    &.is-dragging {
+        opacity: 0.4;
+    }
+
+    &.is-drop-target {
+        box-shadow: inset 0 2px 0 var(--da-ink);
+    }
+}
+
+/* An entry edited in its own row: the fields stack, the x stays at the top. */
+.digicommerce-row.is-open {
+    align-items: start;
+    background: var(--da-ground);
+
+    > .digicommerce-x {
+        margin-top: -4px;
+    }
+}
+
+.digicommerce-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 2px 0 4px;
+}
+
+/* Gallery: one quiet remove button on each image, shown on hover and on focus. */
+.digicommerce-gallery-x {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    background: var(--da-panel);
+    border: 1px solid var(--da-line);
+    border-radius: 6px;
+    color: var(--da-muted);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity 0.12s ease;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &:hover {
+        background: var(--da-alert-soft);
+        border-color: var(--da-alert-line);
+        color: var(--da-alert);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 1px;
+    }
+}
+
+.digicommerce-gallery li:hover .digicommerce-gallery-x,
+.digicommerce-gallery-x:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .digicommerce-gallery-x {
+        opacity: 1;
+    }
+}
+
+/* Windows: a sentence before the actions, a red action that removes, contributors on one line each. */
+.digicommerce-modal-text {
+    color: var(--da-text);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.digicommerce-editor .digicommerce-modal-button.is-remove,
+.digicommerce-editor-modal .digicommerce-modal-button.is-remove {
+    background: var(--da-alert);
+    border-color: var(--da-alert);
+    color: #fff;
+
+    &:hover {
+        background: var(--da-alert);
+        opacity: 0.9;
+    }
+}
+
+.digicommerce-editor-modal .digicommerce-rows {
+    margin: 0;
+    border-top: 1px solid var(--da-line);
+    border-bottom: 1px solid var(--da-line);
+
+    .digicommerce-row {
+        padding-left: 0;
+    }
+}
+
+.digicommerce-contributor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) 32px;
+    gap: 8px;
+    align-items: center;
+
+    .digicommerce-x {
+        margin: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .digicommerce-contributor {
+        grid-template-columns: minmax(0, 1fr) 40px;
+
+        input[type="url"] {
+            grid-column: 1;
+        }
+
+        .digicommerce-x {
+            grid-row: 1;
+            grid-column: 2;
+        }
+    }
+}
+
+/* A select beside its name: a tighter end, so "Every month" fits the half column. */
+.digi-product-sidebar .digicommerce-prop > select {
+    padding-right: 26px;
+    background-position: right 6px center;
+}
+
+/* A long price name gives way before the Default marker does. */
+.digi-product-sidebar .digicommerce-price-name {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+
+    .digicommerce-price-label {
+        overflow: hidden;
+        min-width: 0;
+        text-overflow: ellipsis;
+    }
+
+    .digicommerce-price-default {
+        flex: none;
+    }
+}
+
+/* Fields of a window get a little more air than in the 280px column. */
+.digicommerce-editor-modal .digicommerce-group {
+    gap: 14px;
+}

@@ -1,0 +1,12 @@
+/**
+ * DigiCommerce editors: the Product details sidebar of the block editor, the Pro sidebars of programs,
+ * lessons, quizzes and booking services, and the boxes of the classic editor.
+ *
+ * The look of the settings in a 280px column: one typeface, navy ink, quiet controls. Panels show a
+ * summary while closed, lists are ruled rows that open their entry, an entry opens in its own view.
+ * Everything is scoped under .digicommerce-editor, so nothing leaks into WordPress.
+ */
+
+@import './_kit.css';
+@import './_product.css';
+@import './_metaboxes.css';

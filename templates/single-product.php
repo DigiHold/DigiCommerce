@@ -216,13 +216,13 @@ $allowed_html = array(
 									<input type="radio" 
 										id="variation-<?php echo esc_attr( $index ); ?>" 
 										name="price_variation" 
-										value="<?php echo esc_attr( isset( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'] ); ?>" 
+										value="<?php echo esc_attr( ! empty( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'] ); ?>" 
 										data-name="<?php echo esc_attr( $variation['name'] ); ?>" 
 										data-formatted-price="
 										<?php
 										echo esc_attr(
 											$product->format_price(
-												isset( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'],
+												! empty( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ? $variation['salePrice'] : $variation['price'],
 												'variation-price',
 												true
 											)
@@ -232,7 +232,7 @@ $allowed_html = array(
 										<?php checked( isset( $variation['isDefault'] ) && $variation['isDefault'] ); ?>>
 									<label for="variation-<?php echo esc_attr( $index ); ?>" class="cursor-pointer default-transition">
 										<span class="leading-none font-bold"><?php echo esc_html( $variation['name'] ); ?></span>
-										<?php if ( isset( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ) : ?>
+										<?php if ( ! empty( $variation['salePrice'] ) && $variation['salePrice'] < $variation['price'] ) : ?>
 											<span class="leading-none flex items-center gap-1">
 												<?php
 												// Sale price

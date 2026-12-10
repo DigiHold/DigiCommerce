@@ -1,0 +1,463 @@
+/* Boxes of the classic editor (free and Pro post types): what the kit does not cover. */
+
+/* The box itself: our font and lines on the WordPress frame, a 16px gutter inside. */
+
+.digicommerce-postbox.postbox {
+    border-color: var(--da-line);
+    border-radius: var(--da-radius);
+
+    .postbox-header {
+        border-bottom-color: var(--da-line);
+    }
+
+    .postbox-header .hndle {
+        color: var(--da-ink);
+        font-family: var(--da-font);
+        font-size: 14px;
+        font-weight: 600;
+    }
+}
+
+#poststuff .digicommerce-postbox .inside,
+.digicommerce-postbox .inside {
+    margin: 0;
+    padding: 0;
+}
+
+.digicommerce-box {
+    padding: 16px 16px 20px;
+
+    /* A name and its control read together: the main column is 800px wide, a line stays shorter. */
+    .digicommerce-field,
+    .digicommerce-pair,
+    .digicommerce-trio,
+    .digicommerce-prop,
+    .digicommerce-help,
+    .digicommerce-button-group,
+    .digicommerce-editor-note {
+        max-width: 560px;
+    }
+
+    .digicommerce-field.is-wide {
+        max-width: 720px;
+    }
+
+    .digicommerce-field.is-short {
+        max-width: 160px;
+    }
+
+    .digicommerce-button-group {
+        max-width: 360px;
+    }
+
+    label {
+        cursor: default;
+    }
+
+    .digicommerce-toggle-switch input,
+    .digicommerce-button-group span,
+    .digicommerce-days span {
+        cursor: pointer;
+    }
+
+    /* A read only value, shown as text in a field. */
+    input[readonly] {
+        background-color: var(--da-ground);
+        color: var(--da-text);
+    }
+}
+
+/* Three fields on one line, like a pair. */
+
+.digicommerce-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Ruled lists in a box run across the whole box, with a rule above and below. */
+
+.digicommerce-box .digicommerce-rows,
+.digicommerce-entries {
+    margin: 0 -16px;
+    border-top: 1px solid var(--da-line);
+    border-bottom: 1px solid var(--da-line);
+}
+
+.digicommerce-entries {
+    padding: 0;
+    list-style: none;
+}
+
+/* A row edited in place: its fields, then the remove button at the end of the line. */
+
+.digicommerce-row.has-fields {
+    grid-template-columns: minmax(0, 560px) auto;
+    justify-content: start;
+    align-items: end;
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    .digicommerce-x {
+        margin-bottom: 0;
+    }
+}
+
+.digicommerce-row-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+/* A list that opens a box sits right under its title. */
+.digicommerce-box > .digicommerce-stack > .digicommerce-entries:first-child,
+.digicommerce-box > .digicommerce-stack > [hidden]:first-child + .digicommerce-entries {
+    margin-top: -16px;
+    border-top: 0;
+}
+
+/* Drag handles are buttons, for the arrow keys; drop places show as a line above or under. */
+
+button.digicommerce-grip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 3px;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+    }
+
+    &:focus-visible {
+        opacity: 1;
+        outline: 2px solid var(--da-mark);
+    }
+}
+
+.digicommerce-row.has-fields .digicommerce-grip {
+    top: auto;
+    bottom: 20px;
+}
+
+.digicommerce-price:focus-within > .digicommerce-grip,
+.digicommerce-entry:hover > .digicommerce-grip,
+.digicommerce-entry:focus-within > .digicommerce-grip {
+    opacity: 1;
+}
+
+.digicommerce-row.is-drop-after,
+.digicommerce-price.is-drop-after,
+.digicommerce-entry.is-drop-after {
+    box-shadow: inset 0 -2px 0 var(--da-ink);
+}
+
+.digicommerce-price.is-drop-target,
+.digicommerce-entry.is-drop-target {
+    box-shadow: inset 0 2px 0 var(--da-ink);
+}
+
+.digicommerce-price.is-dragging,
+.digicommerce-entry.is-dragging {
+    opacity: 0.4;
+}
+
+/* Prices open in place: the ruled line is the summary of a disclosure, its fields follow. */
+
+.digicommerce-price {
+    > .digicommerce-grip {
+        top: 22px;
+        z-index: 1;
+    }
+
+    > details > summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    > details[open] > summary {
+        background: var(--da-ground);
+    }
+
+    > details[open] .digicommerce-price-go {
+        transform: rotate(90deg);
+    }
+}
+
+.digicommerce-price-go {
+    transition: transform 0.15s ease;
+}
+
+.digicommerce-price-body,
+.digicommerce-entry-body {
+    padding: 16px 16px 24px;
+    background: var(--da-panel);
+}
+
+/* Entries that open in place: a summary line with a chevron, the remove button at its end. */
+
+.digicommerce-entry {
+    position: relative;
+    margin: 0;
+    border-bottom: 1px solid var(--da-line);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    > .digicommerce-grip {
+        top: 22px;
+        z-index: 1;
+    }
+
+    > .digicommerce-x {
+        position: absolute;
+        top: 7px;
+        right: 16px;
+    }
+
+    > details > summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 16px;
+        gap: 0 10px;
+        align-items: center;
+        min-height: 46px;
+        padding: 10px 58px 10px 16px;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            background: var(--da-ground);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--da-mark);
+            outline-offset: -2px;
+        }
+
+        .digicommerce-row-title {
+            cursor: pointer;
+        }
+    }
+
+    > details[open] > summary {
+        background: var(--da-ground);
+
+        .digicommerce-entry-go {
+            transform: rotate(90deg);
+        }
+    }
+
+    &:not(:has(> .digicommerce-x)) > details > summary {
+        padding-right: 16px;
+    }
+}
+
+.digicommerce-entry-go {
+    width: 16px;
+    height: 16px;
+    color: var(--da-muted);
+    fill: none;
+    stroke: currentColor;
+    transition: transform 0.15s ease;
+}
+
+/* Lists inside an entry: ruled inside its body, without running to the edges. */
+
+.digicommerce-price-body,
+.digicommerce-entry-body {
+    .digicommerce-rows,
+    .digicommerce-entries {
+        margin: 0;
+    }
+
+    .digicommerce-row {
+        padding-right: 0;
+        padding-left: 0;
+    }
+
+    .digicommerce-row .digicommerce-grip {
+        left: -15px;
+    }
+
+    .digicommerce-entry > details > summary {
+        padding-left: 0;
+    }
+
+    .digicommerce-entry > .digicommerce-x {
+        right: 0;
+    }
+
+    .digicommerce-entry > .digicommerce-grip {
+        left: -15px;
+    }
+
+    .digicommerce-entry-body {
+        padding-right: 0;
+        padding-left: 0;
+    }
+}
+
+/* A title line inside a group, for a list that has no switch of its own. */
+
+.digicommerce-group-title {
+    color: var(--da-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+/* Days of the week: one chip each, several can be on. */
+
+.digicommerce-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    label {
+        position: relative;
+        display: block;
+        margin: 0;
+    }
+
+    input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    span {
+        display: block;
+        min-width: 52px;
+        padding: 5px 10px;
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: 999px;
+        color: var(--da-text);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    input:checked + span {
+        background: var(--da-ink);
+        border-color: var(--da-ink);
+        color: #fff;
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 2px;
+    }
+}
+
+/* A choice drawn as a radio or a checkbox in front of an answer. */
+
+.digicommerce-mark {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--da-text);
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+/* Numbers in the side column: the facts of the kit, inside a box. */
+
+.digicommerce-box .digicommerce-editor-facts {
+    margin: 0 -16px;
+}
+
+@media (max-width: 782px) {
+    .digicommerce-trio {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .digicommerce-box {
+        .digicommerce-row-fields .digicommerce-pair {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .digicommerce-entry > details > summary {
+        min-height: 54px;
+    }
+
+    .digicommerce-entry > .digicommerce-x {
+        top: 7px;
+    }
+
+    .digicommerce-days span {
+        padding: 8px 12px;
+        font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .digicommerce-price-go,
+    .digicommerce-entry-go {
+        transition: none;
+    }
+}
+
+/* Pro post types: programs, lessons, quizzes, booking services. */
+
+/* An answer of a quiz: its text, then the mark of a correct answer. */
+.digicommerce-answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    align-items: end;
+    max-width: 640px;
+
+    textarea {
+        min-height: 32px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .digicommerce-mark {
+        min-height: 32px;
+    }
+}
+
+/* Radios and checkboxes of our marks: the native control, in navy ink. */
+.digicommerce-editor .digicommerce-mark input[type="radio"],
+.digicommerce-editor .digicommerce-mark input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    margin: 0;
+    appearance: auto;
+    accent-color: var(--da-ink);
+    box-shadow: none;
+    cursor: pointer;
+
+    &::before {
+        content: none;
+    }
+}
+
+/* Short texts of a list edited in place need fewer lines than a description. */
+.digicommerce-row-fields textarea {
+    min-height: 56px;
+}
+
+/* A remove button at its limit: one step, two answers, one time slot. */
+.digicommerce-editor .digicommerce-x:disabled,
+.digicommerce-editor .digicommerce-remove:disabled {
+    background: none;
+    color: var(--da-muted);
+    opacity: 0.4;
+    cursor: default;
+    text-decoration: none;
+}
