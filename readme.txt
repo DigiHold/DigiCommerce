@@ -359,6 +359,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: The lost password form of the reset password page sends a link instead of saying the link is invalid.
 * Fixed: Sorting the shop by price now includes products with several prices and uses sale prices.
 * Fixed: The shop page of classic themes loads its styles and has the sorting and the filters.
+* Fixed: With the Twenty Twenty One theme, the buttons of the shop keep the colors of DigiCommerce instead of taking the dark color of the theme. The digicommerce_theme_compat filter applies the same fix under another theme that repaints buttons.
 * Fixed: Product pages of block themes run the same hooks as classic themes, under the title and after the product.
 * Fixed: The product description block escapes the short description of the product.
 * Fixed: Parent categories show the number of their products instead of 0.

@@ -154,6 +154,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Base variables of the 1.3.0 stylesheet, while DigiCommerce Pro older than 1.4.0 needs it.
 			add_action( 'wp_enqueue_scripts', array( $this, 'base_css' ) );
 
+			// Under a theme that paints every button, the colours of the shop come again right after its stylesheet.
+			add_filter( 'print_styles_array', array( $this, 'theme_compat_styles' ) );
+
 			// The shop's own pages print their title, so the theme's one is left out there.
 			add_action( 'wp', array( $this, 'hide_theme_title' ) );
 
@@ -1035,6 +1038,27 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				define( 'DONOTCACHEPAGE', true );
 			}
 			nocache_headers();
+		}
+
+		/**
+		 * Twenty Twenty One paints every button with a selector stronger than the classes of the shop. With it, or when
+		 * the digicommerce_theme_compat filter asks, theme-compat.css prints right after the shop stylesheet: the same
+		 * colours, as strong as an ID.
+		 *
+		 * @param array $handles Stylesheets about to be printed.
+		 * @return array
+		 */
+		public function theme_compat_styles( $handles ) {
+			$at = array_search( 'digicommerce-shop', $handles, true );
+			if ( false === $at || is_admin() || in_array( 'digicommerce-theme-compat', $handles, true ) || wp_style_is( 'digicommerce-theme-compat', 'done' ) ) {
+				return $handles;
+			}
+			if ( ! apply_filters( 'digicommerce_theme_compat', 'twentytwentyone' === get_template() ) ) {
+				return $handles;
+			}
+			wp_register_style( 'digicommerce-theme-compat', DIGICOMMERCE_PLUGIN_URL . 'assets/css/theme-compat.css', array( 'digicommerce-shop' ), DIGICOMMERCE_VERSION );
+			array_splice( $handles, $at + 1, 0, array( 'digicommerce-theme-compat' ) );
+			return $handles;
 		}
 
 		/**
