@@ -77,6 +77,11 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 - WordPress.org SVN revision 3859907 (tag 1.4.0, Plugin Check without errors once `.wp-env.json` is left out of the build, PHP 7.4 lint clean). Product 18 serves the 1.4.0 zip (6,746,800 bytes) with 1.4.0 on top of `digi_files[0].versions`. digihold.me runs both from the zips (template 1233, agreement text, empty cart without products, Downloads tab snippets 2775 to 2777 and the mobile padding of page 14 moved to the new look); the seven digidemo stores updated through WordPress.org and their license, every page answers 200. Backups: `/root/backup-2026-12-10-digicommerce-1.4.0/` (database, both plugins, product zip 1.3.0 and its meta) and `/root/backups/dc140-20261210-1644/`.
 - The build folder of the free plugin comes from `git archive HEAD`, then drops the dev files (docs, build scripts, `.wp-env.json` among them): Plugin Check refuses hidden files.
 
+## Released (2026-12-10, late night)
+
+- Free 1.4.1: the Product details icon of the block editor is cut out of its disc, so it stays readable when the panel is open (pressed buttons turn the icon white). WordPress.org SVN revision 3860144, tag 1.4.1, Plugin Check without errors. Pro stays 1.4.0.
+- WordPress.org page: title "DigiCommerce: Sell Digital Downloads, Subscriptions, Courses and Bookings", a short description and an opening that say DigiCommerce is the best ecommerce plugin for digital products (the owner's positioning), a section per free feature and per Pro feature written for beginners, claims checked in the code (multi step checkout, custom checkout fields, REST API, editable tax rates, several currencies, catalog cache, student discussions, verified reviews and WordPress 5.8 were removed because the code doesn't do them). Nine new screenshots of the Lumen Prints demo store (wp-env tests instance, localhost:8893), 1920 by 1200, buyer pages then admin.
+
 ## Next
 
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
