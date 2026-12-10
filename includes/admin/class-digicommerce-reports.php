@@ -479,13 +479,16 @@ class DigiCommerce_Reports {
 	private function get_period_data( $start_date, $end_date ) {
 		global $wpdb;
 
-		$results = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) as orders, SUM(total) as revenue, SUM(subtotal) as net, CASE  WHEN COUNT(*) > 0 THEN SUM(total) / COUNT(*) ELSE 0  END as average FROM {$wpdb->prefix}digicommerce_orders WHERE status IN ('completed') AND date_created BETWEEN %s AND %s", $start_date, $end_date ) ); // phpcs:ignore
+		// Gross is everything customers paid, VAT included, refunded orders too. Net is what the store keeps once refunds and VAT are out.
+		$results = $wpdb->get_row( $wpdb->prepare( "SELECT SUM(status = 'completed') as orders, SUM(total) as revenue, SUM(CASE WHEN status = 'completed' THEN total - COALESCE(vat, 0) ELSE 0 END) as net, SUM(CASE WHEN status = 'completed' THEN total ELSE 0 END) as kept FROM {$wpdb->prefix}digicommerce_orders WHERE status IN ('completed', 'refunded') AND date_created BETWEEN %s AND %s", $start_date, $end_date ) ); // phpcs:ignore
+
+		$orders = intval( $results->orders );
 
 		return array(
-			'orders'  => intval( $results->orders ),
+			'orders'  => $orders,
 			'revenue' => floatval( $results->revenue ),
 			'net'     => floatval( $results->net ),
-			'average' => floatval( $results->average ),
+			'average' => $orders ? floatval( $results->kept ) / $orders : 0,
 		);
 	}
 

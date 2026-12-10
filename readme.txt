@@ -4,7 +4,7 @@ Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,9 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 9. Reports with the revenue and the number of orders, day by day.
 
 == Changelog ==
+
+= 1.4.2 - December 10, 2026 =
+* Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.
