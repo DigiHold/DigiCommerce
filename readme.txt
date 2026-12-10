@@ -332,6 +332,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: The classic editor shows the highest version of a file, and writes amounts with the currency position and decimal separator of your settings.
 * Fixed: A backslash typed in a product field is kept, and the API data keys the form does not show stay saved.
 * Fixed: Upload errors show the reason given by your server.
+* Fixed: Product pages open right after DigiCommerce is activated, without saving the permalinks first.
 
 = 1.3.0 - December 10, 2026 =
 * Updated: Orders, Reports and Import and export now share the look of the settings, with the header of DigiCommerce on each screen.

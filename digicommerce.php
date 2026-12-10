@@ -142,6 +142,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Clean up sessions are deactivation.
 			register_deactivation_hook( __FILE__, array( $this, 'deactivate' ) );
 
+			// Addresses of products, programs, lessons and services, rebuilt once their post types exist.
+			add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 999 );
+
 			// Scripts and styles.
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ), 10 );
 
@@ -239,8 +242,18 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			DigiCommerce_Orders::instance()->install_tables();
 			DigiCommerce_Checkout::instance()->install_tables();
 
-			// Flush rewrite rules
-			flush_rewrite_rules();
+			// The post types are not registered yet during activation: the addresses are rebuilt on the next request.
+			update_option( 'digicommerce_flush_rewrite_rules', 1 );
+		}
+
+		/**
+		 * Rebuilds the addresses once after an activation of DigiCommerce or DigiCommerce Pro, when every post type exists.
+		 */
+		public function maybe_flush_rewrite_rules() {
+			if ( get_option( 'digicommerce_flush_rewrite_rules' ) ) {
+				delete_option( 'digicommerce_flush_rewrite_rules' );
+				flush_rewrite_rules( false );
+			}
 		}
 
 		/**
