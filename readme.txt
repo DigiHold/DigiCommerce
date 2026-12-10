@@ -1,285 +1,157 @@
-=== DigiCommerce - Conversion-Focused Digital Sales Platform ===
+=== DigiCommerce: Sell Digital Downloads, Subscriptions, Courses and Bookings ===
 Contributors: digihold
 Tags: ecommerce, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-DigiCommerce is your lightning-fast, conversion-optimized solution for selling digital products - built to maximize your business growth.
+The best ecommerce plugin for digital products. Sell ebooks, software, photos, courses and bookings from your WordPress site, paid by card or PayPal.
 
 == Description ==
 
 https://www.youtube.com/watch?v=R-IaSkiG6Zk
 
-= 🚀 THE ULTIMATE PLATFORM FOR SELLING DIGITAL PRODUCTS, SERVICES, AND COURSES =
+DigiCommerce is the best ecommerce plugin to sell digital products from your WordPress site. Add a product with its price and its file, and your customers can buy it by card, Apple Pay, Google Pay or PayPal, then download it right away.
 
-DigiCommerce transforms your WordPress site into a high-performance ecommerce platform, designed to convert visitors into customers. With an optimized checkout page, perfect user flows, and revenue-focused features, DigiCommerce gives you the competitive edge to scale your digital business.
+Sell ebooks, PDF guides, photos, music, videos, templates and software, and with DigiCommerce Pro, subscriptions, license keys, online courses and bookings too. The shop, the product pages, the checkout and the customer accounts live on your own site and follow your design.
 
-Unlock all premium features with [DigiCommerce Pro](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
+= Everything you need to sell, in the free plugin =
 
+When you activate DigiCommerce, it creates the pages your store needs and a setup wizard asks for your business details, so you start with all of this:
 
-### 💎 Create Professional Digital Stores
+* A shop page, and a page for each product with its gallery and its buy button.
+* A checkout on one page, where customers pay by card, Apple Pay, Google Pay or PayPal.
+* Automatic delivery, with a download button on the thank you page and a link in the confirmation email.
+* An account for every customer, where they find each order with its files and its invoice.
+* EU VAT handled for you, with the right rate for each country and the VAT numbers of companies checked.
+* Reports on your sales, and an export of your orders and customers to a spreadsheet.
 
-- **[Lightning-Fast Checkout](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Minimize cart abandonment with our streamlined, optimized checkout process designed for maximum conversions.
-- **[Secure Digital Delivery](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Automatically deliver digital products with secure, time-limited download links that protect your intellectual property.
-- **[Professional Payment Options](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Accept payments globally with Stripe and PayPal integration, supporting credit cards and alternative payment methods.
-- **[Customer Dashboard](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Give your customers a professional account area to manage purchases, downloads, and personal information.
-- **[Detailed Analytics](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Track sales, revenue trends, and customer behavior with comprehensive reporting tools.
+= Sell any digital product, your way =
 
-= 🏆 Why Choose DigiCommerce? =
+Upload any file, such as a PDF, a ZIP, an image, a song or a video. A product can have one price, or several prices for different versions, for example $19 for personal use and $49 for commercial use, each with its own files. You can also show a sale price next to the regular one.
 
-DigiCommerce has been engineered from the ground up with one mission: to help you sell more digital products with less friction. Our plugin stands out with:
+[Name Your Price](https://digihold.me/docs/digicommerce/name-your-price/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) lets customers pay what they want above a minimum you set. [Give a Product for an Email](https://digihold.me/docs/digicommerce/free-for-an-email/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) hands out a free download to anyone who leaves an email address, a simple way to collect the contacts of interested people. A bundle sells several products together at one price, for example a pack of ebooks, and the customer gets every file.
 
-- **Conversion-Optimized Design**: Every element of the customer journey has been tested and refined to maximize sales.
-- **Lightning-Fast Performance**: Lightweight code ensures your store remains blazing fast even with many products.
-- **Developer-Friendly Architecture**: Clean code, extensive documentation, and powerful hooks for unlimited customization.
-- **Focused Specialization**: Built specifically for digital product sales, not a general-purpose solution with digital features added as an afterthought.
-- **Growth-Ready Framework**: Start with digital downloads and easily expand to subscriptions, services, and online courses as your business grows.
+= A checkout that makes buying easy =
 
-= 💻 Perfect for Digital Products (Free Version) =
+Customers pay on a single page. Pick the classic layout, with the order shown on the side, or the minimal layout, one narrow column that starts with the amount to pay. Turn on fewer fields and the checkout keeps only the fields needed to pay, with the company and its VAT number behind a link for business customers.
 
-* **Ebooks & Publications**: Sell PDFs, ebooks, guides, and digital publications with automatic delivery.
-* **Software & Applications**: Distribute software, apps, and digital tools securely.
-* **Creative Assets**: Market digital art, graphics, templates, and design resources.
-* **Audio & Music**: Sell music tracks, sound effects, audiobooks, and audio content.
-* **Video Content**: Distribute video tutorials, films, and premium video content.
-* **Templates & Resources**: Offer downloadable templates, themes, and digital resources.
-* **Premium Content**: Monetize newsletters, reports, and exclusive digital content.
+Payments go through Stripe and PayPal. Once your Stripe keys are saved, the [Apple Pay, Google Pay and Link](https://digihold.me/docs/digicommerce/card-payments-apple-pay-google-pay/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) buttons appear at the top of the checkout, so people on a phone pay with one tap. Card numbers go straight to Stripe and never touch your site, so you don't store any card data.
 
-### Selling Tools in the Free Version
+= Files delivered right away, and kept safe =
 
-* **[Name Your Price](https://digihold.me/docs/digicommerce/name-your-price/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Let buyers choose what they pay above a minimum you set, with a suggested amount filled in for them.
-* **[Give a Product for an Email](https://digihold.me/docs/digicommerce/free-for-an-email/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Hand out a free product for an email address, with the download link sent by email and limits that stop abuse.
-* **[Sign In With a Link](https://digihold.me/docs/digicommerce/sign-in-with-a-link/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Customers sign in with a link sent by email that works once, and accounts that manage the site keep their password.
-* **[Apple Pay, Google Pay and Link](https://digihold.me/docs/digicommerce/card-payments-apple-pay-google-pay/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: The buttons show at the top of the checkout once your Stripe keys are saved.
-* **[Connect AI Apps](https://digihold.me/docs/digicommerce/connect-ai-apps/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Claude, Cursor and other MCP apps read your products, orders and sales, and change only what you allow.
-* **[Products in AI Search](https://digihold.me/docs/digicommerce/products-in-ai-search/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Product data on each product page, plus your products in llms.txt and a product feed when you turn it on.
-* **[Export to CSV](https://digihold.me/docs/digicommerce/export-orders-and-customers/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Download your orders and your customers as files that open in Excel, Numbers or Google Sheets.
+Right after paying, the customer sees a Download button on the thank you page and gets the same link by email, with your instructions if you wrote some, for example how to install a theme.
 
-### 📊 Powerful Business Tools
+Customers never see the real address of your files. Each download goes through a private link that expires, after 2 hours on your site and after 7 days in emails, where it also stops after 5 downloads. A refund closes the access to the files of the order.
 
-* **[Subscriptions](https://digihold.me/docs/digicommerce/subscriptions/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create recurring revenue streams with flexible subscription options.
-* **[Booking System](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Schedule appointments, consultations, and service bookings with integrated calendar management.
-* **[E-Learning Platform](https://digihold.me/docs/digicommerce/programs/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build and sell online courses with lessons, quizzes, and certificates.
-* **[License Management](https://digihold.me/docs/digicommerce/license/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Generate and manage software license keys with verification capabilities.
-* **[Affiliate System](https://digihold.me/docs/digicommerce/affiliation/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Grow your sales through partner marketing with built-in affiliate tracking.
-* **[One Click Offer After Payment](https://digihold.me/docs/digicommerce/one-click-offer-after-payment/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Offer another product on the thank you page at a special price, paid in one click with the card the buyer just used, and never charged twice.
-* **[Dispute Defense](https://digihold.me/docs/digicommerce/dispute-defense/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: When a buyer disputes a payment, the evidence your shop recorded (downloads, license activations, lessons completed) is saved in the Stripe dispute for you to review, or sent to you by email for PayPal.
+= An account for every customer =
 
-### 🛒 Enhanced Shopping Experience
+Each purchase creates an account for the buyer, so they can log in at any time to download their files again and to get the PDF invoice of each order. They can also [sign in with a link](https://digihold.me/docs/digicommerce/sign-in-with-a-link/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) sent by email, with no password to remember.
 
-* **[Abandoned Cart Recovery](https://digihold.me/docs/digicommerce/abandoned-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Recapture lost sales with automated abandoned cart emails.
-* **[Side Cart](https://digihold.me/docs/digicommerce/side-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Improve the shopping experience with a persistent, easy-access cart.
-* **[Discount Coupons](https://digihold.me/docs/digicommerce/coupon/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Create promotional offers with flexible coupon options.
-* **[Customer Reviews](https://digihold.me/docs/digicommerce/reviews/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Build trust with verified customer reviews and ratings.
-* **[Amazon S3 Integration](https://digihold.me/docs/digicommerce/amazon-s3/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Securely deliver large files with Amazon S3 cloud storage.
-* **[Email Marketing Integration](https://digihold.me/docs/digicommerce/mailing-lists/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi)**: Connect with popular email services to grow your customer list.
+= VAT, invoices and emails handled for you =
 
-= 🌟 Services You Can Sell (Pro) =
+If you sell from the EU, DigiCommerce charges VAT at the rate of each customer's country and checks the VAT numbers of companies with VIES, the official register of the EU, so business customers in other EU countries pay no VAT. Every order gets a PDF invoice with your business details.
 
-* **Hospitality**: Hotel rooms, vacation rentals, and accommodation bookings.
-* **Dining**: Restaurant reservations and culinary experiences.
-* **Wellness**: Spa treatments, therapy sessions, and health consultations.
-* **Fitness**: Personal training, class bookings, and gym sessions.
-* **Creative Services**: Photography sessions, design consultations, and creative projects.
-* **Tourism**: Tours, activities, and guided experiences.
-* **Beauty**: Salon appointments and beauty treatments.
-* **Consulting**: Professional advice, coaching, and mentoring sessions.
+Customers get an email at each step of their order (welcome, confirmation, cancellation, refund), and you get one for each new order, all with your logo and your colors.
 
-= 🎓 Create Online Learning (Pro) =
+= See how your store is doing =
 
-* **Structured Courses**: Design multi-module courses with organized lessons.
-* **Multimedia Learning**: Upload videos, PDFs, and interactive materials.
-* **Assessment Tools**: Create quizzes and tests to verify knowledge.
-* **Certification**: Issue professional certificates upon completion.
-* **Student Management**: Track progress and manage learner accounts.
-* **Community Learning**: Foster student discussions and collaborative learning.
+The Reports screen shows your revenue day by day, your best products, your best customers and the VAT collected by country, for the period you choose. [Export to CSV](https://digihold.me/docs/digicommerce/export-orders-and-customers/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) downloads your orders and your customers, ready to open in Excel or Google Sheets.
 
-= 🖥️ Developer-Friendly Framework =
+= Fits your site and your AI tools =
 
-DigiCommerce is built with developers in mind:
+DigiCommerce works with any WordPress theme, block or classic. Pick your colors in the Styling tab, and place products anywhere on your site with the DigiCommerce blocks.
 
-* **Clean, Documented Code**: Well-structured codebase with comprehensive documentation.
-* **Extensible Architecture**: Powerful hooks and filters for custom functionality.
-* **Template Overrides**: Easily customize the appearance of any component.
-* **RESTful API**: Integrate with external systems and applications.
-* **Public GitHub Repository**: Access source code for JavaScript and CSS files.
+With [Connect AI Apps](https://digihold.me/docs/digicommerce/connect-ai-apps/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi), you can ask Claude, Cursor or another AI app how much you sold this week, and let it create or edit products only if you allow it. [Products in AI Search](https://digihold.me/docs/digicommerce/products-in-ai-search/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) adds the product details that search engines and AI assistants read.
 
-= 🔒 Security & Compliance =
+Developers can change any template from their theme and use the hooks of the plugin, and the source code is on [GitHub](https://github.com/DigiHold/DigiCommerce).
 
-DigiCommerce takes security seriously, implementing industry best practices:
+= DigiCommerce Pro, to sell more than downloads =
 
-* **Secure Transactions**: PCI-compliant payment processing with Stripe and PayPal.
-* **Data Protection**: GDPR-ready with privacy controls for customer information.
-* **Secure Downloads**: Token-based download protection with expiration controls.
-* **Tax Compliance**: Built-in VAT handling with automatic EU VAT number validation.
-* **Regular Updates**: Continuous security improvements and compatibility updates.
+DigiCommerce Pro adds the tools below to the same store. Each one has its own switch, so you only turn on what you need. It's included in [DigiBundle](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) with every other Digi Pro plugin, and it updates from your WordPress dashboard like any other plugin.
 
-= 🌍 Global Reach =
+= Pro: subscriptions =
 
-* **Multiple Currencies**: Set prices in any currency with automatic formatting.
-* **Tax Management**: Configure tax rates by location to meet global requirements.
-* **Language Support**: Compatible with translation plugins for multilingual stores.
-* **Localization**: Display dates, times, and prices in localized formats.
+Sell any product as a subscription, billed every day, week, month or year, such as a yearly software license or a monthly coaching plan. Offer a free trial or add a setup fee, and Stripe or PayPal charge each renewal automatically. Customers can get a reminder email before each renewal and cancel or change their card from their account, and you can pause or cancel any subscription from WordPress.
 
-= 🤝 Join Our Community =
+= Pro: license keys for software =
 
-Connect with fellow DigiCommerce users and stay updated:
+Selling a WordPress plugin or a theme? Each sale creates a license key that works on the number of sites you choose, or on unlimited sites, and test sites on a local address don't count. Your software checks the key through the license API, and the update server delivers the new versions of your plugins and themes with their changelog. Customers can move up to a bigger license and pay only the difference.
 
-* [Documentation](https://digihold.me/docs/digicommerce/?utm_source=wordpress.org&utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) - Comprehensive guides and tutorials
-* [Support Forum](https://wordpress.org/support/plugin/digicommerce/) - Get help from our team and community
-* [Feature Requests](https://github.com/DigiHold/DigiCommerce/pulls) - Suggest new features and improvements
-* [GitHub Repository](https://github.com/DigiHold/DigiCommerce) - Access source code and contribute
+= Pro: online courses =
 
-= 🚀 Ready to Transform Your Digital Business? =
+Turn what you know into a course. Write each lesson with the block editor, videos and files included, and group the lessons in sections with quizzes along the way, each with a time limit and a passing grade. Students who finish get a PDF certificate with a number anyone can check online, and you follow the progress of each student. Sell a course once or as a subscription, and offer some lessons as free previews.
 
-Get Started with DigiCommerce FREE or [Upgrade to PRO](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) for advanced features!
+= Pro: bookings and appointments =
+
+Sell your time, with coaching calls, lessons, consultations and treatments by the hour, or rooms and holiday rentals by the night. Customers pick a date and a time on a calendar and answer your questions, then pay all or a share of the price up front. You set the hours of each day, the closed dates, the notice you need and how far ahead people can book.
+
+= Pro: an affiliate program =
+
+Let bloggers and happy customers promote your products with their own link. They earn a commission on each sale they bring, a percentage or a fixed amount, and follow their visits and sales on their own page. You pay everyone at once through PayPal.
+
+= Pro: sell more to each customer =
+
+The [one click offer](https://digihold.me/docs/digicommerce/one-click-offer-after-payment/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) shows another product on the thank you page at a special price for 30 minutes, and the customer buys it in one click with the card they just used. [Discount codes](https://digihold.me/docs/digicommerce/coupon/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) take a percentage or an amount off, with the limits you set.
+
+When someone leaves the checkout without paying, [abandoned cart emails](https://digihold.me/docs/digicommerce/abandoned-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) remind them, with a coupon if you want, and a link that brings their cart back.
+
+= Pro: more trust and an easier shop =
+
+[Reviews](https://digihold.me/docs/digicommerce/reviews/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) let customers rate your products from 1 to 5 stars with a comment, shown on the product page and in the data search engines read. A [side cart](https://digihold.me/docs/digicommerce/side-cart/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) slides in when a product is added, so customers keep browsing. Social sign in lets them log in with Google, Facebook, LinkedIn, GitHub or Discord.
+
+= Pro: connect your tools =
+
+When customers tick a box at checkout, they join your list in [Mailchimp, Brevo, Klaviyo, ConvertKit, MailerLite, ActiveCampaign, AWeber or GetResponse](https://digihold.me/docs/digicommerce/mailing-lists/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi). Large files can live on [Amazon S3](https://digihold.me/docs/digicommerce/amazon-s3/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) instead of your server.
+
+If a customer disputes a payment, [Dispute Defense](https://digihold.me/docs/digicommerce/dispute-defense/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) gathers the proof your store recorded, such as their downloads and license activations, and saves it in the Stripe dispute, ready for you to send.
 
 == Installation ==
 
-= Quick Start Guide =
+1. In Plugins > Add New, search for "DigiCommerce", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/digicommerce`.
+2. Follow the setup wizard, which asks for the details of your business.
+3. In DigiCommerce > Settings > Payments, add your Stripe or PayPal keys. Test mode lets you try a purchase without real money.
+4. In Products > Add New Product, set the prices and upload the files and photos of your first product.
+5. Pick your colors in Settings > Styling, then buy your product once in test mode to see what your buyers will see.
 
-1. **Upload & Activate**
-   * Visit Plugins > Add New
-   * Search for "DigiCommerce"
-   * Click "Install Now" and then "Activate"
-   * Or upload the plugin files manually to `/wp-content/plugins/digicommerce`
-
-2. **Setup Wizard**
-   * Follow the setup wizard to configure essential settings
-   * Set up your business information
-
-3. **Settings**
-   * Click DigiCommerce > Settings
-   * Click Payments tab
-   * Connect payment gateways (Stripe/PayPal)
-
-4. **Create Your Products**
-   * Go to DigiCommerce > Products
-   * Add your digital products, services, or courses
-   * Upload files, set prices, and configure options
-
-5. **Customize Your Store**
-   * Customize the checkout experience
-   * Configure email notifications
-
-6. **Launch Your Store**
-   * Add products to your pages using blocks
-   * Test the complete purchase process
-   * Start accepting orders!
-
-= System Requirements =
-
-* WordPress 5.8 or higher
-* PHP 7.4 or higher
-* MySQL 5.6 or higher
-* HTTPS secure connection for payment processing
-
-= Recommended Server Configuration =
-
-* PHP Memory Limit: 128 MB or higher
-* Max Upload Size: 64 MB or higher (for larger digital products)
-* PHP max_execution_time: 60 seconds or higher
+DigiCommerce needs WordPress 6.0 and PHP 7.4 or higher, and HTTPS on the site to take card payments.
 
 == Frequently Asked Questions ==
 
-= What makes DigiCommerce different from other ecommerce plugins? =
+= Is DigiCommerce free? =
 
-DigiCommerce is specifically designed for digital products, services, and online courses, with a laser focus on conversion optimization. Unlike general ecommerce solutions, every feature is tailored to maximize digital sales conversion rates, with specialized workflows for digital delivery, booking systems, and online learning.
+Yes, everything described above the Pro sections is in the free plugin, with no limit on products or orders. [DigiCommerce Pro](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) adds the Pro features and comes with DigiBundle.
 
-= What types of digital products can I sell with the free version? =
+= Which payment methods work? =
 
-The free version supports all types of digital products, including:
-- Ebooks and PDFs
-- Software and applications
-- Digital art and designs
-- Music and audio files
-- Video content
-- Templates and themes
-- Downloadable resources
+Buyers pay by card through Stripe, which also brings Apple Pay and Google Pay, or with PayPal. Both take one time payments in the free plugin, and renewing subscriptions with Pro.
 
-= What additional features do I get with DigiCommerce Pro? =
+= How does DigiCommerce handle VAT? =
 
-DigiCommerce Pro unlocks powerful features including:
-- Service bookings and appointments
-- Online courses and learning management
-- Subscription billing
-- Software license management
-- Affiliate marketing system
-- Abandoned cart recovery
-- Side cart for improved user experience
-- Discount coupons and promotions
-- Customer reviews system
-- Amazon S3 integration for large files
-- Email marketing platform integration
-- One click offer on the thank you page, paid with the card the buyer just used
-- Dispute evidence gathered from what your shop recorded, ready in Stripe or by email
+When your business is in the EU, each buyer in the EU pays the VAT rate of their own country, and buyers outside the EU pay none. A business buyer in another EU country whose VAT number VIES confirms pays no VAT. VAT is added on top of your prices, at the rates the plugin holds for each country, and the Reports screen shows the VAT collected by country.
 
-= How secure are the digital downloads? =
+= How are the files protected? =
 
-DigiCommerce implements industry-standard security for digital products:
-- Unique, time-limited download links
-- Download attempt limitations
-- No direct file path exposure
-- Optional Amazon S3 integration for enhanced security
+The files sit in their own folder, closed to direct visits on Apache servers, and PHP sends them only through a download link with a random token. A link from the site lasts 2 hours and a link from an email lasts 7 days with 5 downloads. A refund closes every link of the order.
 
-= Which payment gateways are supported? =
+= Do buyers need an account? =
 
-The free version includes:
-- Stripe (credit cards)
-- PayPal
+Each paid order creates an account, or joins the account that already uses the email of the buyer, so the files stay available after the purchase. Products given for an email address don't create an account.
 
-Both gateways support one-time purchases and subscriptions (with Pro).
+= Does it work with my theme? =
 
-= How does VAT/tax handling work? =
+DigiCommerce works with block themes and classic themes. Its pages use the fonts of your theme and the colors you set in the Styling tab, and a theme can override any template from a digicommerce folder.
 
-DigiCommerce includes comprehensive tax management:
-- Automatic EU VAT calculation based on customer location
-- VAT number validation for B2B sales
-- Configurable tax rates by country/region
-- Tax-exclusive or tax-inclusive pricing options
-- Detailed tax reporting for compliance
+= Can I sell courses or bookings? =
 
-= Can I offer services and appointments with DigiCommerce? =
+Yes, with DigiCommerce Pro, which adds online courses with quizzes and certificates, and bookings by the hour or by the night.
 
-Yes, with the Pro version and Booking addon, you can offer any service-based business:
-- Hotel and accommodation bookings
-- Restaurant reservations
-- Spa and wellness appointments
-- Consultation services
-- Event tickets
-- Class registrations
-- Any time-based service
+= Can I change the checkout? =
 
-= Can I create and sell online courses? =
-
-Absolutely! With the Pro version and Programs addon, you can:
-- Create structured courses with modules and lessons
-- Upload videos, PDFs, and learning materials
-- Design quizzes and assessments
-- Issue certificates upon completion
-- Track student progress
-- Manage student accounts
-
-= Is DigiCommerce compatible with my theme? =
-
-DigiCommerce is designed to work with any properly coded WordPress theme. Our templates use clean, standardized code that adapts to your theme's styling while maintaining the conversion-optimized layout.
-
-= Can I customize the checkout process? =
-
-Yes, DigiCommerce offers extensive customization options:
-- Multi-step or single-page checkout
-- Custom fields for gathering additional information
-- Adjustable form fields and layout
-- Customizable emails and receipts
-- Optional account creation
-
-= Is DigiCommerce suitable for large catalogs? =
-
-Yes, DigiCommerce is optimized for performance even with large product catalogs. The plugin uses efficient database queries, caching mechanisms, and optimized code to ensure fast loading times regardless of catalog size.
+You choose between the two layouts and between all fields or fewer fields, add a login form, write the agreement text shown under the pay button and pick the colors in the Styling tab. Developers can add their own content through hooks or override the templates.
 
 == External services ==
 
@@ -301,19 +173,20 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 
 == Screenshots ==
 
-1. **Dashboard Plugin Settings**: Configure your DigiCommerce store settings and options.
-2. **Admin Order Management**: Manage and process customer orders from the admin dashboard.
-3. **Import/Export Admin Page**: Easily import and export your products, orders, and settings.
-4. **Report Admin Page**: Comprehensive analytics and sales reporting dashboard.
-5. **Pro Addons**: Browse and manage premium extensions for DigiCommerce Pro.
-6. **Product Custom Post Type**: Create and manage digital products with our intuitive interface.
-7. **Single Product Page**: Professional product display optimized for conversions.
-8. **Checkout Page Minimal Fields**: Streamlined, conversion-focused checkout experience.
-9. **Account Page**: Customer account dashboard for managing purchases and downloads.
-10. **Order Details**: Detailed view of individual order information and status.
-11. **Checkout Page With All Fields**: Checkout with all fields and login form.
+1. The shop page, with sorting and the photo of each product.
+2. A product page with two prices and a photo gallery.
+3. The one column checkout, which starts with the amount to pay.
+4. The thank you page, with the files to download and the invoice of the order.
+5. My account, where the customer finds every order and every download.
+6. The product editor, where each price has its own files.
+7. Orders in the admin, with their status and their payment method.
+8. An order in the admin, with its billing details and your notes.
+9. Reports with the revenue and the number of orders, day by day.
 
 == Changelog ==
+
+= 1.4.1 - December 10, 2026 =
+* Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.
 
 = 1.4.0 - December 10, 2026 =
 * Updated: The shop, product pages, checkout, thank you page, My account, the log in and password pages and every email have a new look. Each item is one ruled line with its amount on the right, and the main button takes the accent color of Styling.
@@ -519,4 +392,4 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Upgrade Notice ==
 
 = 1.0.0 =
-First public release of DigiCommerce - Your complete solution for selling digital products online!
+First public release of DigiCommerce, to sell digital products from your WordPress site.
