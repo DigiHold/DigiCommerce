@@ -22,132 +22,61 @@ const DigiCommerceProductsGridEdit = ({ attributes, setAttributes }) => {
         showButton 
     } = attributes;
 
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc' });
 
-    // 6 fake product images from Unsplash
-    const productImages = [
-        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=600&fit=crop&crop=center',
-        'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=600&fit=crop&crop=center',
-        'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=600&fit=crop&crop=center',
-        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=600&fit=crop&crop=center',
-        'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400&h=600&fit=crop&crop=center',
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=600&fit=crop&crop=center'
-    ];
-
-    // Generate fake products for preview
+    // Fake products for the preview: plain frames stand in for the images of the shop.
     const generateFakeProducts = () => {
-        const productCount = Math.min(columns * rows, 12); // Limit preview to 12 items
+        const productCount = Math.min(columns * rows, 12);
+        const samples = [
+            { title: __('Photo basics workbook', 'digicommerce'), price: '$19.00', line: __('Exercises on light and exposure, in one PDF.', 'digicommerce') },
+            { title: __('Plugin license', 'digicommerce'), from: true, price: '$59.00', per: __('a year', 'digicommerce'), line: __('Updates and support for every site of the license.', 'digicommerce') },
+            { title: __('Lightroom presets', 'digicommerce'), price: '$24.00', regular: '$32.00', line: __('Twelve presets for portraits and landscapes.', 'digicommerce') },
+            { title: __('Video course', 'digicommerce'), price: '$39.00', line: __('An online course in 6 lessons with quizzes.', 'digicommerce') },
+            { title: __('Icon set', 'digicommerce'), price: '$12.00', line: __('Four hundred icons in SVG and PNG.', 'digicommerce') },
+            { title: __('Monthly templates', 'digicommerce'), price: '$9.00', per: __('a month', 'digicommerce'), line: __('New page templates every month.', 'digicommerce') }
+        ];
         const products = [];
-        
-        // Translatable product names
-        const productNames = [
-            __('Premium Digital Template', 'digicommerce'),
-            __('Professional eBook Bundle', 'digicommerce'),
-            __('Video Course Collection', 'digicommerce'),
-            __('Software License Pack', 'digicommerce'),
-            __('Design Assets Library', 'digicommerce'),
-            __('Audio Masterclass', 'digicommerce'),
-            __('Photography Presets', 'digicommerce'),
-            __('Web Development Kit', 'digicommerce'),
-            __('Marketing Templates', 'digicommerce'),
-            __('Business Documents Pack', 'digicommerce'),
-            __('Creative Graphics Bundle', 'digicommerce'),
-            __('Learning Resources Set', 'digicommerce')
-        ];
-
-        const prices = [
-            { regular: __('49.99', 'digicommerce'), sale: __('39.99', 'digicommerce') },
-            { regular: __('29.99', 'digicommerce'), sale: null },
-            { regular: __('99.99', 'digicommerce'), sale: __('79.99', 'digicommerce') },
-            { regular: __('19.99', 'digicommerce'), sale: null },
-            { regular: __('149.99', 'digicommerce'), sale: __('119.99', 'digicommerce') },
-            { regular: __('59.99', 'digicommerce'), sale: __('44.99', 'digicommerce') }
-        ];
-
         for (let i = 0; i < productCount; i++) {
-            const priceData = prices[i % prices.length];
-            products.push({
-                id: i + 1,
-                title: productNames[i % productNames.length],
-                price: priceData.regular,
-                salePrice: priceData.sale,
-                image: productImages[i % productImages.length] // Cycle through 6 images
-            });
+            products.push({ id: i + 1, ...samples[i % samples.length] });
         }
-
         return products;
     };
 
     const fakeProducts = generateFakeProducts();
 
-    const renderProduct = (product) => {
-        return (
-            <article key={product.id} className="digicommerce-products-grid__product">
-                <div className="digicommerce-products-grid__product-inner">
-                    {showImage && (
-                        <div className="digicommerce-products-grid__product-image">
-                            <img src={product.image} alt={product.title} />
-                        </div>
+    const renderProduct = (product) => (
+        <li key={product.id}>
+            <a className="dc-tile" href="#">
+                {showImage && <span className="dc-tile-blank" aria-hidden="true" />}
+                <div className="dc-tile-text">
+                    {showTitle && <h2>{product.title}</h2>}
+                    {showPrice && (
+                        <p className="dc-tile-price">
+                            {product.from && <span>{__('From', 'digicommerce')} </span>}
+                            {product.regular && <s>{product.regular}</s>}
+                            {product.price}
+                            {product.per && <span> {product.per}</span>}
+                        </p>
                     )}
-                    
-                    <div className="digicommerce-products-grid__product-content">
-                        {showTitle && (
-                            <h3 className="digicommerce-products-grid__product-title">
-                                <a href="#">{product.title}</a>
-                            </h3>
-                        )}
-                        
-                        {showPrice && (
-                            <div className="digicommerce-products-grid__product-price">
-                                {product.salePrice ? (
-                                    <>
-                                        <span className="digicommerce-price-sale">
-                                            <span className="price-wrapper">
-                                                <span className="price-symbol">$</span>
-                                                <span className="price">{product.salePrice}</span>
-                                            </span>
-                                        </span>
-                                        <span className="digicommerce-price-regular">
-                                            <span className="price-wrapper">
-                                                <span className="price-symbol">$</span>
-                                                <span className="price">{product.price}</span>
-                                            </span>
-                                        </span>
-                                    </>
-                                ) : (
-                                    <span className="digicommerce-price">
-                                        <span className="price-wrapper">
-                                            <span className="price-symbol">$</span>
-                                            <span className="price">{product.price}</span>
-                                        </span>
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                        
-                        {showButton && (
-                            <div className="digicommerce-products-grid__product-button">
-                                <a href="#" className="digicommerce-button">
-                                    {__('View Product', 'digicommerce')}
-                                </a>
-                            </div>
-                        )}
-                    </div>
+                    <p className="dc-tile-line">{product.line}</p>
                 </div>
-            </article>
-        );
-    };
+            </a>
+            {showButton && (
+                <a className="dc-button-secondary dc-tile-button" href="#">{__('View product', 'digicommerce')}</a>
+            )}
+        </li>
+    );
 
     const renderPagination = () => {
-        if (!showPagination) return null;
-
+        if (!showPagination) {
+            return null;
+        }
         return (
-            <nav className="digicommerce-products-grid__pagination">
-                <ul className="page-numbers">
-                    <li><span aria-current="page" className="page-numbers current">1</span></li>
-                    <li><a className="page-numbers" href="#">2</a></li>
-                    <li><a className="page-numbers" href="#">3</a></li>
-                    <li><a className="next page-numbers" href="#">{__('Next', 'digicommerce')} →</a></li>
+            <nav className="dc-pages" aria-label={__('Pages of products', 'digicommerce')}>
+                <ul>
+                    <li><span className="current">1</span></li>
+                    <li><a href="#">2</a></li>
+                    <li><a href="#">{__('Next', 'digicommerce')}</a></li>
                 </ul>
             </nav>
         );
@@ -177,41 +106,41 @@ const DigiCommerceProductsGridEdit = ({ attributes, setAttributes }) => {
                         onChange={(value) => setAttributes({ rows: value })}
                         min={1}
                         max={10}
-                        help={__('Number of rows to display before pagination.', 'digicommerce')}
+                        help={__('Rows of products on each page.', 'digicommerce')}
                     />
                 </PanelBody>
 
-                <PanelBody title={__('Display Settings', 'digicommerce')} initialOpen={false}>
+                <PanelBody title={__('What each product shows', 'digicommerce')} initialOpen={false}>
                     <ToggleControl
-                        label={__('Show Product Image', 'digicommerce')}
+                        label={__('Image', 'digicommerce')}
                         checked={showImage}
                         onChange={(value) => setAttributes({ showImage: value })}
 						__nextHasNoMarginBottom={true}
                     />
 
                     <ToggleControl
-                        label={__('Show Product Title', 'digicommerce')}
+                        label={__('Name', 'digicommerce')}
                         checked={showTitle}
                         onChange={(value) => setAttributes({ showTitle: value })}
 						__nextHasNoMarginBottom={true}
                     />
 
                     <ToggleControl
-                        label={__('Show Product Price', 'digicommerce')}
+                        label={__('Price', 'digicommerce')}
                         checked={showPrice}
                         onChange={(value) => setAttributes({ showPrice: value })}
 						__nextHasNoMarginBottom={true}
                     />
 
                     <ToggleControl
-                        label={__('Show View Button', 'digicommerce')}
+                        label={__('View product button', 'digicommerce')}
                         checked={showButton}
                         onChange={(value) => setAttributes({ showButton: value })}
 						__nextHasNoMarginBottom={true}
                     />
 
                     <ToggleControl
-                        label={__('Show Pagination', 'digicommerce')}
+                        label={__('Page numbers under the grid', 'digicommerce')}
                         checked={showPagination}
                         onChange={(value) => setAttributes({ showPagination: value })}
 						__nextHasNoMarginBottom={true}
@@ -220,9 +149,9 @@ const DigiCommerceProductsGridEdit = ({ attributes, setAttributes }) => {
             </InspectorControls>
 
             <div {...blockProps}>
-                <div className={`digicommerce-products-grid__products digicommerce-products-grid__products--cols-${columns}`}>
+                <ul className={`dc-grid is-cols-${columns}`} style={{ '--dc-columns': columns }}>
                     {fakeProducts.map((product) => renderProduct(product))}
-                </div>
+                </ul>
                 {renderPagination()}
             </div>
         </>

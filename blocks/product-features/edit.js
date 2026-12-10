@@ -14,28 +14,27 @@ const { __ } = wp.i18n;
 const DigiCommerceProductFeaturesEdit = ({ attributes, setAttributes }) => {
     const { showTitle, title, showBorders, alternateRows } = attributes;
 
-    // Build CSS classes for preview
-    const cssClasses = [];
-    if (showBorders) {
-        cssClasses.push('digicommerce-features-bordered');
+    // Same classes as the page: rules by default, without them or with every other line on the ground.
+    const cssClasses = ['dc', 'dc-product-facts'];
+    if (!showBorders) {
+        cssClasses.push('is-plain');
     }
     if (alternateRows) {
-        cssClasses.push('digicommerce-features-striped');
+        cssClasses.push('is-striped');
     }
 
     const blockProps = useBlockProps({
         className: cssClasses.join(' ')
     });
 
-    const displayTitle = title || __('Features', 'digicommerce');
+    const displayTitle = title || __('What you get', 'digicommerce');
 
     // Fake data for editor preview
     const fakeFeatures = [
-        { name: __('File Format', 'digicommerce'), text: 'PDF' },
-        { name: __('Pages', 'digicommerce'), text: '250' },
-        { name: __('Language', 'digicommerce'), text: 'English' },
-        { name: __('File Size', 'digicommerce'), text: '15 MB' },
-        { name: __('License', 'digicommerce'), text: 'Personal Use' }
+        { name: __('Format', 'digicommerce'), text: __('PDF, 64 pages', 'digicommerce') },
+        { name: __('Delivery', 'digicommerce'), text: __('Download link by email', 'digicommerce') },
+        { name: __('Updates', 'digicommerce'), text: __('Free for a year', 'digicommerce') },
+        { name: __('Refund', 'digicommerce'), text: __('Within 14 days', 'digicommerce') }
     ];
 
     return (
@@ -49,10 +48,10 @@ const DigiCommerceProductFeaturesEdit = ({ attributes, setAttributes }) => {
 					</div>
                     
                     <ToggleControl
-                        label={__('Show Title', 'digicommerce')}
+                        label={__('Show the title', 'digicommerce')}
                         checked={showTitle}
                         onChange={(value) => setAttributes({ showTitle: value })}
-                        help={__('Display a title above the features table.', 'digicommerce')}
+                        help={__('A title above the list of features.', 'digicommerce')}
 						__nextHasNoMarginBottom={true}
                     />
 
@@ -61,50 +60,44 @@ const DigiCommerceProductFeaturesEdit = ({ attributes, setAttributes }) => {
                             label={__('Title', 'digicommerce')}
                             value={title}
                             onChange={(value) => setAttributes({ title: value })}
-                            placeholder={__('Features', 'digicommerce')}
-                            help={__('Leave empty to use default "Features" title.', 'digicommerce')}
+                            placeholder={__('What you get', 'digicommerce')}
+                            help={__('Left empty, the title reads What you get.', 'digicommerce')}
                         />
                     )}
 
                     <ToggleControl
-                        label={__('Show Borders', 'digicommerce')}
+                        label={__('Rules between the lines', 'digicommerce')}
                         checked={showBorders}
                         onChange={(value) => setAttributes({ showBorders: value })}
-                        help={__('Add borders to the features table.', 'digicommerce')}
+                        help={__('A thin line under each feature.', 'digicommerce')}
 						__nextHasNoMarginBottom={true}
                     />
 
                     <ToggleControl
-                        label={__('Alternate Row Colors', 'digicommerce')}
+                        label={__('Shade every other line', 'digicommerce')}
                         checked={alternateRows}
                         onChange={(value) => setAttributes({ alternateRows: value })}
-                        help={__('Apply alternating background colors to table rows.', 'digicommerce')}
+                        help={__('Every other feature sits on a light ground.', 'digicommerce')}
 						__nextHasNoMarginBottom={true}
                     />
                 </PanelBody>
             </InspectorControls>
 
             <div {...blockProps}>
-				{showTitle && (
-					<h3 className="digicommerce-product-features__title">
-						{displayTitle}
-					</h3>
-				)}
-				
-				<table className="digicommerce-product-features__table">
-					<tbody>
-						{fakeFeatures.map((feature, index) => (
-							<tr 
-								key={index} 
-								className={`digicommerce-product-features__row ${index % 2 === 0 ? 'digicommerce-product-features__row-even' : 'digicommerce-product-features__row-odd'}`}
-							>
-								<td className="digicommerce-product-features__name">{feature.name}</td>
-								<td className="digicommerce-product-features__value">{feature.text}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-			</div>
+                <section className="dc-section">
+                    {showTitle && (
+                        <h2 className="digicommerce-product-features__title">{displayTitle}</h2>
+                    )}
+                    <dl className="dc-facts">
+                        {fakeFeatures.map((feature, index) => (
+                            <wp.element.Fragment key={index}>
+                                <dt>{feature.name}</dt>
+                                <dd>{feature.text}</dd>
+                            </wp.element.Fragment>
+                        ))}
+                    </dl>
+                </section>
+            </div>
         </>
     );
 };

@@ -43,28 +43,27 @@ class DigiCommerce_Product_Description_Block {
 	public static function render_block( $attributes, $content, $block ) {
 		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
+
 		if ( ! $product_id ) {
 			return '';
 		}
 
 		// Get product description
 		$description = get_post_meta( $product_id, 'digi_product_description', true );
-		
+
 		if ( empty( $description ) ) {
 			return '';
 		}
 
-		// Process description
-		$processed_description = wpautop( $description );
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
+		}
 
-		// Get wrapper attributes with all the styling supports
-		$wrapper_attributes = get_block_wrapper_attributes();
-
+		// The short description leads the buy column, under the title.
 		return sprintf(
 			'<div %s>%s</div>',
-			$wrapper_attributes,
-			$processed_description
+			get_block_wrapper_attributes( array( 'class' => 'dc dc-buy-lead' ) ),
+			wp_kses_post( wpautop( $description ) )
 		);
 	}
 

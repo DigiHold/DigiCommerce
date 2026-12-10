@@ -33,7 +33,7 @@ class DigiCommerce_Product_Content_Block {
 	}
 
 	/**
-	 * Render the block
+	 * Render the block: the long description of the product, under its title.
 	 *
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content Block content.
@@ -41,43 +41,62 @@ class DigiCommerce_Product_Content_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
 		if ( ! $product_id ) {
 			return '';
 		}
 
-		// Get product post
 		$product_post = get_post( $product_id );
-		
-		if ( ! $product_post || empty( $product_post->post_content ) ) {
-			return '';
+		$output       = '';
+
+		if ( $product_post && '' !== trim( $product_post->post_content ) ) {
+			$show_title = isset( $attributes['showTitle'] ) ? (bool) $attributes['showTitle'] : false;
+			$title      = isset( $attributes['title'] ) && '' !== trim( (string) $attributes['title'] ) ? $attributes['title'] : __( 'About this product', 'digicommerce' );
+
+			// The content filters run on this product, not on the post of the page around the block.
+			$processed = apply_filters( 'the_content', $product_post->post_content );
+
+			$output .= '<section class="dc-section">';
+			if ( $show_title ) {
+				$output .= '<h2 class="digicommerce-product-content__title">' . esc_html( $title ) . '</h2>';
+			}
+			$output .= '<div class="dc-prose digicommerce-product-content__body">' . $processed . '</div>';
+			$output .= '</section>';
 		}
 
-		// Prepare attributes
-		$show_title = isset( $attributes['showTitle'] ) ? $attributes['showTitle'] : false;
-
-		// Process content
-		$processed_content = apply_filters( 'the_content', $product_post->post_content );
-
-		// Build output
-		$output = '';
-		
-		if ( $show_title ) {
-			$output .= '<h2 class="digicommerce-product-content__title">' . esc_html__( 'Description', 'digicommerce' ) . '</h2>';
+		// The reviews follow the block, not inside it, so the page can give them the whole width.
+		$after = self::after_product( $product_id );
+		if ( '' === $output ) {
+			return $after;
 		}
-		
-		$output .= '<div class="digicommerce-product-content__body">' . $processed_content . '</div>';
 
-		// Get wrapper attributes with all the styling supports
-		$wrapper_attributes = get_block_wrapper_attributes();
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
+		}
 
 		return sprintf(
 			'<div %s>%s</div>',
-			$wrapper_attributes,
+			get_block_wrapper_attributes( array( 'class' => 'dc' ) ),
 			$output
-		);
+		) . $after;
+	}
+
+	/**
+	 * What add-ons print after a product page (the reviews), in block themes where no PHP template fires the hook.
+	 * Once per page, for the product of the page only.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string HTML.
+	 */
+	private static function after_product( $product_id ) {
+		static $done = false;
+		if ( $done || ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() || ! is_singular( 'digi_product' ) || (int) get_queried_object_id() !== (int) $product_id ) {
+			return '';
+		}
+		$done = true;
+		ob_start();
+		do_action( 'digicommerce_after_single_product' );
+		return (string) ob_get_clean();
 	}
 
 	/**

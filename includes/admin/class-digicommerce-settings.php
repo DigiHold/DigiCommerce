@@ -595,9 +595,10 @@ class DigiCommerce_Settings {
 
 			// Empty cart Tab.
 			'empty_cart_title'            => DigiCommerce()->get_option( 'empty_cart_title', esc_html__( 'Your cart is empty', 'digicommerce' ) ),
-			'empty_cart_text'             => DigiCommerce()->get_option( 'empty_cart_text', esc_html__( 'Looks like you haven\'t added any products to your cart yet.', 'digicommerce' ) ),
-			'empty_cart_button_text'      => DigiCommerce()->get_option( 'empty_cart_button_text', esc_html__( 'Browse Products', 'digicommerce' ) ),
+			'empty_cart_text'             => DigiCommerce()->get_option( 'empty_cart_text', esc_html__( 'Products you add from the shop show up here, ready to pay.', 'digicommerce' ) ),
+			'empty_cart_button_text'      => DigiCommerce()->get_option( 'empty_cart_button_text', esc_html__( 'Browse the shop', 'digicommerce' ) ),
 			'empty_cart_button_url'       => DigiCommerce()->get_option( 'empty_cart_button_url', esc_url( get_home_url() ) ),
+			'empty_cart_hide_products'    => DigiCommerce()->get_option( 'empty_cart_hide_products', false ),
 
 			// Emails Tab.
 			'email_from_name'             => DigiCommerce()->get_option( 'email_from_name', esc_html( get_bloginfo( 'name' ) ) ),

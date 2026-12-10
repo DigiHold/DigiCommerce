@@ -33,7 +33,7 @@ class DigiCommerce_Product_Price_Block {
 	}
 
 	/**
-	 * Render the block
+	 * Render the block: the large price, which follows the option chosen in the add to cart block.
 	 *
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content Block content.
@@ -41,141 +41,20 @@ class DigiCommerce_Product_Price_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
-		if ( ! $product_id ) {
+		if ( ! $product_id || ! class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
 			return '';
 		}
 
-		// Get product instance
-		if ( ! class_exists( 'DigiCommerce_Product' ) ) {
+		$follow = isset( $attributes['showVariations'] ) ? (bool) $attributes['showVariations'] : true;
+		$hero   = DigiCommerce_Add_To_Cart_Block::hero_html( $product_id, $follow );
+		if ( '' === $hero ) {
 			return '';
 		}
 
-		$product_instance = DigiCommerce_Product::instance();
-		
-		// Get pricing data
-		$price_mode = get_post_meta( $product_id, 'digi_price_mode', true );
-		$single_price = get_post_meta( $product_id, 'digi_price', true );
-		$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
-		$price_variations = get_post_meta( $product_id, 'digi_price_variations', true );
+		DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
 
-		// A product sold at the buyer's price shows that, never its old fixed price.
-		$named = $product_instance->named_price_html( $product_id );
-		if ( '' !== $named ) {
-			return '<div ' . get_block_wrapper_attributes() . '>' . $named . '</div>';
-		}
-
-		if ( empty( $single_price ) && empty( $price_variations ) ) {
-			return '';
-		}
-
-		// Prepare attributes
-		$show_variations = isset( $attributes['showVariations'] ) ? $attributes['showVariations'] : true;
-
-		// Get wrapper attributes with all the styling supports
-		$wrapper_attributes = get_block_wrapper_attributes();
-
-		// Generate price HTML
-		$price_html = self::generate_price_html( 
-			$price_mode, 
-			$single_price, 
-			$sale_price, 
-			$price_variations, 
-			$product_instance,
-			$show_variations
-		);
-
-		if ( empty( $price_html ) ) {
-			return '';
-		}
-
-		return sprintf(
-			'<div %s>%s</div>',
-			$wrapper_attributes,
-			$price_html
-		);
-	}
-
-	/**
-	 * Generate price HTML
-	 *
-	 * @param string $price_mode Price mode (single/variations).
-	 * @param string $single_price Single price.
-	 * @param string $sale_price Sale price.
-	 * @param array  $price_variations Price variations.
-	 * @param object $product_instance Product instance.
-	 * @param bool   $show_variations Show variations.
-	 * @return string Price HTML.
-	 */
-	private static function generate_price_html( $price_mode, $single_price, $sale_price, $price_variations, $product_instance, $show_variations ) {
-		$html = '';
-
-		if ( 'single' === $price_mode && $single_price ) {
-			// Single price mode - show_variations doesn't affect this
-			if ( $sale_price && $sale_price < $single_price ) {
-				// Has sale price
-				$html .= '<div class="digicommerce-product-price__container">';
-				$html .= '<span class="digicommerce-product-price__sale">';
-				$html .= $product_instance->format_price( $sale_price );
-				$html .= '</span>';
-				$html .= '<span class="digicommerce-product-price__regular">';
-				$html .= $product_instance->format_price( $single_price );
-				$html .= '</span>';
-				$html .= '</div>';
-			} else {
-				// Regular price only
-				$html .= '<div class="digicommerce-product-price__container">';
-				$html .= '<span class="digicommerce-product-price__price">';
-				$html .= $product_instance->format_price( $single_price );
-				$html .= '</span>';
-				$html .= '</div>';
-			}
-		} elseif ( 'variations' === $price_mode && ! empty( $price_variations ) ) {
-			// Variations mode - calculate lowest prices
-			$lowest_price = null;
-			$lowest_sale_price = null;
-
-			foreach ( $price_variations as $variation ) {
-				$current_price = $variation['price'];
-				$current_sale_price = isset( $variation['salePrice'] ) ? $variation['salePrice'] : null;
-
-				if ( null === $lowest_price || $current_price < $lowest_price ) {
-					$lowest_price = $current_price;
-				}
-
-				if ( $current_sale_price && $current_sale_price < $current_price ) {
-					if ( null === $lowest_sale_price || $current_sale_price < $lowest_sale_price ) {
-						$lowest_sale_price = $current_sale_price;
-					}
-				}
-			}
-
-			// Show price with or without "From:" based on show_variations setting
-			if ( $show_variations ) {
-				$html .= '<div class="digicommerce-product-price__container digicommerce-product-price__container--variations">';
-				$html .= '<span class="digicommerce-product-price__from">' . esc_html__( 'From:', 'digicommerce' ) . '</span>';
-			} else {
-				$html .= '<div class="digicommerce-product-price__container">';
-			}
-			
-			if ( null !== $lowest_sale_price ) {
-				$html .= '<span class="digicommerce-product-price__sale">';
-				$html .= $product_instance->format_price( $lowest_sale_price );
-				$html .= '</span>';
-				$html .= '<span class="digicommerce-product-price__regular">';
-				$html .= $product_instance->format_price( $lowest_price );
-				$html .= '</span>';
-			} else {
-				$html .= '<span class="digicommerce-product-price__price">';
-				$html .= $product_instance->format_price( $lowest_price );
-				$html .= '</span>';
-			}
-			$html .= '</div>';
-		}
-
-		return $html;
+		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'dc' ) ) . '>' . $hero . '</div>';
 	}
 
 	/**

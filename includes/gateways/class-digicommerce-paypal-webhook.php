@@ -658,10 +658,8 @@ class DigiCommerce_PayPal_Webhook {
 				);
 				$amount = ( $event->resource->amount->value ?? ( $event->resource->amount->total ?? '?' ) ) . ' ' . ( $event->resource->amount->currency_code ?? ( $event->resource->amount->currency ?? '' ) );
 				$note   = null === $full
-					/* translators: 1: amount and currency, 2: PayPal refund ID */
-					? sprintf( __( 'Refund of %1$s made in PayPal (refund %2$s), but PayPal did not say whether the whole payment is refunded. The order is unchanged: check it in PayPal and mark it refunded here if needed.', 'digicommerce' ), $amount, $refund_id )
-					/* translators: 1: amount and currency, 2: PayPal refund ID */
-					: sprintf( __( 'Partial refund of %1$s made in PayPal (refund %2$s). The order, its licenses and its subscription are unchanged.', 'digicommerce' ), $amount, $refund_id );
+					? sprintf( /* translators: 1: amount and currency, 2: PayPal refund ID */ __( 'Refund of %1$s made in PayPal (refund %2$s), but PayPal did not say whether the whole payment is refunded. The order is unchanged: check it in PayPal and mark it refunded here if needed.', 'digicommerce' ), $amount, $refund_id )
+					: sprintf( /* translators: 1: amount and currency, 2: PayPal refund ID */ __( 'Partial refund of %1$s made in PayPal (refund %2$s). The order, its licenses and its subscription are unchanged.', 'digicommerce' ), $amount, $refund_id );
 				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 					$wpdb->prefix . 'digicommerce_order_notes',
 					array(

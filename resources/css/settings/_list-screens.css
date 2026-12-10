@@ -1,0 +1,1258 @@
+/**
+ * Lists of WordPress for the DigiCommerce post types and taxonomies (products, programs, bookings and their terms).
+ * WordPress prints and runs them; this only redraws them as the other DigiCommerce lists: the header above,
+ * one white panel holding the title, the views and the search, the filters, the table and its pages.
+ * Scoped to the body class the list screens get, so nothing reaches another screen.
+ */
+
+.digicommerce-list-screen-head.digicommerce-admin-wrap {
+    margin-block: 0;
+}
+
+/* The panel is the .wrap of WordPress. It has no wrapper of ours, so it carries the tokens itself. */
+
+.digicommerce-list-screen #wpbody-content > .wrap {
+    --da-ink: #09053a;
+    --da-text: #3b3856;
+    --da-muted: #67647c;
+    --da-line: #e4e4ea;
+    --da-line-soft: #f2f2f6;
+    --da-ground: #fafafc;
+    --da-panel: #fff;
+    --da-field-line: #d2d1dc;
+    --da-accent: #ccb161;
+    --da-accent-hover: #bfa24a;
+    --da-on-accent: #09053a;
+    --da-mark: #09053a;
+    --da-ring: rgba(9, 5, 58, 0.14);
+    --da-accent-soft: #faf6e9;
+    --da-accent-line: #e6d9ad;
+    --da-alert: #c62828;
+    --da-alert-soft: #fdf2f2;
+    --da-alert-line: #f3c4c4;
+    --da-hover: #fafafc;
+    --da-font: "Inter DCM", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --da-radius: 8px;
+    --da-radius-panel: 12px;
+    --da-pad: 28px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    max-width: 1120px;
+    margin-block: 0 48px;
+    margin-inline: 0 20px;
+    padding: 0;
+    background: var(--da-panel);
+    border: 1px solid var(--da-line);
+    border-radius: var(--da-radius-panel);
+    color: var(--da-text);
+    font-family: var(--da-font);
+    font-size: 14px;
+    line-height: 1.55;
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+
+    > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font-family: var(--da-font);
+    }
+
+    a {
+        color: var(--da-ink);
+    }
+
+    a:focus,
+    button:focus {
+        box-shadow: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input[type="submit"]:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 2px;
+    }
+
+    /* Title, then the button that adds an entry. */
+
+    > h1.wp-heading-inline {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        margin: 0;
+        padding: 24px var(--da-pad) 0;
+        color: var(--da-ink);
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+
+    > .page-title-action {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        justify-self: end;
+        top: 0;
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        margin: 24px var(--da-pad) 0 0;
+        padding: 0 14px;
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus {
+            background: var(--da-ground);
+            border-color: #9aa5a2;
+            color: var(--da-ink);
+        }
+    }
+
+    > .subtitle {
+        margin: 4px 0 0;
+        padding: 0 var(--da-pad);
+        color: var(--da-muted);
+        font-size: 13px;
+    }
+
+    > .wp-header-end {
+        display: none;
+    }
+
+    /* Notices of WordPress land under the title. */
+
+    > .notice,
+    > div.updated,
+    > div.error,
+    > #ajax-response .notice,
+    > #ajax-response div.error {
+        margin: 16px var(--da-pad) 0;
+        padding: 10px 14px;
+        background: var(--da-accent-soft);
+        border: 1px solid var(--da-accent-line);
+        border-radius: var(--da-radius);
+        box-shadow: none;
+        color: var(--da-ink);
+        font-size: 13.5px;
+
+        p {
+            margin: 0;
+            padding: 0;
+            font-size: 13.5px;
+        }
+
+        a {
+            color: var(--da-ink);
+            font-weight: 500;
+        }
+
+        &.notice-error,
+        &.error {
+            background: var(--da-alert-soft);
+            border-color: var(--da-alert-line);
+        }
+
+        &.is-dismissible {
+            padding-inline-end: 44px;
+        }
+    }
+
+    > #ajax-response {
+        margin: 0;
+    }
+
+    /* Views on the left, search on the right, on the rule of the filters. */
+
+    /* The form of the list lets its parts sit on the grid of the panel. */
+    > #posts-filter {
+        display: contents;
+
+        > * {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        > .search-box {
+            grid-column: 2;
+        }
+    }
+
+    .subsubsub {
+        grid-column: 1;
+        align-self: end;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 24px;
+        float: none;
+        margin: 18px 0 0;
+        padding: 0 var(--da-pad);
+        overflow-x: auto;
+        color: var(--da-muted);
+        font-size: 0;
+        scrollbar-width: none;
+
+        li {
+            margin: 0;
+            padding: 0;
+            font-size: 0;
+            white-space: nowrap;
+        }
+
+        a {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: -1px;
+            padding: 0 0 12px;
+            border-bottom: 2px solid transparent;
+            color: var(--da-muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.4;
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                color: var(--da-ink);
+            }
+
+            &.current {
+                border-bottom-color: var(--da-mark);
+                color: var(--da-ink);
+                font-weight: 500;
+            }
+        }
+
+        .count {
+            color: var(--da-muted);
+            font-size: 12.5px;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .search-box {
+        grid-column: 2;
+        align-self: end;
+        position: relative;
+        display: flex;
+        float: none;
+        width: 280px;
+        height: auto;
+        margin: 18px var(--da-pad) 12px 0;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: 11px;
+            width: 15px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E") center / 15px no-repeat;
+            pointer-events: none;
+        }
+
+        input[type="search"] {
+            flex: 1;
+            width: 100%;
+            min-height: 36px;
+            margin: 0;
+            padding: 0 12px;
+            padding-inline-start: 34px;
+            background: var(--da-panel);
+            border: 1px solid var(--da-field-line);
+            border-radius: var(--da-radius);
+            box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+            color: var(--da-ink);
+            font-size: 14px;
+
+            &:focus {
+                border-color: var(--da-mark);
+                box-shadow: 0 0 0 3px var(--da-ring);
+                outline: 0;
+            }
+        }
+
+        /* Enter searches, as in the other lists; the button stays for screen readers and shows on focus. */
+        input[type="submit"]:not(:focus) {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+            border: 0;
+            white-space: nowrap;
+        }
+
+        input[type="submit"]:focus {
+            position: absolute;
+            inset-inline-end: 4px;
+            inset-block: 4px;
+            min-height: 0;
+        }
+    }
+
+    /* Terms: the search sits on the line of the title. */
+
+    > .search-form {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        margin: 24px 0 0;
+
+        &::after {
+            display: none;
+        }
+
+        .search-box {
+            margin: 0 var(--da-pad) 0 0;
+        }
+    }
+
+    /* Filters and pages above the table, the same below it. */
+
+    .tablenav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        height: auto;
+        margin: 0;
+        padding: 12px var(--da-pad);
+        clear: none;
+
+        br.clear {
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            float: none;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+
+            &.hidden {
+                display: none;
+            }
+
+            label:not(.screen-reader-text) {
+                color: var(--da-muted);
+                font-size: 13px;
+            }
+        }
+
+        &.top {
+            border-block: 1px solid var(--da-line);
+        }
+
+        /* A list without entries has nothing to act on: its bar goes. */
+        &.top:not(:has(> .actions:not(.hidden))) {
+            display: none;
+        }
+
+        /* As in the other lists: the actions on top, the count and the pages in the foot. */
+        &.top .tablenav-pages {
+            display: none;
+        }
+
+        &.bottom {
+            padding-block: 14px;
+            border-top: 1px solid var(--da-line);
+
+            .actions {
+                display: none;
+            }
+
+            .tablenav-pages {
+                flex: 1;
+                justify-content: space-between;
+            }
+        }
+
+        .tablenav-pages {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            float: none;
+            width: auto;
+            margin: 0;
+            margin-inline-start: auto;
+            color: var(--da-muted);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            text-align: end;
+
+            &.no-pages {
+                display: none;
+            }
+
+            .displaying-num {
+                margin: 0;
+                color: var(--da-muted);
+                font-size: 13px;
+            }
+        }
+
+        .pagination-links {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .one-page .pagination-links {
+            display: none;
+        }
+
+        .tablenav-pages .button,
+        .tablenav-pages .tablenav-pages-navspan {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            min-height: 32px;
+            margin: 0;
+            padding: 0;
+            background: var(--da-panel);
+            border: 1px solid var(--da-field-line);
+            border-radius: var(--da-radius);
+            box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+            color: var(--da-ink);
+            font-size: 16px;
+            line-height: 1;
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                background: var(--da-ground);
+                border-color: #9aa5a2;
+            }
+        }
+
+        .tablenav-pages .tablenav-pages-navspan,
+        .tablenav-pages .button.disabled {
+            color: #c4c3cf;
+            box-shadow: none;
+            cursor: default;
+
+            &:hover {
+                background: var(--da-panel);
+                border-color: var(--da-field-line);
+            }
+        }
+
+        .paging-input {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 2px;
+            color: var(--da-muted);
+        }
+
+        .tablenav-paging-text {
+            white-space: nowrap;
+        }
+
+        .current-page {
+            width: 44px;
+            min-height: 32px;
+            margin: 0;
+            padding: 0 4px;
+            border: 1px solid var(--da-field-line);
+            border-radius: var(--da-radius);
+            color: var(--da-ink);
+            font-size: 13px;
+            text-align: center;
+
+            &:focus {
+                border-color: var(--da-mark);
+                box-shadow: 0 0 0 3px var(--da-ring);
+                outline: 0;
+            }
+        }
+    }
+
+    /* Fields and buttons of the filters, the add form and quick edit, in the look of the settings. */
+
+    .tablenav select,
+    .inline-edit-row select,
+    .form-wrap select {
+        width: auto;
+        max-width: 100%;
+        min-height: 34px;
+        margin: 0;
+        padding: 0 34px 0 12px;
+        padding-inline: 12px 34px;
+        appearance: none;
+        background: var(--da-panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 10px center / 16px no-repeat;
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 13.5px;
+        line-height: 1.4;
+        vertical-align: middle;
+
+        &:focus {
+            border-color: var(--da-mark);
+            box-shadow: 0 0 0 3px var(--da-ring);
+            outline: 0;
+        }
+    }
+
+    .inline-edit-row input[type="text"],
+    .inline-edit-row input[type="password"],
+    .inline-edit-row input[type="number"],
+    .inline-edit-row textarea,
+    .form-wrap input[type="text"],
+    .form-wrap input[type="number"],
+    .form-wrap input[type="url"],
+    .form-wrap textarea {
+        min-height: 34px;
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 13.5px;
+
+        &:focus {
+            border-color: var(--da-mark);
+            box-shadow: 0 0 0 3px var(--da-ring);
+            outline: 0;
+        }
+    }
+
+    .tablenav .button,
+    .inline-edit-row .button:not(.button-primary),
+    .form-wrap .button:not(.button-primary) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        margin: 0;
+        padding: 0 14px;
+        background: var(--da-panel);
+        border: 1px solid var(--da-field-line);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        color: var(--da-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        text-shadow: none;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus {
+            background: var(--da-ground);
+            border-color: #9aa5a2;
+            color: var(--da-ink);
+        }
+    }
+
+    /* What saves takes the gold, with navy text on it. */
+
+    .inline-edit-row .button-primary,
+    .form-wrap .button-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: 0 16px;
+        background: var(--da-accent);
+        border: 1px solid var(--da-accent);
+        border-radius: var(--da-radius);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+        color: var(--da-on-accent);
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1;
+        text-shadow: none;
+
+        &:hover,
+        &:focus {
+            background: var(--da-accent-hover);
+            border-color: var(--da-accent-hover);
+            color: var(--da-on-accent);
+        }
+    }
+
+    input[type="checkbox"] {
+        border-color: #9aa5a2;
+
+        &:checked {
+            background: var(--da-accent);
+            border-color: var(--da-accent);
+        }
+
+        &:checked::before {
+            filter: brightness(0) invert(1);
+        }
+
+        &:focus {
+            border-color: var(--da-mark);
+            box-shadow: 0 0 0 3px var(--da-ring);
+            outline: 0;
+        }
+    }
+
+    /* The table: no box inside the box, a soft line between rows, the title of each entry in ink. */
+
+    .wp-list-table {
+        margin: 0;
+        background: none;
+        border: 0;
+        border-collapse: collapse;
+        box-shadow: none;
+        font-size: 13.5px;
+
+        thead th,
+        thead td {
+            box-sizing: border-box;
+            padding: 10px 12px;
+            background: none;
+            border-bottom: 1px solid var(--da-line);
+            color: var(--da-muted);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+
+        thead th a {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 0;
+            color: var(--da-muted);
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                color: var(--da-ink);
+            }
+        }
+
+        thead .sorted a {
+            color: var(--da-ink);
+            font-weight: 500;
+        }
+
+        .sorting-indicators {
+            display: inline-grid;
+        }
+
+        .sorting-indicator::before {
+            color: #c4c3cf;
+        }
+
+        .sorted.asc .sorting-indicator.asc::before,
+        .sorted.desc .sorting-indicator.desc::before {
+            color: var(--da-ink);
+        }
+
+        tfoot {
+            display: none;
+        }
+
+        tbody td,
+        tbody th {
+            box-sizing: border-box;
+            padding: 12px 12px;
+            background: none;
+            border-bottom: 1px solid var(--da-line-soft);
+            box-shadow: none;
+            color: var(--da-text);
+            font-size: 13.5px;
+            line-height: 1.45;
+            vertical-align: top;
+        }
+
+        tbody tr:last-child td,
+        tbody tr:last-child th {
+            border-bottom: 0;
+        }
+
+        &.striped > tbody > :nth-child(odd) {
+            background: none;
+        }
+
+        tbody tr:not(.inline-edit-row):hover td,
+        tbody tr:not(.inline-edit-row):hover th {
+            background: var(--da-hover);
+        }
+
+        tr > :first-child {
+            padding-inline-start: var(--da-pad);
+        }
+
+        tr > :last-child {
+            padding-inline-end: var(--da-pad);
+        }
+
+        .check-column {
+            width: calc(var(--da-pad) + 24px);
+            padding-inline-end: 0;
+            vertical-align: top;
+        }
+
+        thead .check-column {
+            padding-block: 10px;
+            vertical-align: middle;
+        }
+
+        tbody .check-column {
+            padding-block: 13px 0;
+        }
+
+        .check-column input[type="checkbox"] {
+            margin: 0;
+        }
+
+        .row-title {
+            color: var(--da-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+        }
+
+        /* The state of a draft as a quiet word beside the title, without the long dash of WordPress. */
+        .column-title strong,
+        .column-name strong {
+            display: inline;
+            font-size: 0;
+            font-weight: 600;
+
+            > * {
+                font-size: 13.5px;
+            }
+        }
+
+        .post-state {
+            margin-inline-start: 8px;
+            color: var(--da-muted);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        /* The links under a title, without the bars of WordPress. Its own size stays: WordPress hides it by an em offset. */
+        .row-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 14px;
+            padding-top: 4px;
+            color: var(--da-muted);
+            font-size: 12.5px;
+
+            > span {
+                font-size: 0;
+            }
+
+            a,
+            button {
+                padding: 0;
+                color: var(--da-muted);
+                font-size: 12.5px;
+                text-decoration: none;
+
+                &:hover,
+                &:focus-visible {
+                    color: var(--da-ink);
+                    text-decoration: underline;
+                    text-underline-offset: 3px;
+                }
+            }
+
+            .trash a,
+            .delete a,
+            a.submitdelete {
+                color: var(--da-alert);
+
+                &:hover,
+                &:focus-visible {
+                    color: var(--da-alert);
+                }
+            }
+        }
+
+        /* An empty cell stays empty: WordPress names it for screen readers already. */
+        td > span[aria-hidden="true"]:has(+ .screen-reader-text) {
+            display: none;
+        }
+
+        .column-date {
+            color: var(--da-muted);
+            font-size: 12.5px;
+        }
+
+        /* Widths that leave the title room for its links on one line. */
+        thead .column-date {
+            width: 16%;
+        }
+
+        thead .column-digi_price {
+            width: 15%;
+        }
+
+        thead [class*="column-taxonomy-"],
+        thead .column-program {
+            width: 12%;
+        }
+
+        thead .column-price,
+        thead .column-section {
+            width: 11%;
+        }
+
+        thead .column-author,
+        thead .column-duration,
+        thead .column-target,
+        thead .column-posts {
+            width: 9%;
+        }
+
+        thead .column-lessons,
+        thead .column-students,
+        thead .column-featured,
+        thead .column-lesson-preview,
+        thead .column-order {
+            width: 8%;
+        }
+
+        thead .column-steps {
+            width: 6%;
+        }
+
+        &.tags thead .column-description {
+            width: 26%;
+        }
+
+        &.tags thead .column-slug {
+            width: 20%;
+        }
+
+        .column-posts,
+        .num,
+        .column-order,
+        .column-steps,
+        .column-lessons,
+        .column-students {
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .digicommerce-list-time {
+            color: var(--da-muted);
+        }
+
+        /* A child term sits under its parent, indented by its level. */
+        .level-1 .column-name strong {
+            padding-inline-start: 18px;
+        }
+
+        .level-2 .column-name strong {
+            padding-inline-start: 36px;
+        }
+
+        .level-3 .column-name strong {
+            padding-inline-start: 54px;
+        }
+
+        .no-items td {
+            padding: 40px var(--da-pad);
+            color: var(--da-muted);
+            text-align: center;
+        }
+
+        .toggle-row {
+            top: 8px;
+            inset-inline-end: 8px;
+
+            &::before {
+                color: var(--da-muted);
+            }
+        }
+    }
+
+    /* A price, a second price struck through, one quiet word under it. */
+
+    .digicommerce-list-strike {
+        margin-inline-start: 6px;
+        color: var(--da-muted);
+        text-decoration: line-through;
+    }
+
+    .price-suffix,
+    .digicommerce-list-note {
+        display: block;
+        margin-top: 2px;
+        color: var(--da-muted);
+        font-size: 12.5px;
+    }
+
+    .column-digi_price,
+    .column-price {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick edit and bulk edit open in the table, on the grey of the screen. */
+
+    .inline-edit-row td {
+        padding: 20px var(--da-pad) !important;
+        background: var(--da-ground);
+    }
+
+    .inline-edit-row .inline-edit-legend {
+        margin: 0 0 8px;
+        color: var(--da-ink);
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .inline-edit-row fieldset .title,
+    .inline-edit-row fieldset legend .title {
+        color: var(--da-muted);
+        font-size: 12.5px;
+    }
+
+    .inline-edit-row .submit,
+    .inline-edit-row .inline-edit-save {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding-top: 12px;
+    }
+
+    #bulk-titles {
+        border-color: var(--da-line);
+        border-radius: var(--da-radius);
+    }
+
+    /* WordPress moves the focus into the form it opens: a ring only for the keyboard. */
+    .inline-edit-wrapper:focus {
+        box-shadow: none;
+        outline: 0;
+    }
+
+    .inline-edit-wrapper:focus-visible {
+        outline: 2px solid var(--da-mark);
+        outline-offset: 4px;
+    }
+
+    /* Terms: the list on the left, the form that adds one in a narrow column on the right. */
+
+    > #col-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+        margin: 18px 0 0;
+        border-top: 1px solid var(--da-line);
+
+        &::after {
+            display: none;
+        }
+    }
+
+    #col-right,
+    #col-left {
+        float: none;
+        width: auto;
+        min-width: 0;
+    }
+
+    #col-right {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #col-left {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: stretch;
+        padding-block: 22px 24px;
+        padding-inline: 24px var(--da-pad);
+        border-inline-start: 1px solid var(--da-line);
+    }
+
+    .col-wrap {
+        padding: 0;
+    }
+
+    #col-right .tablenav.top {
+        border-top: 0;
+    }
+
+    .form-wrap {
+        h2 {
+            margin: 0 0 14px;
+            padding: 0;
+            color: var(--da-ink);
+            font-size: 15px;
+            font-weight: 650;
+            line-height: 1.35;
+        }
+
+        .form-field {
+            margin: 0 0 16px;
+            padding: 0;
+        }
+
+        label {
+            display: block;
+            margin: 0 0 6px;
+            color: var(--da-ink);
+            font-size: 13.5px;
+            font-weight: 550;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding-block: 0;
+        }
+
+        textarea {
+            min-height: 84px;
+            padding: 8px 12px;
+        }
+
+        p,
+        .description {
+            margin: 6px 0 0;
+            color: var(--da-muted);
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        p.submit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0 0;
+            padding: 0;
+        }
+    }
+
+    .edit-term-notes {
+        margin: 0;
+        padding: 14px var(--da-pad);
+        border-top: 1px solid var(--da-line);
+    }
+}
+
+/* A stay in nights needs a wider column than a time slot. */
+
+.digicommerce-list-screen.post-type-digi_booking_service #wpbody-content > .wrap .wp-list-table thead .column-duration {
+    width: 12%;
+}
+
+/* Narrow screens: the title and its button keep one line, the search and the add form go under the list. */
+
+@media (max-width: 960px) {
+    /* The tabs are scrolled to the list's tab, the last one: the fade moves to the start. */
+    .digicommerce-list-screen-head .digicommerce-header-nav.is-end {
+        mask-image: linear-gradient(to left, #000 85%, transparent);
+    }
+
+    .digicommerce-list-screen #wpbody-content > .wrap {
+        > #col-container {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        #col-left {
+            grid-column: 1;
+            grid-row: 2;
+            border-inline-start: 0;
+            border-top: 1px solid var(--da-line);
+        }
+    }
+}
+
+@media (max-width: 782px) {
+    .digicommerce-list-screen-head.digicommerce-admin-wrap {
+        clear: both;
+        margin-inline-end: 10px;
+    }
+
+    .digicommerce-list-screen #wpbody-content > .wrap {
+        --da-pad: 16px;
+
+        margin-inline-end: 10px;
+
+        > h1.wp-heading-inline {
+            padding-top: 20px;
+        }
+
+        > .page-title-action {
+            margin-top: 20px;
+        }
+
+        .subsubsub {
+            grid-column: 1 / -1;
+            margin-top: 14px;
+            border-bottom: 1px solid var(--da-line);
+            mask-image: linear-gradient(to right, #000 85%, transparent);
+        }
+
+        > #posts-filter > .search-box,
+        > .search-form {
+            grid-column: 1 / -1;
+            grid-row: auto;
+            width: auto;
+            margin: 12px var(--da-pad) 12px;
+        }
+
+        > .search-form .search-box {
+            width: auto;
+            margin: 0;
+        }
+
+        .search-box input[type="search"] {
+            min-height: 40px;
+            font-size: 16px;
+        }
+
+        .tablenav.top {
+            border-top: 0;
+        }
+
+        .tablenav.top .actions {
+            display: flex;
+        }
+
+        .tablenav .tablenav-pages {
+            width: auto;
+            margin: 0;
+            margin-inline-start: auto;
+            text-align: end;
+        }
+
+        .tablenav.top .displaying-num {
+            display: inline;
+        }
+
+        .tablenav.bottom .displaying-num {
+            position: static;
+            font-size: 13px;
+        }
+
+        .tablenav .tablenav-pages .button,
+        .tablenav .tablenav-pages .tablenav-pages-navspan {
+            min-width: 40px;
+            min-height: 40px;
+        }
+
+        .tablenav select,
+        .form-wrap select,
+        .form-wrap input[type="text"],
+        .inline-edit-row select,
+        .inline-edit-row input[type="text"] {
+            min-height: 40px;
+            font-size: 16px;
+        }
+
+        .tablenav .button,
+        > .page-title-action {
+            min-height: 40px;
+        }
+
+        .wp-list-table {
+            tr > :first-child {
+                padding-inline-start: var(--da-pad);
+            }
+
+            .check-column {
+                width: calc(var(--da-pad) + 28px);
+                flex-basis: calc(var(--da-pad) + 28px);
+            }
+
+            tr:not(.inline-edit-row):not(.no-items) td.column-primary ~ td:not(.check-column),
+            tr:not(.inline-edit-row):not(.no-items) th.column-primary ~ td:not(.check-column) {
+                padding: 4px var(--da-pad) 4px 42%;
+                border-bottom: 0;
+                font-size: 13px;
+            }
+
+            tr:not(.inline-edit-row):not(.no-items) td:not(.check-column)::before {
+                inset-inline-start: calc(var(--da-pad) + 28px);
+                color: var(--da-muted);
+                font-size: 12.5px;
+            }
+
+            tr.is-expanded td:last-child {
+                padding-bottom: 14px;
+            }
+
+            .column-primary .row-actions {
+                padding-top: 6px;
+            }
+        }
+
+        #col-left {
+            padding: 20px var(--da-pad);
+        }
+    }
+}
+
+/* The review notice, on the DigiCommerce screens: the line and the corners of the panels. */
+
+.digicommerce-admin-wrap > .digicommerce-review-notice {
+    margin: 0 0 16px;
+    padding: 4px 16px;
+    background: var(--da-panel);
+    border: 1px solid var(--da-line);
+    border-radius: var(--da-radius);
+    box-shadow: none;
+
+    p {
+        font-size: 13.5px;
+    }
+
+    .button-link {
+        color: var(--da-muted);
+
+        &:hover,
+        &:focus {
+            color: var(--da-ink);
+        }
+    }
+
+    a:not(.button-link) {
+        color: var(--da-ink);
+        font-weight: 500;
+    }
+}

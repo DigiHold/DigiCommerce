@@ -155,9 +155,9 @@ const DigiCommerceProductButtonEdit = ({ attributes, setAttributes }) => {
 		}
 	}, [productId]);
 
-	let previewText = buttonText || __('View Product', 'digicommerce');
+	let previewText = buttonText || __('View product', 'digicommerce');
 	if (showPrice) {
-		previewText += ' - $19.99';
+		previewText += ', $19.99';
 	}
 
 	return (
@@ -173,7 +173,7 @@ const DigiCommerceProductButtonEdit = ({ attributes, setAttributes }) => {
 					</div>
 
 					<SelectControl
-						label={__('Select Product', 'digicommerce')}
+						label={__('Product', 'digicommerce')}
 						value={productId}
 						options={products}
 						onChange={(value) => setAttributes({
@@ -185,18 +185,18 @@ const DigiCommerceProductButtonEdit = ({ attributes, setAttributes }) => {
 					{productId > 0 && (
 						<>
 							<RadioControl
-								label={__('Button Action', 'digicommerce')}
+								label={__('Where the button goes', 'digicommerce')}
 								selected={actionType}
 								options={[
-									{ label: __('Link to Product Page', 'digicommerce'), value: 'link' },
-									{ label: __('Direct to Checkout', 'digicommerce'), value: 'checkout' }
+									{ label: __('The page of the product', 'digicommerce'), value: 'link' },
+									{ label: __('The checkout', 'digicommerce'), value: 'checkout' }
 								]}
 								onChange={(value) => setAttributes({ actionType: value })}
 							/>
 
 							{productVariations.length > 0 && actionType === 'checkout' && (
 								<SelectControl
-									label={__('Select Variation', 'digicommerce')}
+									label={__('Price option', 'digicommerce')}
 									value={variationId}
 									options={productVariations}
 									onChange={(value) => setAttributes({ variationId: parseInt(value) })}
@@ -206,21 +206,21 @@ const DigiCommerceProductButtonEdit = ({ attributes, setAttributes }) => {
 					)}
 
 					<TextControl
-						label={__('Button Text', 'digicommerce')}
+						label={__('Button text', 'digicommerce')}
 						value={buttonText}
 						onChange={(value) => setAttributes({ buttonText: value })}
-						placeholder={__('View Product', 'digicommerce')}
+						placeholder={__('View product', 'digicommerce')}
 					/>
 
 					<ToggleControl
-						label={__('Show Price', 'digicommerce')}
+						label={__('Show the price', 'digicommerce')}
 						checked={showPrice}
 						onChange={(value) => setAttributes({ showPrice: value })}
 						__nextHasNoMarginBottom={true}
 					/>
 
 					<ToggleControl
-						label={__('Open in New Tab', 'digicommerce')}
+						label={__('Open in a new tab', 'digicommerce')}
 						checked={openInNewTab}
 						onChange={(value) => setAttributes({ openInNewTab: value })}
 						__nextHasNoMarginBottom={true}

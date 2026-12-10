@@ -1,0 +1,754 @@
+/**
+ * DigiCommerce pages for buyers: tokens and components shared by every page.
+ *
+ * The receipt: every page that shows money shows it the same way, one ruled line per item, the amount on the
+ * right, the key figure in large type. No card and no shadow, one accent (the shop's) on the main button.
+ * Everything is scoped under .dc, so the theme keeps its own look around the pages.
+ */
+
+
+.dc {
+    /* The shop's colours (Styling settings) arrive as --dc-shop-* when the owner changed them. */
+    --dc-ink: var(--dc-shop-ink, #111);
+    --dc-text: #2b2b2b;
+    --dc-muted: #6b6b6b;
+    --dc-line: #e6e6e6;
+    --dc-line-strong: #cdcdcd;
+    --dc-ground: #f5f5f4;
+    --dc-panel: #fff;
+    --dc-accent: var(--dc-shop-accent, #ccb161);
+    --dc-accent-hover: var(--dc-shop-accent-hover, #bfa24a);
+    --dc-on-accent: var(--dc-shop-on-accent, #111);
+    --dc-ring: rgba(17, 17, 17, 0.14);
+    --dc-alert: #c62828;
+    --dc-success: #1d6b45;
+    --dc-radius: 4px;
+
+    color: var(--dc-text);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    h1,
+    h2,
+    h3 {
+        margin: 0;
+        color: var(--dc-ink);
+        font-family: inherit;
+        letter-spacing: -0.015em;
+    }
+
+    h1 {
+        font-size: clamp(28px, 2.6vw, 34px);
+        font-weight: 700;
+        line-height: 1.15;
+    }
+
+    h1 + p {
+        margin-top: 12px;
+    }
+
+    h2 {
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    h3 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: var(--dc-ink);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+.dc-muted {
+    color: var(--dc-muted);
+}
+
+.dc-small {
+    font-size: 14px;
+}
+
+.dc-figure {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* The number of the page: the chosen price, the total due. */
+
+.dc-price-hero {
+    color: var(--dc-ink);
+    font-size: 48px;
+    font-variant-numeric: proportional-nums;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1;
+
+    small {
+        margin-left: 6px;
+        color: var(--dc-muted);
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+}
+
+/* Buttons: the accent once per page, on what moves the purchase forward. */
+
+.dc-button {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    background: var(--dc-accent);
+    border: 0;
+    border-radius: var(--dc-radius);
+    color: var(--dc-on-accent);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+
+    &:hover {
+        background: var(--dc-accent-hover);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 2px;
+    }
+
+    &.is-block {
+        width: 100%;
+    }
+}
+
+/* A link drawn as the main button keeps the button's text colour, which .dc a would turn to the ink. */
+.dc a.dc-button {
+    color: var(--dc-on-accent);
+}
+
+.dc-button-secondary {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 18px;
+    background: var(--dc-panel);
+    border: 1px solid var(--dc-line-strong);
+    border-radius: var(--dc-radius);
+    color: var(--dc-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--dc-ink);
+    }
+}
+
+.dc-link-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dc-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* Fields: the label above, a 48px field, the help under it. */
+
+.dc-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+
+    > label,
+    > .dc-label {
+        color: var(--dc-ink);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+        width: 100%;
+        min-height: 48px;
+        margin: 0;
+        padding: 0 14px;
+        background: var(--dc-panel);
+        border: 1px solid var(--dc-line-strong);
+        border-radius: var(--dc-radius);
+        color: var(--dc-ink);
+        font: inherit;
+        font-size: 16px;
+
+        &::placeholder {
+            color: #9b99ab;
+        }
+
+        &:focus {
+            border-color: var(--dc-ink);
+            box-shadow: 0 0 0 3px var(--dc-ring);
+            outline: 0;
+        }
+    }
+
+    select {
+        padding-right: 40px;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+        background-position: right 14px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+    }
+
+    textarea {
+        min-height: 110px;
+        padding: 12px 14px;
+    }
+}
+
+.dc-optional {
+    margin-left: 4px;
+    color: var(--dc-muted);
+    font-weight: 400;
+}
+
+.dc-help {
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+.dc-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+
+    .is-full {
+        grid-column: 1 / -1;
+    }
+}
+
+.dc-check {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    align-items: start;
+    color: var(--dc-text);
+    font-size: 15px;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 2px 0 0;
+        accent-color: var(--dc-ink);
+    }
+}
+
+/* A group of choices: no frame of its own, a label above. */
+
+.dc-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.dc-legend {
+    margin-bottom: 10px;
+    padding: 0;
+    color: var(--dc-ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Sections of a page: a title, then the content; air between sections, no boxes. */
+
+.dc-section {
+    display: grid;
+    gap: 18px;
+
+    /* Any later section of the same block, even with a hidden field between them. */
+    & ~ & {
+        margin-top: 44px;
+    }
+}
+
+.dc-section-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+/* The receipt: one line per item, amounts on the right, the total in ink. */
+
+.dc-receipt {
+    /* A printed sheet: no fill, an ink rule on top, the lines on the left edge of the page. */
+    padding: 20px 0 0;
+    background: none;
+    border-top: 2px solid var(--dc-ink);
+    border-radius: 0;
+
+    h2 {
+        margin-bottom: 18px;
+        font-size: 17px;
+    }
+}
+
+.dc-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--dc-line);
+
+        &:first-child {
+            padding-top: 0;
+            border-top: 0;
+        }
+    }
+}
+
+.dc-line-thumb {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+
+    img {
+        width: 56px;
+        height: 42px;
+        object-fit: cover;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+    }
+}
+
+.dc-line-name {
+    color: var(--dc-ink);
+    font-weight: 600;
+}
+
+.dc-line-meta {
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+.dc-line-amount {
+    color: var(--dc-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.dc-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 0;
+    margin: 18px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--dc-line-strong);
+
+    dt {
+        color: var(--dc-text);
+    }
+
+    dd {
+        margin: 0;
+        padding-left: 16px;
+        color: var(--dc-ink);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .is-total {
+        margin-top: 8px;
+        padding-top: 16px;
+        border-top: 1px solid var(--dc-line-strong);
+        color: var(--dc-ink);
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    /* A total alone in its list keeps only the rule of the list. */
+    > dt.is-total:first-child,
+    > dt.is-total:first-child + dd.is-total {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    /* Both cells share the rule above the total; the label sits on the baseline of the big amount. */
+    dt.is-total {
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 4px;
+    }
+
+    dd.is-total {
+        font-size: 34px;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        font-variant-numeric: proportional-nums;
+    }
+
+    .is-discount {
+        color: var(--dc-ink);
+    }
+}
+
+.dc-receipt-note {
+    margin-top: 16px;
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+/* The commitment after a trial, as weighty as the total. */
+
+.dc-receipt-next {
+    margin-top: 14px;
+    color: var(--dc-text);
+    font-size: 15px;
+
+    strong {
+        color: var(--dc-ink);
+    }
+}
+
+/* Choices of price: ruled lines with a radio, the amount on the right; the chosen line in ink weight. */
+
+.dc-choices {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid var(--dc-line);
+    }
+
+    label {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 2px 14px;
+        align-items: center;
+        padding: 16px 0;
+        cursor: pointer;
+    }
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--dc-ink);
+    }
+
+    .dc-line-name,
+    .dc-line-amount {
+        color: var(--dc-muted);
+        font-weight: 500;
+    }
+
+    li:has(input:checked) .dc-line-name,
+    li:has(input:checked) .dc-line-amount {
+        color: var(--dc-ink);
+        font-weight: 700;
+    }
+
+    .dc-choice-terms {
+        grid-column: 2;
+        color: var(--dc-muted);
+        font-size: 14px;
+    }
+
+    .dc-line-amount s {
+        margin-right: 6px;
+        color: var(--dc-muted);
+        font-weight: 400;
+    }
+}
+
+/* Status words, never pills. */
+
+.dc-status {
+    color: var(--dc-text);
+    font-weight: 600;
+
+    &.is-quiet {
+        color: var(--dc-muted);
+        font-weight: 500;
+    }
+
+    &.is-alert {
+        color: var(--dc-alert);
+    }
+}
+
+/* Tables of the account: ruled rows, the figure on the right. */
+
+.dc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+
+    th {
+        padding: 0 12px 12px 0;
+        border-bottom: 1px solid var(--dc-line-strong);
+        color: var(--dc-muted);
+        font-size: 14px;
+        font-weight: 500;
+        text-align: left;
+    }
+
+    td {
+        padding: 16px 12px 16px 0;
+        border-bottom: 1px solid var(--dc-line);
+        color: var(--dc-text);
+        vertical-align: middle;
+    }
+
+    th:last-child,
+    td:last-child {
+        padding-right: 0;
+    }
+
+    .is-figure {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .is-end {
+        padding-right: 0;
+        text-align: right;
+    }
+
+    td:first-child a {
+        color: var(--dc-ink);
+        font-weight: 600;
+    }
+}
+
+/* Facts: a name and a value per ruled line. */
+
+.dc-facts {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+    margin: 0;
+
+    dt,
+    dd {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+
+    dt {
+        color: var(--dc-muted);
+    }
+
+    dd {
+        margin: 0;
+        color: var(--dc-ink);
+        text-align: right;
+    }
+}
+
+/* A value to copy: the value and a Copy button in one box. */
+
+.dc-copy {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--dc-line-strong);
+    border-radius: var(--dc-radius);
+
+    code {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        padding: 11px 14px;
+        color: var(--dc-ink);
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    button {
+        padding: 0 16px;
+        background: none;
+        border: 0;
+        border-left: 1px solid var(--dc-line);
+        color: var(--dc-ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+}
+
+/* Notices inside a page: one line, a ground, no icon. */
+
+.dc-note {
+    padding: 14px 16px;
+    background: var(--dc-ground);
+    border-radius: var(--dc-radius);
+    color: var(--dc-text);
+    font-size: 15px;
+
+    &.is-success {
+        background: #eef6f1;
+        color: var(--dc-success);
+    }
+
+    &.is-error {
+        background: #fdf2f2;
+        color: var(--dc-alert);
+    }
+}
+
+/* Phone. */
+
+@media (max-width: 782px) {
+    .dc-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dc-receipt {
+        padding: 20px;
+    }
+
+    .dc-table {
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2px 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--dc-line);
+        }
+
+        td {
+            padding: 0;
+            border: 0;
+        }
+
+        .is-hide-phone {
+            display: none;
+        }
+    }
+}
+
+/* A row of actions: buttons and text actions side by side, wrapping on narrow screens. */
+.dc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+
+    form {
+        margin: 0;
+    }
+
+    /* Text actions in a row of actions read as links, at the size of the page. */
+    .dc-link-button {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+}
+
+/* A password field with its Show button inside, on the right. */
+.dc-password {
+    position: relative;
+
+    .dc-field & input {
+        padding-right: 72px;
+    }
+
+    button {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        margin: 0;
+        padding: 8px 10px;
+        background: none;
+        border: 0;
+        border-radius: var(--dc-radius);
+        color: var(--dc-ink);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        transform: translateY(-50%);
+
+        &:focus-visible {
+            outline: 3px solid var(--dc-ring);
+        }
+    }
+}
+
+/* A wide DigiCommerce block stays inside the page: some themes pull wide blocks out with negative margins, which
+   pushes the page off the edges of a phone. */
+.dc.alignwide,
+.alignwide.dc-shop,
+.alignwide.dc-product,
+.alignwide.dc-product-more {
+    max-width: min(100%, var(--wp--style--global--wide-size, 1120px));
+    margin-right: auto;
+    margin-left: auto;
+}

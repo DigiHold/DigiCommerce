@@ -22,79 +22,82 @@ const DigiCommerceProductsFiltersEdit = ({ attributes, setAttributes }) => {
         filterStyle 
     } = attributes;
 
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc' });
 
     // Sample data for preview
     const sampleCategories = [
-        { id: 1, name: __('Digital Downloads', 'digicommerce'), count: 12 },
-        { id: 2, name: __('Templates', 'digicommerce'), count: 8 },
-        { id: 3, name: __('Courses', 'digicommerce'), count: 5 },
-        { id: 4, name: __('Software', 'digicommerce'), count: 15 }
+        { id: 1, name: __('Plugins', 'digicommerce'), count: 2 },
+        { id: 2, name: __('Ebooks', 'digicommerce'), count: 1 },
+        { id: 3, name: __('Courses', 'digicommerce'), count: 1 }
     ];
-
     const sampleTags = [
-        { id: 1, name: __('Premium', 'digicommerce'), count: 10 },
-        { id: 2, name: __('Bestseller', 'digicommerce'), count: 7 },
-        { id: 3, name: __('New', 'digicommerce'), count: 4 },
-        { id: 4, name: __('Featured', 'digicommerce'), count: 6 }
+        { id: 1, name: __('Photography', 'digicommerce'), count: 2 },
+        { id: 2, name: __('Beginners', 'digicommerce'), count: 1 }
     ];
 
-    const renderCheckboxFilters = (items, name) => (
-        <div className="digicommerce-products-filters__checkboxes">
+    const count = (item) => (showCount ? <span className="dc-count"> {item.count}</span> : null);
+
+    const renderCheckboxFilters = (items, title) => (
+        <fieldset className="dc-fieldset">
+            <legend className="dc-legend">{title}</legend>
             {items.map((item) => (
-                <label key={item.id} className="digicommerce-products-filters__checkbox-label">
-                    <input 
-                        type="checkbox" 
-                        className="digicommerce-products-filters__checkbox"
-                        disabled
-                    />
-                    <span className="digicommerce-products-filters__checkbox-text">
-                        {item.name}
-                        {showCount && (
-                            <span className="digicommerce-products-filters__count">
-                                ({item.count})
-                            </span>
-                        )}
-                    </span>
+                <label key={item.id} className="dc-check">
+                    <input type="checkbox" disabled />
+                    <span>{item.name}{count(item)}</span>
                 </label>
             ))}
+        </fieldset>
+    );
+
+    const renderDropdownFilter = (items, title, placeholder) => (
+        <div className="dc-field">
+            <label>{title}</label>
+            <select disabled>
+                <option>{placeholder}</option>
+                {items.map((item) => (
+                    <option key={item.id}>{item.name}{showCount ? ` (${item.count})` : ''}</option>
+                ))}
+            </select>
         </div>
     );
 
-    const renderDropdownFilter = (items, placeholder) => (
-        <select className="digicommerce-products-filters__select" disabled>
-            <option>{placeholder}</option>
-            {items.map((item) => (
-                <option key={item.id}>
-                    {item.name}
-                    {showCount && ` (${item.count})`}
-                </option>
-            ))}
-        </select>
-    );
+    const renderLinks = () => {
+        const items = [...(showCategories ? sampleCategories : []), ...(showTags ? sampleTags : [])];
+        return (
+            <nav className="dc-filter" aria-label={__('Categories', 'digicommerce')}>
+                <ul>
+                    <li><a href="#" aria-current="page" onClick={(e) => e.preventDefault()}>{__('All', 'digicommerce')}{count({ count: 4 })}</a></li>
+                    {items.map((item) => (
+                        <li key={`${item.name}`}><a href="#" onClick={(e) => e.preventDefault()}>{item.name}{count(item)}</a></li>
+                    ))}
+                </ul>
+            </nav>
+        );
+    };
 
     return (
         <>
             <InspectorControls>
-                <PanelBody title={__('Filter Settings', 'digicommerce')} initialOpen={true}>
+                <PanelBody title={__('Filter settings', 'digicommerce')} initialOpen={true}>
                     <div style={{ marginBottom: '1rem' }}>
                         <Notice status="warning" isDismissible={false}>
-                            <p style={{ margin: 0 }}>{__('This is a preview. The filters will be functional on the frontend.', 'digicommerce')}</p>
+                            <p style={{ margin: 0 }}>{__('This is a preview. On the site, the filters narrow the products of the page.', 'digicommerce')}</p>
                         </Notice>
                     </div>
 
                     <SelectControl
-                        label={__('Filter Style', 'digicommerce')}
+                        label={__('Style', 'digicommerce')}
                         value={filterStyle}
                         options={[
                             { label: __('Checkboxes', 'digicommerce'), value: 'checkboxes' },
-                            { label: __('Dropdown', 'digicommerce'), value: 'dropdown' }
+                            { label: __('Lists', 'digicommerce'), value: 'dropdown' },
+                            { label: __('Links in a row', 'digicommerce'), value: 'links' }
                         ]}
                         onChange={(value) => setAttributes({ filterStyle: value })}
                     />
 
                     <ToggleControl
-                        label={__('Show Categories', 'digicommerce')}
+                        label={__('Show the categories', 'digicommerce')}
                         checked={showCategories}
                         onChange={(value) => setAttributes({ showCategories: value })}
 						__nextHasNoMarginBottom={true}
@@ -102,7 +105,7 @@ const DigiCommerceProductsFiltersEdit = ({ attributes, setAttributes }) => {
 
                     {showCategories && (
                         <TextControl
-                            label={__('Categories Title', 'digicommerce')}
+                            label={__('Title of the categories', 'digicommerce')}
                             value={categoriesTitle}
                             onChange={(value) => setAttributes({ categoriesTitle: value })}
                             placeholder={__('Categories', 'digicommerce')}
@@ -110,7 +113,7 @@ const DigiCommerceProductsFiltersEdit = ({ attributes, setAttributes }) => {
                     )}
 
                     <ToggleControl
-                        label={__('Show Tags', 'digicommerce')}
+                        label={__('Show the tags', 'digicommerce')}
                         checked={showTags}
                         onChange={(value) => setAttributes({ showTags: value })}
 						__nextHasNoMarginBottom={true}
@@ -118,7 +121,7 @@ const DigiCommerceProductsFiltersEdit = ({ attributes, setAttributes }) => {
 
                     {showTags && (
                         <TextControl
-                            label={__('Tags Title', 'digicommerce')}
+                            label={__('Title of the tags', 'digicommerce')}
                             value={tagsTitle}
                             onChange={(value) => setAttributes({ tagsTitle: value })}
                             placeholder={__('Tags', 'digicommerce')}
@@ -126,51 +129,31 @@ const DigiCommerceProductsFiltersEdit = ({ attributes, setAttributes }) => {
                     )}
 
                     <ToggleControl
-                        label={__('Show Count', 'digicommerce')}
+                        label={__('Show the number of products', 'digicommerce')}
                         checked={showCount}
                         onChange={(value) => setAttributes({ showCount: value })}
-                        help={__('Display the number of products in each category/tag.', 'digicommerce')}
+                        help={__('The number of products next to each category or tag.', 'digicommerce')}
 						__nextHasNoMarginBottom={true}
                     />
                 </PanelBody>
             </InspectorControls>
 
             <div {...blockProps}>
-                <form className="digicommerce-products-filters__form">
-                    {showCategories && (
-                        <div className="digicommerce-products-filters__section">
-                            <h3 className="digicommerce-products-filters__title">
-                                {categoriesTitle || __('Categories', 'digicommerce')}
-                            </h3>
-                            {filterStyle === 'checkboxes' 
-                                ? renderCheckboxFilters(sampleCategories, 'product_cat')
-                                : renderDropdownFilter(sampleCategories, __('All Categories', 'digicommerce'))
-                            }
+                {filterStyle === 'links' ? renderLinks() : (
+                    <form className="dc-filter-form digicommerce-products-filters__form">
+                        {showCategories && (filterStyle === 'checkboxes'
+                            ? renderCheckboxFilters(sampleCategories, categoriesTitle || __('Categories', 'digicommerce'))
+                            : renderDropdownFilter(sampleCategories, categoriesTitle || __('Categories', 'digicommerce'), __('All categories', 'digicommerce')))}
+                        {showTags && (filterStyle === 'checkboxes'
+                            ? renderCheckboxFilters(sampleTags, tagsTitle || __('Tags', 'digicommerce'))
+                            : renderDropdownFilter(sampleTags, tagsTitle || __('Tags', 'digicommerce'), __('All tags', 'digicommerce')))}
+                        <div className="dc-filter-actions">
+                            <button type="button" className="dc-button-secondary" disabled>
+                                {__('Apply the filters', 'digicommerce')}
+                            </button>
                         </div>
-                    )}
-
-                    {showTags && (
-                        <div className="digicommerce-products-filters__section">
-                            <h3 className="digicommerce-products-filters__title">
-                                {tagsTitle || __('Tags', 'digicommerce')}
-                            </h3>
-                            {filterStyle === 'checkboxes'
-                                ? renderCheckboxFilters(sampleTags, 'product_tag')
-                                : renderDropdownFilter(sampleTags, __('All Tags', 'digicommerce'))
-                            }
-                        </div>
-                    )}
-
-                    <div className="digicommerce-products-filters__actions">
-                        <button 
-                            type="button" 
-                            className="digicommerce-products-filters__submit wp-element-button"
-                            disabled
-                        >
-                            {__('Apply Filters', 'digicommerce')}
-                        </button>
-                    </div>
-                </form>
+                    </form>
+                )}
             </div>
         </>
     );

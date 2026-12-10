@@ -41,191 +41,144 @@ class DigiCommerce_Product_Gallery_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
 		if ( ! $product_id ) {
 			return '';
 		}
 
-		// Get gallery data
-		$gallery_data = self::get_gallery_data( $product_id );
-		
-		if ( empty( $gallery_data ) ) {
+		$gallery = self::gallery_html(
+			$product_id,
+			array(
+				'thumbnails' => isset( $attributes['showThumbnails'] ) ? (bool) $attributes['showThumbnails'] : true,
+				'position'   => isset( $attributes['thumbnailsPosition'] ) ? $attributes['thumbnailsPosition'] : 'bottom',
+				'lightbox'   => isset( $attributes['enableLightbox'] ) ? (bool) $attributes['enableLightbox'] : true,
+			)
+		);
+		if ( '' === $gallery ) {
 			return '';
 		}
 
-		// Prepare attributes
-		$show_thumbnails = isset( $attributes['showThumbnails'] ) ? $attributes['showThumbnails'] : true;
-		$thumbnails_position = isset( $attributes['thumbnailsPosition'] ) ? $attributes['thumbnailsPosition'] : 'bottom';
-		$enable_lightbox = isset( $attributes['enableLightbox'] ) ? $attributes['enableLightbox'] : true;
-
-		// Get wrapper attributes with all the styling supports
-		$wrapper_attributes = get_block_wrapper_attributes(
-			array( 'class' => 'product-gallery' )
-		);
-
-		// Generate gallery HTML
-		$gallery_html = self::generate_gallery_html( 
-			$gallery_data, 
-			$show_thumbnails, 
-			$thumbnails_position,
-			$enable_lightbox
-		);
-
-		if ( empty( $gallery_html ) ) {
-			return '';
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
 		}
 
-		return sprintf(
-			'<div %s>%s</div>',
-			$wrapper_attributes,
-			$gallery_html
-		);
+		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'dc product-gallery' ) ) . '>' . $gallery . '</div>';
 	}
 
 	/**
-	 * Get gallery data for a product
+	 * Get gallery data for a product: the featured image first, then the gallery.
 	 *
 	 * @param int $product_id Product ID.
 	 * @return array Gallery images data.
 	 */
-	private static function get_gallery_data( $product_id ) {
-		$gallery_images = array();
-
-		// Add the featured image to the gallery
+	public static function get_gallery_data( $product_id ) {
+		$ids = array();
 		if ( has_post_thumbnail( $product_id ) ) {
-			$featured_image_id   = get_post_thumbnail_id( $product_id );
-			$featured_image_url  = wp_get_attachment_image_url( $featured_image_id, 'large' );
-			$featured_image_full = wp_get_attachment_image_url( $featured_image_id, 'full' );
-			$featured_image_thumb = wp_get_attachment_image_url( $featured_image_id, 'medium' );
-			$image_metadata      = wp_get_attachment_metadata( $featured_image_id );
-			
-			$gallery_images[] = array(
-				'id'    => $featured_image_id,
-				'src'   => $featured_image_full,
-				'large' => $featured_image_url,
-				'thumb' => $featured_image_thumb,
-				'w'     => $image_metadata['width'] ?? 800,
-				'h'     => $image_metadata['height'] ?? 600,
-				'alt'   => get_post_meta( $featured_image_id, '_wp_attachment_image_alt', true ),
-			);
+			$ids[] = (int) get_post_thumbnail_id( $product_id );
 		}
-
-		// Add gallery images to the array
 		$gallery = get_post_meta( $product_id, 'digi_gallery', true );
 		if ( ! empty( $gallery ) && is_array( $gallery ) ) {
 			foreach ( $gallery as $image ) {
-				if ( empty( $image['id'] ) ) {
-					continue;
+				if ( ! empty( $image['id'] ) ) {
+					$ids[] = (int) $image['id'];
 				}
-
-				$image_id = $image['id'];
-				$image_full = wp_get_attachment_image_url( $image_id, 'full' );
-				$image_large = wp_get_attachment_image_url( $image_id, 'large' );
-				$image_thumb = wp_get_attachment_image_url( $image_id, 'medium' );
-				$image_metadata = wp_get_attachment_metadata( $image_id );
-				
-				$gallery_images[] = array(
-					'id'    => $image_id,
-					'src'   => $image_full,
-					'large' => $image_large,
-					'thumb' => $image_thumb,
-					'w'     => $image_metadata['width'] ?? 800,
-					'h'     => $image_metadata['height'] ?? 600,
-					'alt'   => get_post_meta( $image_id, '_wp_attachment_image_alt', true ),
-				);
 			}
 		}
 
-		return $gallery_images;
-	}
-
-	/**
-	 * Generate gallery HTML
-	 *
-	 * @param array  $gallery_data Gallery images data.
-	 * @param bool   $show_thumbnails Show thumbnails.
-	 * @param string $thumbnails_position Thumbnails position.
-	 * @param bool   $enable_lightbox Enable lightbox.
-	 * @return string Gallery HTML.
-	 */
-	private static function generate_gallery_html( $gallery_data, $show_thumbnails, $thumbnails_position, $enable_lightbox ) {
-		if ( empty( $gallery_data ) ) {
-			return '';
-		}
-
-		$html = '';
-
-		// Main image container
-		$main_image = $gallery_data[0];
-		$html .= '<div class="gallery-main-container">';
-		
-		if ( $enable_lightbox ) {
-			$html .= sprintf(
-				'<a href="%s" data-pswp-index="0" data-pswp-width="%d" data-pswp-height="%d">',
-				esc_url( $main_image['src'] ),
-				esc_attr( $main_image['w'] ),
-				esc_attr( $main_image['h'] )
+		$images = array();
+		foreach ( $ids as $image_id ) {
+			$full = wp_get_attachment_image_url( $image_id, 'full' );
+			if ( ! $full ) {
+				continue;
+			}
+			$meta     = wp_get_attachment_metadata( $image_id );
+			$images[] = array(
+				'id'    => $image_id,
+				'src'   => $full,
+				'large' => wp_get_attachment_image_url( $image_id, 'large' ),
+				'thumb' => wp_get_attachment_image_url( $image_id, 'medium' ),
+				'w'     => $meta['width'] ?? 800,
+				'h'     => $meta['height'] ?? 600,
+				'alt'   => (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ),
 			);
 		}
 
-		$html .= sprintf(
-			'<img src="%s" class="gallery-main-image" alt="%s">',
-			esc_url( $main_image['large'] ),
-			esc_attr( $main_image['alt'] )
+		return $images;
+	}
+
+	/**
+	 * The images of a product: one large image, the thumbnails under it switch it, a click on it opens the lightbox.
+	 *
+	 * @param int   $product_id Product ID.
+	 * @param array $args       thumbnails: show them, position: top or bottom, lightbox: open the large image in it.
+	 * @return string HTML, empty when the product has no image.
+	 */
+	public static function gallery_html( $product_id, $args = array() ) {
+		$args   = wp_parse_args(
+			$args,
+			array(
+				'thumbnails' => true,
+				'position'   => 'bottom',
+				'lightbox'   => true,
+			)
+		);
+		$images = self::get_gallery_data( $product_id );
+		if ( empty( $images ) ) {
+			return '';
+		}
+
+		$title = get_the_title( $product_id );
+		$first = $images[0];
+		$alt   = '' !== $first['alt'] ? $first['alt'] : $title;
+		$img   = sprintf(
+			// The inline size keeps the image inside the page when the shop turns its styling off.
+			'<img class="dc-gallery-main" src="%s" width="%d" height="%d" alt="%s" style="max-width:100%%;height:auto">',
+			esc_url( $first['large'] ),
+			(int) $first['w'],
+			(int) $first['h'],
+			esc_attr( $alt )
 		);
 
-		if ( $enable_lightbox ) {
-			$html .= '</a>';
+		$classes = 'dc-gallery' . ( 'top' === $args['position'] ? ' is-thumbs-top' : '' );
+		$html    = '<div class="' . esc_attr( $classes ) . '" data-dc-gallery>';
+		if ( $args['lightbox'] ) {
+			$html .= sprintf(
+				'<a class="dc-gallery-frame" href="%1$s" data-pswp-width="%2$d" data-pswp-height="%3$d" aria-label="%4$s">%5$s</a>',
+				esc_url( $first['src'] ),
+				(int) $first['w'],
+				(int) $first['h'],
+				esc_attr__( 'Open the image in full size', 'digicommerce' ),
+				$img
+			);
+		} else {
+			$html .= '<div class="dc-gallery-frame">' . $img . '</div>';
 		}
 
-		$html .= '</div>';
-
-		// Thumbnails
-		if ( $show_thumbnails && count( $gallery_data ) > 1 ) {
-			$remaining_images = array_slice( $gallery_data, 1 );
-			$thumbnails_html = '<div class="gallery-thumbnails">';
-			
-			foreach ( $remaining_images as $index => $image ) {
-				$actual_index = $index + 1; // Since we're skipping the first image
-				
-				$thumbnails_html .= '<div class="gallery-thumbnail-container">';
-				
-				if ( $enable_lightbox ) {
-					$thumbnails_html .= sprintf(
-						'<a href="%s" class="flex" data-pswp-index="%d" data-pswp-width="%d" data-pswp-height="%d">',
-						esc_url( $image['src'] ),
-						esc_attr( $actual_index ),
-						esc_attr( $image['w'] ),
-						esc_attr( $image['h'] )
-					);
-				}
-
-				$thumbnails_html .= sprintf(
-					'<img src="%s" class="gallery-thumbnail-image" alt="%s">',
-					esc_url( $image['thumb'] ),
-					esc_attr( $image['alt'] )
+		if ( $args['thumbnails'] && count( $images ) > 1 ) {
+			$html .= '<ul class="dc-gallery-thumbs">';
+			foreach ( $images as $index => $image ) {
+				$label = sprintf(
+					/* translators: 1: number of the image, 2: number of images */
+					__( 'Show image %1$d of %2$d', 'digicommerce' ),
+					$index + 1,
+					count( $images )
 				);
-
-				if ( $enable_lightbox ) {
-					$thumbnails_html .= '</a>';
-				}
-				
-				$thumbnails_html .= '</div>';
+				$html .= sprintf(
+					'<li><button type="button" aria-label="%1$s" data-large="%2$s" data-full="%3$s" data-width="%4$d" data-height="%5$d" data-alt="%6$s"%7$s><img src="%8$s" alt="" loading="lazy" style="max-width:100%%;height:auto"></button></li>',
+					esc_attr( $label ),
+					esc_url( $image['large'] ),
+					esc_url( $image['src'] ),
+					(int) $image['w'],
+					(int) $image['h'],
+					esc_attr( '' !== $image['alt'] ? $image['alt'] : $title ),
+					0 === $index ? ' aria-current="true"' : '',
+					esc_url( $image['thumb'] )
+				);
 			}
-			
-			$thumbnails_html .= '</div>';
-
-			// Add thumbnails based on position
-			if ( 'top' === $thumbnails_position ) {
-				$html = $thumbnails_html . $html;
-			} else {
-				$html .= $thumbnails_html;
-			}
+			$html .= '</ul>';
 		}
 
-		return $html;
+		return $html . '</div>';
 	}
 
 	/**

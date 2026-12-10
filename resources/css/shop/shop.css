@@ -1,0 +1,6 @@
+/* DigiCommerce pages for buyers. Built with PostCSS (npm run build:css-shop) into assets/css/shop.css. */
+
+@import './_kit.css';
+@import './_product.css';
+@import './_checkout.css';
+@import './_account.css';

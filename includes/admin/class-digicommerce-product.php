@@ -623,6 +623,7 @@ class DigiCommerce_Product {
 				'wp-block-editor',
 				'wp-api-fetch',
 				'wp-url',
+				'wp-a11y',
 			),
 			DIGICOMMERCE_VERSION,
 			true
@@ -733,21 +734,23 @@ class DigiCommerce_Product {
 		$consent = '';
 		if ( class_exists( 'DigiCommerce_Pro_Mailing_List' ) && DigiCommerce()->get_option( 'mailing_service' ) ) {
 			$consent = sprintf(
-				'<label class="digicommerce-free-email__consent"><input type="checkbox" name="subscribe_mailing_list" value="1"> %s</label>',
-				esc_html__( 'Also send me news by email', 'digicommerce' )
+				'<label class="dc-check digicommerce-free-email__consent"><input type="checkbox" name="subscribe_mailing_list" value="1"><span>%s</span></label>',
+				/* translators: %s: name of the site */
+				esc_html( sprintf( __( 'Also send me the news of %s by email.', 'digicommerce' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) )
 			);
 		}
 		// Its own script, so the form works wherever the add to cart block shows it.
 		wp_enqueue_script( 'digicommerce-free-email', DIGICOMMERCE_PLUGIN_URL . 'assets/js/front/free-email.js', array(), DIGICOMMERCE_VERSION, true );
 		return sprintf(
-			'<form class="digicommerce-free-email" method="post" data-product="%1$d" data-ajax="%6$s" data-error="%7$s"><input type="hidden" name="nonce" value="%2$s"><p class="digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" required></p><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="add-to-cart-button wp-element-button">%5$s</button><div class="digicommerce-free-email__message" role="status"></div></form>',
+			'<form class="dc-buy-form digicommerce-free-email" method="post" data-product="%1$d" data-ajax="%6$s" data-error="%7$s"><input type="hidden" name="nonce" value="%2$s"><div class="dc-field digicommerce-free-email__field"><label for="free-email-%1$d">%3$s</label><input type="email" id="free-email-%1$d" name="email" autocomplete="email" placeholder="%8$s" required></div><p class="digicommerce-free-email__trap" aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></p>%4$s<button type="submit" class="dc-button is-block">%5$s</button><p class="dc-note digicommerce-free-email__message" role="status" hidden></p></form>',
 			(int) $product_id,
 			esc_attr( wp_create_nonce( 'digicommerce_free_for_email' ) ),
 			esc_html__( 'Your email, where the download link goes', 'digicommerce' ),
 			$consent,
 			esc_html__( 'Send it to me', 'digicommerce' ),
 			esc_url( admin_url( 'admin-ajax.php' ) ),
-			esc_attr__( 'The link could not be sent. Try again in a moment.', 'digicommerce' )
+			esc_attr__( 'The link could not be sent. Try again in a moment.', 'digicommerce' ),
+			esc_attr__( 'you@example.com', 'digicommerce' )
 		);
 	}
 
@@ -763,8 +766,7 @@ class DigiCommerce_Product {
 			return '';
 		}
 		$text = $named['min'] > 0
-			/* translators: %s: minimum price */
-			? sprintf( __( 'Name your price, %s or more', 'digicommerce' ), wp_strip_all_tags( $this->format_price( $named['min'] ) ) )
+			? sprintf( /* translators: %s: minimum price */ __( 'Name your price, %s or more', 'digicommerce' ), wp_strip_all_tags( $this->format_price( $named['min'] ) ) )
 			: __( 'Name your price', 'digicommerce' );
 		return '<span class="digicommerce-named-price">' . esc_html( $text ) . '</span>';
 	}
@@ -780,16 +782,41 @@ class DigiCommerce_Product {
 		if ( ! $named ) {
 			return '';
 		}
-		$label = $named['min'] > 0
-			/* translators: %s: minimum price */
-			? sprintf( __( 'Name your price, %s or more', 'digicommerce' ), wp_strip_all_tags( $this->format_price( $named['min'] ) ) )
-			: __( 'Name your price', 'digicommerce' );
+		$min      = DigiCommerce_Add_To_Cart_Block::money( $named['min'] );
+		$label    = $named['min'] > 0
+			? sprintf( /* translators: %s: minimum price */ __( 'Your price, %s or more', 'digicommerce' ), $min )
+			: __( 'Your price', 'digicommerce' );
+		$symbol   = $this->get_currency_symbol( DigiCommerce()->get_option( 'currency', 'USD' ) );
+		$after    = in_array( DigiCommerce()->get_option( 'currency_position', 'left' ), array( 'right', 'right_space' ), true );
+		$decimals = (int) DigiCommerce()->get_option( 'num_decimals', '2' );
+		// The page shows the typed amount in the shop's format, so the script gets the format.
+		$format = wp_json_encode(
+			array(
+				'symbol'    => $symbol,
+				'position'  => DigiCommerce()->get_option( 'currency_position', 'left' ),
+				'decimals'  => $decimals,
+				'decimal'   => DigiCommerce()->get_option( 'decimal_sep', '.' ),
+				'thousand'  => DigiCommerce()->get_option( 'thousand_sep', ',' ),
+				'suggested' => (float) $named['suggested'],
+				'words'     => array(
+					'suggested' => __( 'suggested', 'digicommerce' ),
+					'yours'     => __( 'your price', 'digicommerce' ),
+				),
+			)
+		);
 		return sprintf(
-			'<p class="digicommerce-name-price"><label for="chosen-price-%1$d">%2$s</label><input type="number" id="chosen-price-%1$d" name="chosen_price" min="%3$s" step="0.01" value="%4$s" inputmode="decimal" required></p>',
+			'<div class="dc-field digicommerce-name-price"><label for="chosen-price-%1$d">%2$s</label><div class="dc-amount%7$s" style="--dc-symbol:%8$dch"><span aria-hidden="true">%6$s</span><input type="number" id="chosen-price-%1$d" name="chosen_price" min="%3$s" step="%10$s" value="%4$s" inputmode="decimal" required aria-describedby="chosen-help-%1$d" data-format="%9$s"></div><p class="dc-help is-alert" id="chosen-help-%1$d" role="alert" hidden>%5$s</p></div>',
 			(int) $product_id,
 			esc_html( $label ),
 			esc_attr( $named['min'] ),
-			esc_attr( $named['suggested'] )
+			esc_attr( number_format( (float) $named['suggested'], $decimals, '.', '' ) ),
+			/* translators: %s: minimum price */
+			esc_html( sprintf( __( 'The price is at least %s.', 'digicommerce' ), $min ) ),
+			esc_html( $symbol ),
+			$after ? ' is-after' : '',
+			max( 1, (int) ( function_exists( 'mb_strlen' ) ? mb_strlen( $symbol ) : strlen( $symbol ) ) ),
+			esc_attr( $format ),
+			esc_attr( $decimals > 0 ? '0.' . str_repeat( '0', $decimals - 1 ) . '1' : '1' )
 		);
 	}
 

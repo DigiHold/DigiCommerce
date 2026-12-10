@@ -5,21 +5,17 @@ class VATCalculator {
         this.countrySelect = document.getElementById('country');
         this.vatNumberField = document.getElementById('vat_number_field');
         this.vatNumberInput = document.getElementById('vat_number');
-        this.cartVatElement = document.getElementById('cart-vat');
-        this.cartTotalElement = document.getElementById('cart-total');
-        this.vatSection = document.getElementById('vat_section');
-        this.cartSubtotalElement = document.getElementById('cart-subtotal');
-        this.discountType = null;
-        this.subtotalValue = 0;
-        this.discountAmount = 0;
         this.businessCountry = digicommerceVars.businessCountry;
         // What VIES said of each number typed, so a number is checked once.
         this.vies = {};
         this.checking = null;
         this.timer = null;
+        // A check asked by a blur that waits for the press under way to end.
+        this.deferred = false;
+        this.pressing = false;
 
         // Ensure all required elements are present
-        if (!this.form || !this.countrySelect || !this.cartSubtotalElement) {
+        if (!this.form || !this.countrySelect) {
             return;
         }
         
@@ -36,6 +32,11 @@ class VATCalculator {
         
         // Initial calculation
         this.updateFromSubtotal();
+
+        // A VAT number saved in the account is checked with the EU register at once.
+        if (this.vatNumberInput && this.vatNumberInput.value.trim()) {
+            this.checkWithVies();
+        }
     }
 
     initializeEventListeners() {
@@ -53,28 +54,37 @@ class VATCalculator {
                 clearTimeout(this.timer);
                 this.timer = setTimeout(() => { this.timer = null; this.checkWithVies(); }, 700);
             });
-            this.vatNumberInput.addEventListener('blur', () => this.checkWithVies());
+            // The check of a blur waits for the press that moved the focus to end, so its status line never moves the pay button away.
+            this.vatNumberInput.addEventListener('blur', () => {
+                this.deferred = true;
+                const run = () => {
+                    document.removeEventListener('pointerup', run, true);
+                    document.removeEventListener('pointercancel', run, true);
+                    setTimeout(() => {
+                        if (!this.deferred) return;
+                        this.deferred = false;
+                        this.checkWithVies();
+                    }, 0);
+                };
+                if (this.pressing) {
+                    document.addEventListener('pointerup', run, true);
+                    document.addEventListener('pointercancel', run, true);
+                } else {
+                    run();
+                }
+            });
+            ['pointerdown', 'pointerup', 'pointercancel'].forEach((type) => {
+                document.addEventListener(type, () => { this.pressing = 'pointerdown' === type; }, true);
+            });
         }
         if (this.countrySelect) {
             this.countrySelect.addEventListener('change', () => this.checkWithVies());
         }
     }
 
+    // Draws the totals again: the cart, the coupon and the country are read from the page each time.
     updateFromSubtotal() {
-        if (!this.cartSubtotalElement) return;
-
-        const subtotalPriceElement = this.cartSubtotalElement.querySelector('.subtotal-price .price');
-        if (subtotalPriceElement) {
-            this.subtotalValue = parseFloat(subtotalPriceElement.textContent.replace(/[^0-9.-]+/g, '')) || 0;
-            
-            // Get both discount amount and type
-            if (this.cartTotalElement) {
-                this.discountAmount = parseFloat(this.cartTotalElement.dataset.discountRaw || 0);
-                this.discountType = this.cartTotalElement.dataset.discountType || 'fixed';
-            }
-            
-            this.updateVATDisplay(this.countrySelect.value);
-        }
+        this.updateVATDisplay(this.countrySelect.value);
     }
 
     // Greek VAT numbers start with EL.
@@ -122,9 +132,10 @@ class VATCalculator {
 
     // Resolves once no check is running or waiting to start, so a payment starts on the final total.
     async settled() {
-        if (this.timer) {
+        if (this.timer || this.deferred) {
             clearTimeout(this.timer);
             this.timer = null;
+            this.deferred = false;
             this.checkWithVies();
         }
         while (this.checking) {
@@ -138,10 +149,9 @@ class VATCalculator {
         if (!note) {
             note = document.createElement('p');
             note.id = 'vat_number_status';
-            note.className = 'text-sm m-0 mt-1';
+            note.className = 'dc-help';
             note.setAttribute('role', 'status');
-            // After the field box, so the label keeps sitting right after its input and still floats.
-            (this.vatNumberInput.parentElement || this.vatNumberInput).insertAdjacentElement('afterend', note);
+            this.vatNumberInput.insertAdjacentElement('afterend', note);
         }
         const texts = {
             pending: digicommerceVars.i18n.vat_checking,
@@ -150,6 +160,7 @@ class VATCalculator {
             unknown: digicommerceVars.i18n.vat_no_answer,
         };
         note.textContent = texts[state] || '';
+        note.hidden = !note.textContent;
     }
 
     isEUCountry(countryCode) {
@@ -254,7 +265,7 @@ class VATCalculator {
 		if (this.isEUCountry(buyerCountry) && this.isEUCountry(this.businessCountry)) {
 			const vatNumber = this.vatNumberInput ? this.vatNumberInput.value.trim() : '';
 			// No VAT only for a number the EU register confirmed, as the server decides.
-			if (!(vatNumber && this.validateVATNumber(vatNumber, buyerCountry) && 'valid' === this.vies[this.viesKey(buyerCountry)])) {
+			if (!(vatNumber && this.formatValid(vatNumber, buyerCountry) && 'valid' === this.vies[this.viesKey(buyerCountry)])) {
 				return parseFloat(this.taxRates[buyerCountry]?.rate) || 0;
 			}
 		}
@@ -264,64 +275,21 @@ class VATCalculator {
 	updateVATDisplay(buyerCountry) {
 		const isEU = this.isEUCountry(buyerCountry) && this.isEUCountry(this.businessCountry);
 		const isSameCountry = buyerCountry === this.businessCountry;
-	
+
 		// Show VAT number field only for EU buyers (except domestic)
 		if (this.vatNumberField) {
-			this.vatNumberField.style.display = (isEU && !isSameCountry) ? 'block' : 'none';
+			this.vatNumberField.hidden = !(isEU && !isSameCountry);
 		}
-	
-		// 1. Calculate discount on the original subtotal
-		let discountValue = 0;
-		if (this.discountType === 'percentage' && this.discountAmount > 0) {
-			discountValue = (this.subtotalValue * this.discountAmount) / 100;
+		if (this.vatNumberInput && buyerCountry) {
+			this.vatNumberInput.placeholder = this.prefix(buyerCountry) + '123456789';
+		}
+
+		// The checkout draws its totals with the rate of this country.
+		if (window.digicommerceTotals) {
+			window.digicommerceTotals.render();
 		} else {
-			discountValue = Math.min(this.discountAmount, this.subtotalValue);
+			document.dispatchEvent(new CustomEvent('digicommerce:totals'));
 		}
-	
-		// 2. Calculate discounted subtotal
-		const discountedSubtotal = this.subtotalValue - discountValue;
-	
-		// 3. Determine VAT rate
-		const appliedVatRate = this.appliedRate(buyerCountry);
-
-		// 4. Calculate VAT on the discounted subtotal
-		const vatAmount = discountedSubtotal * appliedVatRate;
-	
-		// 5. Calculate final total (discounted subtotal + VAT)
-		const totalAmount = discountedSubtotal + vatAmount;
-	
-		// Update displays with rounded values
-		const roundedVat = Math.round(vatAmount * 100) / 100;
-		const roundedTotal = Math.round(totalAmount * 100) / 100;
-	
-		// Update VAT display
-		if (this.cartVatElement) {
-			const vatPriceElement = this.cartVatElement.querySelector('.vat-price .price');
-			if (vatPriceElement) {
-				vatPriceElement.textContent = roundedVat.toFixed(2);
-			}
-		}
-	
-		// Update total display
-		if (this.cartTotalElement) {
-			const totalPriceElement = this.cartTotalElement.querySelector('.total-price .price');
-			if (totalPriceElement) {
-				totalPriceElement.textContent = roundedTotal.toFixed(2);
-			}
-			this.cartTotalElement.dataset.currentTotal = roundedTotal;
-		}
-	
-		// Update VAT rate display
-		const vatRateElement = document.getElementById('vat_rate');
-		if (vatRateElement) {
-			if (roundedVat > 0) {
-				vatRateElement.textContent = `(${(appliedVatRate * 100).toFixed(2)}%)`;
-			} else {
-				vatRateElement.textContent = '(0%)';
-			}
-		}
-
-		document.dispatchEvent(new CustomEvent('digicommerce:totals'));
 	}
 }
 

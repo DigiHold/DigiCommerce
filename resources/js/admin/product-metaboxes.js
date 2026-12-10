@@ -114,8 +114,13 @@
 		const terms = [];
 		const license = field(body, '[license_enabled]');
 		if (license && license.checked) {
+			const unlimited = field(body, '[license_unlimited]');
 			const limit = parseInt((field(body, '[license_limit]') || {}).value, 10) || 1;
-			terms.push(limit === 1 ? i18n.oneSite : format(i18n.sites, limit));
+			if (unlimited && unlimited.checked) {
+				terms.push(i18n.unlimitedSites);
+			} else {
+				terms.push(limit === 1 ? i18n.oneSite : format(i18n.sites, limit));
+			}
 		}
 		const recurring = field(body, '[subscription_enabled]');
 		if (recurring && recurring.checked) {

@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-title",
-    "title": "Product Title",
+    "title": "Product title",
     "category": "digicommerce",
     "description": "Display the current product title with customizable heading level.",
     "keywords": ["product", "title", "heading", "name"],
@@ -11,20 +11,6 @@
         "tagName": {
             "type": "string",
             "default": "h1"
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "typography": {
-                    "fontSize": "var(--wp--preset--font-size--xx-large)",
-                    "fontWeight": "700"
-                },
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--30)"
-                    }
-                }
-            }
         }
     },
     "usesContext": ["postId", "postType"],
@@ -71,5 +57,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

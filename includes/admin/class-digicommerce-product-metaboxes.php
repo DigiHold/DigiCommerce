@@ -1696,6 +1696,7 @@ class DigiCommerce_Product_Metaboxes {
 					'oneSite'            => __( '1 site', 'digicommerce' ),
 					/* translators: %d: number of sites */
 					'sites'              => __( '%d sites', 'digicommerce' ),
+					'unlimitedSites'     => __( 'unlimited sites', 'digicommerce' ),
 					'oneTime'            => __( 'paid once', 'digicommerce' ),
 				),
 			)

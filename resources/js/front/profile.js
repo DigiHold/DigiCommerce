@@ -1,251 +1,143 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Forms
-    const profileForm = document.getElementById('digicommerce-profile-form');
-    const passwordForm = document.getElementById('digicommerce-password-form');
+    const vars = window.digicommerceVars || {};
+    const i18n = vars.i18n || {};
 
-    // Messages
-    const profileMessage = document.getElementById('profile-message');
-    const passwordMessage = document.getElementById('password-message');
-
-    // Toggle password visibility
-    const togglePasswordBtns = document.querySelectorAll('.pass__icon');
-    if (togglePasswordBtns) {
-        togglePasswordBtns.forEach(btn => {
-            const input = btn.parentElement.querySelector('input');
-            const showIcon = btn.querySelector('[data-show]');
-            const hideIcon = btn.querySelector('[data-hide]');
-
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    showIcon.classList.remove('hidden');
-                    hideIcon.classList.add('hidden');
-                } else {
-                    input.type = 'password';
-                    showIcon.classList.add('hidden');
-                    hideIcon.classList.remove('hidden');
-                }
-            });
-        });
+    // On a phone the nav scrolls sideways: the current section is brought into view.
+    const navItem = document.querySelector('.dc-account-nav [aria-current]');
+    if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+        const navBox = navItem.closest('.dc-account-nav');
+        navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
     }
 
-    const passwordInput = document.getElementById('new_password');
-    const strengthMeter = document.querySelector('.password-strength-meter-bar');
-    const strengthText = document.querySelector('.password-strength-text');
-
-    const requirements = {
-        length: {
-            regex: /.{8,}/,
-            element: document.querySelector('[data-requirement="length"]')
-        },
-        uppercase: {
-            regex: /[A-Z]/,
-            element: document.querySelector('[data-requirement="uppercase"]')
-        },
-        lowercase: {
-            regex: /[a-z]/,
-            element: document.querySelector('[data-requirement="lowercase"]')
-        },
-        number: {
-            regex: /[0-9]/,
-            element: document.querySelector('[data-requirement="number"]')
-        },
-        special: {
-            regex: /[^A-Za-z0-9]/,
-            element: document.querySelector('[data-requirement="special"]')
+    // Show or hide the typed password.
+    document.querySelectorAll('.dc-password button[aria-controls]').forEach((button) => {
+        if (button.dataset.bound) {
+            return;
         }
-    };
-
-    // Check password requirements and strength
-    const checkPasswordStrength = (password) => {
-        let valid = true;
-        let validRequirements = 0;
-        let totalRequirements = Object.keys(requirements).length;
-        
-        // Check each requirement and update UI
-        Object.entries(requirements).forEach(([key, { regex, element }]) => {
-            const isValid = regex.test(password);
-            valid = valid && isValid;
-
-            if (isValid) validRequirements++;
-            
-            if (element) {
-                const icon = element.querySelector('svg');
-                if (isValid) {
-                    element.classList.remove('text-gray-500');
-                    element.classList.add('text-green-500');
-                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
-                } else {
-                    element.classList.remove('text-green-500');
-                    element.classList.add('text-gray-500');
-                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />';
-                }
+        button.dataset.bound = '1';
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.getAttribute('aria-controls'));
+            if (!input) {
+                return;
             }
+            input.type = input.type === 'password' ? 'text' : 'password';
+            button.textContent = input.type === 'password' ? button.dataset.show : button.dataset.hide;
         });
+    });
 
-        // Update strength meter, when the page shows one.
-        const strengthContainer = document.querySelector('.password-strength');
-        const level = validRequirements < 2 ? 'weak' : (valid ? 'strong' : 'medium');
-        if (strengthContainer) {
-            strengthContainer.classList.remove('weak', 'medium', 'strong');
-            strengthContainer.classList.add(level);
+    // The rules turn green as the new password meets them, and the strength is a word.
+    const tests = {
+        length: /.{8,}/,
+        uppercase: /[A-Z]/,
+        lowercase: /[a-z]/,
+        number: /[0-9]/,
+        special: /[^A-Za-z0-9]/,
+    };
+    const passwordInput = document.getElementById('new_password');
+    const strength = document.getElementById('password-strength');
+
+    const checkPassword = (value) => {
+        let met = 0;
+        document.querySelectorAll('[data-requirement]').forEach((rule) => {
+            const test = tests[rule.dataset.requirement];
+            const ok = test ? test.test(value) : false;
+            rule.classList.toggle('is-met', ok);
+            met += ok ? 1 : 0;
+        });
+        if (strength) {
+            const level = value === '' ? 'empty' : met < 3 ? 'weak' : met < 5 ? 'medium' : 'strong';
+            const word = strength.querySelector('span');
+            word.textContent = strength.dataset[level] || '';
+            word.className = 'dc-status' + (level === 'weak' ? ' is-alert' : level === 'empty' ? ' is-quiet' : '');
         }
-        if (strengthText) strengthText.textContent = digicommerceVars.i18n['password_' + level] || '';
-        if (strengthMeter) strengthMeter.style.width = { weak: '33%', medium: '66%', strong: '100%' }[level];
-
-        return valid;
+        return met === Object.keys(tests).length;
     };
 
-    // Password input validation
     if (passwordInput) {
-        passwordInput.addEventListener('input', () => {
-            checkPasswordStrength(passwordInput.value);
-        });
+        passwordInput.addEventListener('input', () => checkPassword(passwordInput.value));
     }
 
-    // Show message function
-    const showMessage = (element, message, isError = true) => {
+    // The answer shows next to the button: the saved words of the page, or the error the server gives.
+    const showMessage = (element, message, isError) => {
+        if (!element) {
+            return;
+        }
         element.textContent = message;
-        element.classList.remove('hidden', 'bg-green-500', 'bg-red-500');
-        element.classList.add(isError ? 'bg-red-500' : 'bg-green-500', 'text-white');
-        
-        // Calculate the element's position
-        const elementPosition = element.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - 100;
-
-        // Smoothly scroll to the message
-        window.scrollTo({
-            top: offsetPosition,
-            behavior: 'smooth'
-        });
+        element.className = 'dc-status ' + (isError ? 'is-alert' : 'is-quiet');
+        element.hidden = false;
     };
 
-    // Handle form submission
     const handleSubmit = async (form, action, messageElement) => {
         const submitBtn = form.querySelector('button[type="submit"]');
-        const submitText = submitBtn.querySelector('.text');
-        const originalText = submitBtn.textContent;
+        const submitText = submitBtn.querySelector('.text') || submitBtn;
+        const originalText = submitText.textContent;
         submitBtn.disabled = true;
-        submitText.textContent = action === 'update_profile' ? 
-            digicommerceVars.i18n.saving : 
-            digicommerceVars.i18n.updating;
+        submitText.textContent = action === 'update_profile' ? i18n.saving : i18n.updating;
+        if (messageElement) {
+            messageElement.hidden = true;
+        }
 
         try {
             const formData = new FormData(form);
             formData.append('action', `digicommerce_${action}`);
             formData.append('nonce', form.querySelector(`#digicommerce_${action}_nonce`).value);
 
-            const response = await fetch(digicommerceVars.ajaxurl, {
+            const response = await fetch(vars.ajaxurl, {
                 method: 'POST',
                 credentials: 'same-origin',
-                body: formData
+                body: formData,
             });
 
             if (!response.ok) {
-                throw new Error(digicommerceVars.i18n.server_error);
+                throw new Error(i18n.server_error);
             }
 
             const data = await response.json();
 
-            if (data.success) {
-                showMessage(messageElement, data.data.message, false);
-
-                // Reset password fields if this is a password change
-                if (action === 'change_password') {
-                    form.querySelector('#current_password').value = '';
-                    form.querySelector('#new_password').value = '';
-
-                    // Also reset the password strength indicator
-                    const strengthContainer = document.querySelector('.password-strength');
-                    strengthContainer.classList.remove('weak', 'medium', 'strong');
-                    strengthText.textContent = '';
-                    strengthMeter.style.width = '0%';
-                    
-                    // Reset Requirements Icons
-                    Object.values(requirements).forEach(({ element }) => {
-                        if (element) {
-                            const icon = element.querySelector('svg');
-                            element.classList.remove('text-green-500');
-                            element.classList.add('text-gray-500');
-                            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />';
-                        }
-                    });
-                }
-                
-                if (data.data.redirect_url) {
-                    setTimeout(() => {
-                        window.location.href = data.data.redirect_url;
-                    }, 1500);
-                }
-            } else {
-                throw new Error(data.data.message || digicommerceVars.i18n.unknown_error);
+            if (!data.success) {
+                throw new Error((data.data && data.data.message) || i18n.unknown_error);
             }
 
+            showMessage(messageElement, (messageElement && messageElement.dataset.saved) || data.data.message, false);
+
+            // A changed password empties the fields and the rules.
+            if (action === 'change_password') {
+                form.querySelector('#current_password').value = '';
+                form.querySelector('#new_password').value = '';
+                checkPassword('');
+            }
+
+            if (data.data.redirect_url) {
+                setTimeout(() => {
+                    window.location.href = data.data.redirect_url;
+                }, 1500);
+            }
         } catch (error) {
-            console.error('Form submission error:', error);
-            showMessage(messageElement, error.message);
+            showMessage(messageElement, error.message || i18n.error, true);
         } finally {
             submitBtn.disabled = false;
             submitText.textContent = originalText;
         }
     };
 
-    // Profile form submission
+    const profileForm = document.getElementById('digicommerce-profile-form');
     if (profileForm) {
-        profileForm?.addEventListener('submit', async (e) => {
+        profileForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            await handleSubmit(profileForm, 'update_profile', profileMessage);
+            await handleSubmit(profileForm, 'update_profile', document.getElementById('profile-message'));
         });
     }
 
-    // Password form submission
+    const passwordForm = document.getElementById('digicommerce-password-form');
     if (passwordForm) {
-        passwordForm?.addEventListener('submit', async (e) => {
+        passwordForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            const newPassword = passwordForm.querySelector('#new_password').value;
-            
-            // Validate password requirements
-            if (!checkPasswordStrength(newPassword)) {
-                showMessage(passwordMessage, digicommerceVars.i18n.password_requirements);
+            const message = document.getElementById('password-message');
+            if (!checkPassword(passwordForm.querySelector('#new_password').value)) {
+                showMessage(message, i18n.password_requirements, true);
                 return;
             }
-
-            await handleSubmit(passwordForm, 'change_password', passwordMessage);
-        });
-    }
-
-    // Country select styling
-    const countrySelect = document.getElementById('billing_country');
-
-    if (countrySelect) {
-        const choices = new Choices(countrySelect, {
-            searchEnabled: true,
-            searchPlaceholderValue: countrySelect.dataset.placeholder,
-            searchResultLimit: -1,
-        });
-    }
-
-    // Input focus
-    const inputs = document.querySelectorAll('.digi__form .field input');
-
-    if (inputs) {
-        inputs.forEach(input => {
-            const handleInputState = () => {
-                if (input.value !== '') {
-                    input.classList.add('focused');
-                } else {
-                    input.classList.remove('focused');
-                }
-            };
-
-            // Set initial state
-            handleInputState();
-            
-            // Handle events
-            input.addEventListener('blur', handleInputState);
-            input.addEventListener('input', handleInputState);
+            await handleSubmit(passwordForm, 'change_password', message);
         });
     }
 });

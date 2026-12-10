@@ -1,0 +1,584 @@
+/* My account, log in and reset password: what the kit does not cover. */
+
+/* The shell: who is signed in and the nav on the left, the section on the right. */
+
+.dc-account {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-account-side {
+    position: sticky;
+    top: 32px;
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    min-width: 0;
+}
+
+.dc-account-who {
+    padding: 0 12px;
+    color: var(--dc-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dc-account-nav {
+    ul {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+    }
+
+    a {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--dc-ring);
+        }
+
+        &[aria-current="page"] {
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+    }
+
+    .dc-count {
+        display: inline-block;
+        color: var(--dc-muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+    }
+
+    .dc-account-out {
+        margin: 14px 0 0 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--dc-line);
+
+        a {
+            margin-left: -12px;
+        }
+    }
+}
+
+.dc-account-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    min-width: 0;
+}
+
+/* Grids of the account take the width of the column, so a long key or address never widens the page. */
+
+.dc-account-main .dc-section,
+.dc-auth .dc-section,
+.dc-view,
+.dc-invoice,
+.dc-entries > li {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.dc-account .dc-facts dd {
+    overflow-wrap: anywhere;
+}
+
+/* Order numbers are plain ink links, never bold. */
+
+.dc-account .dc-table td:first-child a {
+    font-weight: 400;
+}
+
+/* The way back above the title of an opened item. */
+
+.dc-account .dc-crumbs {
+    margin: 0;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    a {
+        color: var(--dc-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--dc-ink);
+            text-decoration: underline;
+        }
+    }
+}
+
+/* A section title that is a link (a program) keeps the title look. */
+
+.dc-section-head h2 a,
+.dc-entry-head h2 a {
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+/* Logged out pages: one narrow column in the middle of the page, text aligned left. */
+
+.dc-auth {
+    display: grid;
+    gap: 28px;
+    width: 100%;
+    max-width: 440px;
+    margin: 8px auto 0;
+
+    form {
+        display: grid;
+        gap: 18px;
+        margin: 0;
+    }
+}
+
+.dc-auth-head {
+    display: grid;
+}
+
+.dc-auth form > .dc-auth-head {
+    margin-bottom: 10px;
+}
+
+.dc-auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+
+    a {
+        font-size: 15px;
+    }
+}
+
+.dc-auth-more {
+    display: grid;
+    gap: 14px;
+    padding-top: 28px;
+    border-top: 1px solid var(--dc-line);
+}
+
+/* The log in page: the logo on top, the heads centred, a way back to the site at the bottom. */
+
+.dc-auth.is-centered {
+    max-width: 472px;
+    padding: 64px 16px 80px;
+
+    .dc-auth-head {
+        justify-items: center;
+        text-align: center;
+    }
+}
+
+.dc-auth-logo {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+
+    img {
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 80px;
+    }
+
+    span {
+        color: var(--dc-ink);
+        font-size: 26px;
+        font-weight: 700;
+    }
+}
+
+.dc-auth-back {
+    margin: 12px 0 0;
+    text-align: center;
+
+    a {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--dc-ink);
+        font-size: 15px;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+}
+
+/* Sign in with an outside account: one square per service, its logo inside, in one row. */
+
+.dc-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .dc-button-secondary {
+        flex: 1 1 0;
+        min-width: 48px;
+        min-height: 48px;
+        padding: 0;
+    }
+}
+
+.dc-social-button {
+    gap: 10px;
+}
+
+.dc-social-logo {
+    display: inline-flex;
+    flex: none;
+    width: 22px;
+    height: 22px;
+
+    svg {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/* The words between the social buttons and the password form, between two lines. */
+
+.dc-auth .dc-or {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    &::before,
+    &::after {
+        flex: 1;
+        height: 1px;
+        background: var(--dc-line);
+        content: "";
+    }
+}
+
+@media (max-width: 600px) {
+    .dc-auth.is-centered {
+        padding: 40px 16px 56px;
+    }
+}
+
+.dc-field .dc-password input {
+    padding-right: 72px;
+}
+
+/* What a new password needs: a short rule before each line, a check once it is met. */
+
+.dc-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    color: var(--dc-muted);
+    font-size: 14px;
+    list-style: none;
+
+    li {
+        position: relative;
+        margin: 0;
+        padding-left: 20px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0.75em;
+            left: 1px;
+            width: 9px;
+            height: 1px;
+            background: var(--dc-line-strong);
+        }
+
+        &.is-met {
+            color: var(--dc-success);
+
+            &::before {
+                top: 0.32em;
+                left: 3px;
+                width: 5px;
+                height: 9px;
+                background: none;
+                border: solid currentColor;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+            }
+        }
+    }
+}
+
+/* An opened item (an order, a subscription, a booking): its blocks spaced as the sections of the account. */
+
+.dc-view {
+    display: grid;
+    gap: 28px;
+}
+
+/* The top of an opened item: the way back, the title with its action, one line under it. */
+
+.dc-view-head {
+    display: grid;
+    gap: 6px;
+
+    .dc-section-head {
+        align-items: center;
+        flex-wrap: wrap;
+    }
+}
+
+.dc-view-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    color: var(--dc-muted);
+}
+
+/* A second line inside a table cell, such as the date under a service. */
+
+.dc-cell-meta {
+    display: block;
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+/* Entries of a section (licenses, programs, certificates): ruled, no box. */
+
+.dc-entries {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    > li {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+}
+
+.dc-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+
+    h2 {
+        font-size: 18px;
+    }
+}
+
+/* An entry that no longer works (an expired license) is muted as a whole. */
+
+.dc-entries > li.is-muted {
+    color: var(--dc-muted);
+
+    h2,
+    .dc-copy code,
+    .dc-copy button {
+        color: var(--dc-muted);
+    }
+}
+
+/* A key in the account is as wide as the key, not as the page. */
+
+.dc-account-main .dc-copy {
+    max-width: 420px;
+}
+
+/* A question before a change that cannot be undone, in place of the browser dialog. */
+
+.dc-confirm {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    background: var(--dc-ground);
+    border-radius: var(--dc-radius);
+    color: var(--dc-ink);
+    font-size: 15px;
+}
+
+.dc-button-secondary.is-alert,
+.dc-link-button.is-alert {
+    color: var(--dc-alert);
+}
+
+.dc-button-secondary.is-alert:hover {
+    border-color: var(--dc-alert);
+}
+
+/* Who sells and who buys, side by side. */
+
+.dc-addresses {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+
+    h3 {
+        margin-bottom: 6px;
+        color: var(--dc-muted);
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    address {
+        margin: 0;
+        color: var(--dc-ink);
+        font-style: normal;
+        line-height: 1.6;
+    }
+}
+
+/* The end of a form: its button on the left, a word after it. */
+
+.dc-form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    align-items: center;
+}
+
+/* A button at the end of a ruled line keeps its own height when the text beside it wraps. */
+
+.dc-lines li > .dc-button-secondary {
+    align-self: center;
+}
+
+/* Fields side by side start at the same height, whatever help one of them carries. */
+
+.dc-account .dc-fields {
+    align-items: start;
+}
+
+/* A short form (the password) in one column as wide as a key. */
+
+.dc-narrow {
+    display: grid;
+    gap: 18px;
+    max-width: 440px;
+}
+
+/* The download instructions of a product, under its files. */
+
+.dc-lines li.dc-instructions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+
+    h3 {
+        font-size: 15px;
+    }
+}
+
+.dc-instructions-text {
+    display: grid;
+    gap: 10px;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+/* The invoice: the sections of an order spaced as the page, with a head that only the PDF shows. */
+
+.dc-invoice {
+    display: grid;
+    gap: 44px;
+}
+
+.dc-invoice-head {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+
+    .dc-invoice-logo {
+        margin-bottom: 12px;
+    }
+}
+
+/* Phone. */
+
+@media (max-width: 960px) {
+    .dc-account {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .dc-account-side {
+        position: static;
+        gap: 10px;
+    }
+
+    .dc-account-who {
+        padding: 0;
+    }
+
+    .dc-account-nav {
+        overflow-x: auto;
+        margin: 0 -16px;
+        padding: 0 16px;
+        -webkit-overflow-scrolling: touch;
+
+        ul {
+            display: flex;
+            gap: 4px;
+            width: max-content;
+        }
+
+        a {
+            white-space: nowrap;
+        }
+
+        .dc-account-out {
+            margin: 0;
+            padding: 0;
+            border: 0;
+
+            a {
+                margin-left: 0;
+            }
+        }
+    }
+}
+
+@media (max-width: 782px) {
+    .dc-addresses {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .dc-rules {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

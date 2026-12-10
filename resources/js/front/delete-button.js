@@ -1,142 +1,153 @@
 document.addEventListener('DOMContentLoaded', function () {
 	// Listen for cart updates from DigiBlocks mini cart
-    document.addEventListener('digicommerce_cart_updated', function(e) {
-        // Only refresh if the event is coming from outside the checkout page
-        if (e.detail && e.detail.source !== 'checkout_page') {
-            // Simple approach: reload the page to refresh cart data
-            setTimeout(() => {
-                window.location.reload();
-            }, 200);
-        }
-    });
+	document.addEventListener('digicommerce_cart_updated', function (e) {
+		// Only refresh if the event is coming from outside the checkout page
+		if (e.detail && e.detail.source !== 'checkout_page') {
+			// Simple approach: reload the page to refresh cart data
+			setTimeout(() => {
+				window.location.reload();
+			}, 200);
+		}
+	});
 
-    // Function to check if PayPal is the selected payment method
-    function isPayPalSelected() {
-        const paypalRadio = document.getElementById('payment_method_paypal');
-        return paypalRadio && paypalRadio.checked;
-    }
-	
-    const removeButtons = document.querySelectorAll('.remove-item-btn');
+	// Function to check if PayPal is the selected payment method
+	function isPayPalSelected() {
+		const paypalRadio = document.getElementById('payment_method_paypal');
+		return paypalRadio && paypalRadio.checked;
+	}
 
-    if (removeButtons) {
-        removeButtons.forEach(button => {
-            button.addEventListener('click', async function (e) {
-                e.preventDefault();
-                const index = this.dataset.index;
+	// PayPal builds its buttons for the cart of the page, so it needs the page again.
+	function paypalNeedsReload() {
+		return isPayPalSelected() || (digicommerceVars.paypalEnabled && !digicommerceVars.stripeEnabled);
+	}
 
-                try {
-                    // Get current country and VAT number from form
-					const countrySelect = document.getElementById('country');
-					const vatNumberField = document.getElementById('vat_number');
-					const currentCountry = countrySelect ? countrySelect.value : '';
-					const currentVatNumber = vatNumberField ? vatNumberField.value : '';
+	// The address without the purchase link, and without the recovery link once the cart is empty, so a reload adds nothing back.
+	function addressWithoutLink(empty) {
+		const params = new URLSearchParams(window.location.search);
+		['id', 'variation', 'price'].concat(empty ? ['from_abandoned', 'recovery', 'coupon'] : []).forEach(key => params.delete(key));
+		const query = params.toString();
+		return window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+	}
 
-					const response = await fetch(digicommerceVars.ajaxurl, {
-						method: 'POST',
-						body: new URLSearchParams({
-							action: 'digicommerce_remove_cart_item',
-							index: index,
-							nonce: digicommerceVars.order_nonce,
-							country: currentCountry,
-							vat_number: currentVatNumber,
-						}),
-						headers: {
-							'Content-Type': 'application/x-www-form-urlencoded',
-						},
+	// Lines are known by their place in the cart, so one removal runs at a time and every Remove button waits for it.
+	let removing = false;
+	const removeButtons = () => document.querySelectorAll('.digicommerce-checkout .remove-item-btn');
+
+	// The summary is drawn again after each removal, so one listener serves every Remove button.
+	document.addEventListener('click', async function (event) {
+		const button = event.target.closest('.digicommerce-checkout .remove-item-btn');
+		if (!button) return;
+		event.preventDefault();
+		if (removing) return;
+		removing = true;
+
+		const index = button.dataset.index;
+		const line = button.closest('.cart-item');
+		const message = document.getElementById('checkout-message');
+		removeButtons().forEach(other => { other.disabled = true; });
+		line?.classList.add('is-removing');
+
+		try {
+			// Get current country and VAT number from form
+			const countrySelect = document.getElementById('country');
+			const vatNumberField = document.getElementById('vat_number');
+
+			// A lost or broken answer reads as the plain error, never as the text of a script error.
+			const response = await fetch(digicommerceVars.ajaxurl, {
+				method: 'POST',
+				body: new URLSearchParams({
+					action: 'digicommerce_remove_cart_item',
+					index: index,
+					nonce: digicommerceVars.order_nonce,
+					country: countrySelect ? countrySelect.value : '',
+					vat_number: vatNumberField ? vatNumberField.value : '',
+				}),
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+			}).catch(() => null);
+			const result = response ? await response.json().catch(() => null) : null;
+
+			if (!result?.success || !result.data) {
+				throw new Error(result?.data?.message || digicommerceVars.i18n.error);
+			}
+
+			const left = typeof result.data.count === 'number' ? result.data.count : document.querySelectorAll('.cart-item').length - 1;
+
+			// PayPal builds its buttons for the cart of the page, so the page loads again, without the purchase link.
+			if (paypalNeedsReload()) {
+				window.location.href = addressWithoutLink(!left);
+				return;
+			}
+			window.history.replaceState(window.history.state, '', addressWithoutLink(!left));
+
+			if (!left) {
+				// Replace entire checkout content with empty cart template
+				const checkoutContainer = document.querySelector('.digicommerce-checkout');
+				if (checkoutContainer && digicommerceVars.empty_cart_template) {
+					checkoutContainer.classList.remove('dc-checkout-minimal');
+					checkoutContainer.innerHTML = digicommerceVars.empty_cart_template;
+					window.scrollTo({ top: 0, behavior: 'smooth' });
+				} else {
+					window.location.reload();
+				}
+			} else {
+				// The lines and the totals as the server computes them, then the rate of the country chosen here.
+				const summary = document.getElementById('dc-summary');
+				if (summary && result.data.html) {
+					summary.innerHTML = result.data.html;
+				} else {
+					line?.remove();
+					// The lines that are left take their new places in the cart.
+					removeButtons().forEach((other, place) => {
+						other.dataset.index = place;
+						other.disabled = false;
 					});
+				}
 
-                    const result = await response.json();
+				// The payment form prices the cart that is left.
+				if (result.data.cart_items) {
+					digicommerceVars.cartItems = result.data.cart_items;
+				}
 
-                    if (result.success && result.data) {
-                        // If PayPal is selected, reload page with clean URL after successful deletion
-                        if (isPayPalSelected()) {
-                            window.location.href = window.location.pathname;
-                            return;
-                        }
+				if (window.digicommerceTotals) {
+					window.digicommerceTotals.render();
+				} else if (window.vatCalculator) {
+					window.vatCalculator.updateFromSubtotal();
+				}
 
-                        // Continue with existing Stripe logic
-						// Remove the cart item from DOM
-						const parentElement = this.closest('.cart-item');
-						parentElement.remove();
-					
-						// Re-index remaining buttons
-						const remainingButtons = document.querySelectorAll('.remove-item-btn');
-						remainingButtons.forEach((button, newIndex) => {
-							button.dataset.index = newIndex;
-						});
-					
-						// Check if cart is empty
-						if (!document.querySelectorAll('.cart-item').length) {
-							// Get the main checkout container
-							const checkoutContainer = document.querySelector('.digicommerce-checkout');
-							if (checkoutContainer && digicommerceVars.empty_cart_template) {
-								// Replace entire checkout content with empty cart template
-								checkoutContainer.innerHTML = digicommerceVars.empty_cart_template;
-							}
-						} else {
-							// Update prices if items still exist
-							const subtotalEl = document.getElementById('cart-subtotal');
-							if (subtotalEl) {
-								subtotalEl.innerHTML = result.data.formatted_prices.subtotal;
-							}
+				// Focus stays in the list for keyboard users.
+				document.querySelector('#dc-summary .remove-item-btn')?.focus();
+			}
 
-							// Check if taxes are disabled
-							const taxesDisabled = digicommerceVars.removeTaxes;
+			// Dispatch cart updated event with detailed information
+			document.dispatchEvent(new CustomEvent('digicommerce_cart_updated', {
+				detail: {
+					source: 'checkout_page',
+					action: 'remove',
+					itemIndex: index,
+					data: result.data
+				}
+			}));
 
-							if (taxesDisabled) {
-								// When taxes are disabled, update total directly
-								const totalEl = document.getElementById('cart-total');
-								if (totalEl) {
-									const totalPriceElement = totalEl.querySelector('.total-price .price');
-									if (totalPriceElement) {
-										totalPriceElement.textContent = result.data.raw_values.total.toFixed(2);
-									}
-									totalEl.dataset.currentTotal = result.data.raw_values.total;
-								}
-							} else {
-								// When taxes are enabled, use VAT calculator
-								if (window.vatCalculator) {
-									window.vatCalculator.updateFromSubtotal();
-								}
-							}
-						}
-					
-						// Dispatch cart updated event with detailed information
-						const cartUpdateEvent = new CustomEvent('digicommerce_cart_updated', {
-							detail: {
-								source: 'checkout_page',
-								action: 'remove',
-								itemIndex: index,
-								data: result.data
-							}
-						});
-						document.dispatchEvent(cartUpdateEvent);
-					
-						// Dispatch specific remove event
-						const removeEvent = new CustomEvent('digicommerce_removed_from_cart', {
-							detail: {
-								source: 'checkout_page',
-								itemIndex: index,
-								data: result.data
-							}
-						});
-						document.dispatchEvent(removeEvent);
-					
-						// Update side cart if it exists
-						if (digicommerceVars.proVersion && digicommerceVars.enableSideCart) {
-							// This can stay as is since it's for DigiCommerce Pro's side cart
-							const sideCartUpdateEvent = new CustomEvent('digicommerce_cart_updated');
-							document.dispatchEvent(sideCartUpdateEvent);
-						}
-					} else {
-                        console.error('Remove cart item failed:', result);
-                        alert(result.data?.message || 'Failed to remove item.');
-                    }
-                } catch (error) {
-                    console.error('Cart removal error:', error);
-                    alert('An error occurred. Please try again.');
-                }
-            });
-        });
-    }
+			// Dispatch specific remove event
+			document.dispatchEvent(new CustomEvent('digicommerce_removed_from_cart', {
+				detail: {
+					source: 'checkout_page',
+					itemIndex: index,
+					data: result.data
+				}
+			}));
+		} catch (error) {
+			removeButtons().forEach(other => { other.disabled = false; });
+			line?.classList.remove('is-removing');
+			if (message) {
+				message.textContent = error.message || digicommerceVars.i18n.error;
+				message.className = 'dc-note is-error';
+				message.hidden = false;
+			}
+		} finally {
+			removing = false;
+		}
+	});
 });

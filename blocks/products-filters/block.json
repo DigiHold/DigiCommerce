@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/products-filters",
-    "title": "Products Filters",
+    "title": "Products filters",
     "category": "digicommerce",
     "description": "Add filters to narrow down products by categories and tags.",
     "keywords": ["filter", "category", "tag", "products", "shop"],
@@ -30,7 +30,7 @@
         },
         "filterStyle": {
             "type": "string",
-            "enum": ["checkboxes", "dropdown"],
+            "enum": ["checkboxes", "dropdown", "links"],
             "default": "checkboxes"
         }
     },
@@ -75,5 +75,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

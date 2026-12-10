@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-share",
-    "title": "Product Share",
+    "title": "Product share",
     "category": "digicommerce",
     "description": "Display social sharing buttons for the current product.",
     "keywords": ["product", "share", "social", "facebook", "twitter"],
@@ -19,16 +19,6 @@
         "platforms": {
             "type": "array",
             "default": ["facebook", "twitter", "pinterest", "email"]
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--50)"
-                    }
-                }
-            }
         }
     },
     "usesContext": ["postId", "postType"],
@@ -64,5 +54,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

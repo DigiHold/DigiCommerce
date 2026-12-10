@@ -2,132 +2,106 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('digicommerce-reset-password-form');
     if (!form) return;
 
+    const vars = window.digicommerceVars || {};
+    const i18n = vars.i18n || {};
     const messageEl = document.getElementById('reset-password-message');
     const passwordInput = document.getElementById('password');
-    const strengthMeter = document.querySelector('.password-strength-meter-bar');
-    const strengthText = document.querySelector('.password-strength-text');
+    const strength = document.getElementById('password-strength');
 
-    const requirements = {
-        length: {
-            regex: /.{8,}/,
-            element: document.querySelector('[data-requirement="length"]')
-        },
-        uppercase: {
-            regex: /[A-Z]/,
-            element: document.querySelector('[data-requirement="uppercase"]')
-        },
-        lowercase: {
-            regex: /[a-z]/,
-            element: document.querySelector('[data-requirement="lowercase"]')
-        },
-        number: {
-            regex: /[0-9]/,
-            element: document.querySelector('[data-requirement="number"]')
-        },
-        special: {
-            regex: /[^A-Za-z0-9]/,
-            element: document.querySelector('[data-requirement="special"]')
+    // Show or hide the typed password.
+    form.querySelectorAll('.dc-password button[aria-controls]').forEach((button) => {
+        if (button.dataset.bound) {
+            return;
         }
-    };
-
-    // Check password requirements and strength
-    const checkPasswordStrength = (password) => {
-        let valid = true;
-        let validRequirements = 0;
-        let totalRequirements = Object.keys(requirements).length;
-        
-        // Check each requirement and update UI
-        Object.entries(requirements).forEach(([key, { regex, element }]) => {
-            const isValid = regex.test(password);
-            valid = valid && isValid;
-
-            if (isValid) validRequirements++;
-            
-            if (element) {
-                const icon = element.querySelector('svg');
-                if (isValid) {
-                    element.classList.remove('text-gray-500');
-                    element.classList.add('text-green-500');
-                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
-                } else {
-                    element.classList.remove('text-green-500');
-                    element.classList.add('text-gray-500');
-                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />';
-                }
-            }
+        button.dataset.bound = '1';
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.getAttribute('aria-controls'));
+            input.type = input.type === 'password' ? 'text' : 'password';
+            button.textContent = input.type === 'password' ? button.dataset.show : button.dataset.hide;
         });
+    });
 
-        // Update strength meter, when the page shows one.
-        const strengthContainer = document.querySelector('.password-strength');
-        const level = validRequirements < 2 ? 'weak' : (valid ? 'strong' : 'medium');
-        if (strengthContainer) {
-            strengthContainer.classList.remove('weak', 'medium', 'strong');
-            strengthContainer.classList.add(level);
-        }
-        if (strengthText) strengthText.textContent = digicommerceVars.i18n['password_' + level] || '';
-        if (strengthMeter) strengthMeter.style.width = { weak: '33%', medium: '66%', strong: '100%' }[level];
-
-        return valid;
+    // The rules turn green as the password meets them, and the strength is a word.
+    const tests = {
+        length: /.{8,}/,
+        uppercase: /[A-Z]/,
+        lowercase: /[a-z]/,
+        number: /[0-9]/,
+        special: /[^A-Za-z0-9]/,
     };
 
-    // Password input validation
+    const checkPasswordStrength = (password) => {
+        let met = 0;
+        form.querySelectorAll('[data-requirement]').forEach((rule) => {
+            const test = tests[rule.dataset.requirement];
+            const ok = test ? test.test(password) : false;
+            rule.classList.toggle('is-met', ok);
+            met += ok ? 1 : 0;
+        });
+        if (strength) {
+            const level = password === '' ? 'empty' : met < 3 ? 'weak' : met < 5 ? 'medium' : 'strong';
+            const word = strength.querySelector('span');
+            word.textContent = strength.dataset[level] || '';
+            word.className = 'dc-status' + (level === 'weak' ? ' is-alert' : level === 'empty' ? ' is-quiet' : '');
+        }
+        return met === Object.keys(tests).length;
+    };
+
     passwordInput.addEventListener('input', () => {
         checkPasswordStrength(passwordInput.value);
     });
 
-    // Show message function
     const showMessage = (message, isError = true) => {
         messageEl.textContent = message;
-        messageEl.classList.remove('hidden', 'bg-green-500', 'bg-red-500');
-        messageEl.classList.add(isError ? 'bg-red-500' : 'bg-green-500');
+        messageEl.classList.remove('is-error', 'is-success');
+        messageEl.classList.add(isError ? 'is-error' : 'is-success');
+        messageEl.hidden = false;
     };
 
-    // Form submission
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        // Validate password requirements
         if (!checkPasswordStrength(passwordInput.value)) {
-            showMessage(digicommerceVars.i18n.password_requirements);
+            showMessage(i18n.password_requirements);
             return;
         }
 
-        const submitBtn = form.querySelector('.digi__button');
-        const submitText = submitBtn.querySelector('.text');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const submitText = submitBtn.querySelector('.text') || submitBtn;
         const originalText = submitText.textContent;
 
         try {
             submitBtn.disabled = true;
-            submitText.textContent = digicommerceVars.i18n.resetting;
+            submitText.textContent = i18n.resetting;
 
             const formData = new FormData(form);
             formData.append('action', 'digicommerce_reset_password');
             formData.append('nonce', form.querySelector('#digicommerce_reset_password_nonce').value);
 
-            const response = await fetch(digicommerceVars.ajaxurl, {
+            const response = await fetch(vars.ajaxurl, {
                 method: 'POST',
                 credentials: 'same-origin',
-                body: formData
+                body: formData,
             });
 
             if (!response.ok) {
-                throw new Error(digicommerceVars.i18n.server_error);
+                throw new Error(i18n.server_error);
             }
 
             const data = await response.json();
 
-            if (data.success) {
-                showMessage(data.data.message, false);
-                
-                if (data.data.redirect_url) {
-                    setTimeout(() => {
-                        window.location.href = data.data.redirect_url;
-                    }, 2000);
-                }
-            } else {
-                throw new Error(data.data.message || digicommerceVars.i18n.unknown_error);
+            if (!data.success) {
+                throw new Error((data.data && data.data.message) || i18n.unknown_error);
             }
 
+            showMessage(data.data.message, false);
+            submitText.textContent = originalText;
+
+            if (data.data.redirect_url) {
+                setTimeout(() => {
+                    window.location.href = data.data.redirect_url;
+                }, 2000);
+            }
         } catch (error) {
             showMessage(error.message);
             submitBtn.disabled = false;

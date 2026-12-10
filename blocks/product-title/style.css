@@ -1,22 +1,5 @@
-/**
- * DigiCommerce Product Title Block Styles
- */
+/* The look of this block comes from the stylesheet of the buyer pages (assets/css/shop.css), loaded with it. */
 
 .wp-block-digicommerce-product-title {
-    margin: 0 0 var(--wp--preset--spacing--30) 0;
-    padding: 0;
-    font-size: var(--wp--preset--font-size--xx-large);
-    font-weight: 700;
-
-    &.has-text-align-left {
-        text-align: left;
-    }
-
-    &.has-text-align-center {
-        text-align: center;
-    }
-
-    &.has-text-align-right {
-        text-align: right;
-    }
+    margin-top: 0;
 }

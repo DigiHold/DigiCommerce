@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-meta",
-    "title": "Product Meta",
+    "title": "Product meta",
     "category": "digicommerce",
     "description": "Display the current product categories and tags.",
     "keywords": ["product", "meta", "categories", "tags"],
@@ -23,16 +23,6 @@
         "separator": {
             "type": "string",
             "default": ", "
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--40)"
-                    }
-                }
-            }
         }
     },
     "usesContext": ["postId", "postType"],
@@ -82,5 +72,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

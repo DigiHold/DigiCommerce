@@ -33,7 +33,7 @@ class DigiCommerce_Products_Sorting_Block {
 	}
 
 	/**
-	 * Render the block
+	 * Render the block: a field that orders the products, sent as soon as it changes.
 	 *
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content Block content.
@@ -41,71 +41,78 @@ class DigiCommerce_Products_Sorting_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get attributes with defaults
-		$show_label = isset( $attributes['showLabel'] ) ? $attributes['showLabel'] : true;
-		$label_text = isset( $attributes['labelText'] ) ? $attributes['labelText'] : __( 'Sort by:', 'digicommerce' );
+		$show_label = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
+		$label_text = isset( $attributes['labelText'] ) && '' !== trim( (string) $attributes['labelText'] ) ? rtrim( trim( $attributes['labelText'] ), ':' ) : __( 'Sort by', 'digicommerce' );
 
-		// Get current sort value from URL
-		$current_sort = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'date';
-
-		// Define sorting options
-		$sort_options = array(
-			'date'       => __( 'Latest', 'digicommerce' ),
-			'date-asc'   => __( 'Oldest', 'digicommerce' ),
-			'title'      => __( 'Name (A-Z)', 'digicommerce' ),
-			'title-desc' => __( 'Name (Z-A)', 'digicommerce' ),
-			'price'      => __( 'Price (Low to High)', 'digicommerce' ),
-			'price-desc' => __( 'Price (High to Low)', 'digicommerce' ),
-		);
-
-		// Get wrapper attributes
-		$wrapper_attributes = get_block_wrapper_attributes();
-
-		// Get base URL without pagination
-		$base_url = get_permalink();
-		if ( is_post_type_archive( 'digi_product' ) ) {
-			$base_url = get_post_type_archive_link( 'digi_product' );
-		} elseif ( is_tax() ) {
-			$base_url = get_term_link( get_queried_object() );
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
 		}
 
-		// Start output buffering
-		ob_start();
-		?>
-		<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes each attribute. ?>>
-			<form class="digicommerce-products-sorting__form" method="get" action="<?php echo esc_url( $base_url ); ?>">
-				<?php
-				// Preserve other query parameters
-				foreach ( $_GET as $key => $value ) {
-					if ( 'orderby' !== $key && ! is_array( $value ) ) {
-						echo '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( $value ) . '">';
-					}
-				}
-				?>
-				
-				<?php if ( $show_label ) : ?>
-					<label for="digicommerce-orderby" class="digicommerce-products-sorting__label">
-						<?php echo esc_html( $label_text ); ?>
-					</label>
-				<?php endif; ?>
-				
-				<select 
-					name="orderby" 
-					id="digicommerce-orderby" 
-					class="digicommerce-products-sorting__select"
-					aria-label="<?php esc_attr_e( 'Sort products', 'digicommerce' ); ?>"
-				>
-					<?php foreach ( $sort_options as $value => $label ) : ?>
-						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current_sort, $value ); ?>>
-							<?php echo esc_html( $label ); ?>
-						</option>
-					<?php endforeach; ?>
-				</select>
-			</form>
-		</div>
-		<?php
+		return '<div ' . get_block_wrapper_attributes( array( 'class' => 'dc' ) ) . '>' . self::form_html( $show_label ? $label_text : '', $label_text ) . '</div>';
+	}
 
-		return ob_get_clean();
+	/**
+	 * Sorting options, by the value of the orderby query argument.
+	 *
+	 * @return array
+	 */
+	public static function options() {
+		return array(
+			'date'       => __( 'Latest', 'digicommerce' ),
+			'date-asc'   => __( 'Oldest', 'digicommerce' ),
+			'title'      => __( 'Name, A to Z', 'digicommerce' ),
+			'title-desc' => __( 'Name, Z to A', 'digicommerce' ),
+			'price'      => __( 'Price, low to high', 'digicommerce' ),
+			'price-desc' => __( 'Price, high to low', 'digicommerce' ),
+		);
+	}
+
+	/**
+	 * The sorting form, which keeps the other query arguments of the page.
+	 *
+	 * @param string $label      Visible label, none when empty.
+	 * @param string $aria_label Label read by screen readers when none shows.
+	 * @return string HTML.
+	 */
+	public static function form_html( $label = '', $aria_label = '' ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading the order of a public listing.
+		$current = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'date';
+		$base    = get_permalink();
+		if ( is_post_type_archive( 'digi_product' ) ) {
+			$base = get_post_type_archive_link( 'digi_product' );
+		} elseif ( is_tax() ) {
+			$base = get_term_link( get_queried_object() );
+		}
+
+		$hidden = '';
+		foreach ( wp_unslash( $_GET ) as $key => $value ) {
+			if ( 'orderby' === $key || 'paged' === $key ) {
+				continue;
+			}
+			foreach ( (array) $value as $one ) {
+				if ( is_scalar( $one ) ) {
+					$hidden .= '<input type="hidden" name="' . esc_attr( is_array( $value ) ? $key . '[]' : $key ) . '" value="' . esc_attr( $one ) . '">';
+				}
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$options = '';
+		foreach ( self::options() as $value => $text ) {
+			$options .= '<option value="' . esc_attr( $value ) . '"' . selected( $current, $value, false ) . '>' . esc_html( $text ) . '</option>';
+		}
+
+		$id    = wp_unique_id( 'digicommerce-orderby-' );
+		$label = '' !== $label
+			? '<label for="' . esc_attr( $id ) . '" class="digicommerce-products-sorting__label">' . esc_html( $label ) . '</label>'
+			: '';
+		$aria  = '' === $label ? ' aria-label="' . esc_attr( '' !== $aria_label ? $aria_label : __( 'Sort by', 'digicommerce' ) ) . '"' : '';
+
+		return '<form class="dc-field dc-sort digicommerce-products-sorting__form" method="get" action="' . esc_url( is_wp_error( $base ) ? '' : $base ) . '">'
+			. $hidden . $label
+			. '<select name="orderby" id="' . esc_attr( $id ) . '" class="digicommerce-products-sorting__select"' . $aria . '>' . $options . '</select>'
+			. '<noscript><button type="submit" class="dc-button-secondary">' . esc_html__( 'Sort', 'digicommerce' ) . '</button></noscript>'
+			. '</form>';
 	}
 }
 

@@ -1,32 +1,24 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
-<main
-    class="wp-block-group"
-    style="
-        padding-top: var(--wp--preset--spacing--60);
-        padding-bottom: var(--wp--preset--spacing--60);
-    "
->
-    <!-- wp:columns {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|50"},"blockGap":{"left":"var:preset|spacing|50"}}}} -->
-    <div class="wp-block-columns" style="margin-bottom: var(--wp--preset--spacing--50)">
-        <!-- wp:column {"verticalAlignment":"center"} -->
-        <div class="wp-block-column is-vertically-aligned-center">
-            <!-- wp:heading {"level":1} -->
-            <h1 class="wp-block-heading">Products</h1>
-            <!-- /wp:heading -->
-        </div>
-        <!-- /wp:column -->
+<!-- wp:group {"tagName":"main","className":"dc dc-shop-page","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group dc dc-shop-page" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--60)">
+    <!-- wp:group {"align":"wide","className":"dc-shop","layout":{"type":"default"}} -->
+    <div class="wp-block-group alignwide dc-shop">
+        <!-- wp:heading {"level":1} -->
+        <h1 class="wp-block-heading">Shop</h1>
+        <!-- /wp:heading -->
 
-        <!-- wp:column {"verticalAlignment":"center"} -->
-        <div class="wp-block-column is-vertically-aligned-center">
+        <!-- wp:group {"className":"dc-shop-bar","layout":{"type":"default"}} -->
+        <div class="wp-block-group dc-shop-bar">
+            <!-- wp:digicommerce/products-filters {"showTags":false,"filterStyle":"links"} /-->
+
             <!-- wp:digicommerce/products-sorting /-->
         </div>
-        <!-- /wp:column -->
-    </div>
-    <!-- /wp:columns -->
+        <!-- /wp:group -->
 
-    <!-- wp:digicommerce/products-grid {"columns":3,"rows":4,"showPagination":true} /-->
+        <!-- wp:digicommerce/products-grid {"columns":3,"rows":4,"showPagination":true} /-->
+    </div>
+    <!-- /wp:group -->
 </main>
 <!-- /wp:group -->
 

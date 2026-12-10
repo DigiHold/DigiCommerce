@@ -89,6 +89,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 				// Dashboard widget reports.
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-dashboard.php';
+
+				// Lists of products, programs, bookings and their terms in the look of DigiCommerce.
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-list-screens.php';
 			}
 
 			// Blocks.
@@ -148,8 +151,11 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Scripts and styles.
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ), 10 );
 
-			// Load base Tailwinds CSS without priorit to prevent theme conflicts.
+			// Base variables of the 1.3.0 stylesheet, while DigiCommerce Pro older than 1.4.0 needs it.
 			add_action( 'wp_enqueue_scripts', array( $this, 'base_css' ) );
+
+			// The shop's own pages print their title, so the theme's one is left out there.
+			add_action( 'wp', array( $this, 'hide_theme_title' ) );
 
 			// Admin protection if enabled and setup wizard.
 			add_action( 'admin_init', array( $this, 'admin_init' ) );
@@ -593,10 +599,23 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			&& apply_filters( 'digicommerce_style', true );
 
 			if ( $should_load_css ) {
+				// DigiCommerce Pro older than 1.4.0 draws its pages with the stylesheet of 1.3.0; otherwise the name stays for stylesheets that depend on it.
+				if ( $this->legacy_pro() ) {
+					wp_enqueue_style(
+						'digicommerce-styles',
+						DIGICOMMERCE_PLUGIN_URL . 'assets/css/front.css',
+						array(),
+						DIGICOMMERCE_VERSION
+					);
+				} else {
+					wp_register_style( 'digicommerce-styles', false, array(), DIGICOMMERCE_VERSION );
+				}
+
+				// The pages for buyers in the look of 1.4.0.
 				wp_enqueue_style(
-					'digicommerce-styles',
-					DIGICOMMERCE_PLUGIN_URL . 'assets/css/front.css',
-					array(),
+					'digicommerce-shop',
+					DIGICOMMERCE_PLUGIN_URL . 'assets/css/shop.css',
+					array( 'digicommerce-styles' ),
 					DIGICOMMERCE_VERSION
 				);
 			}
@@ -883,9 +902,22 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		}
 
 		/**
-		 * Load base Tailwinds CSS without priorit to prevent theme conflicts
+		 * Whether DigiCommerce Pro older than 1.4.0 is active, whose pages still use the stylesheets of 1.3.0.
+		 *
+		 * @return bool
+		 */
+		public function legacy_pro() {
+			return defined( 'DIGICOMMERCE_PRO_VERSION' ) && version_compare( DIGICOMMERCE_PRO_VERSION, '1.4.0', '<' );
+		}
+
+		/**
+		 * Base variables of the 1.3.0 stylesheet, for DigiCommerce Pro older than 1.4.0 only.
 		 */
 		public function base_css() {
+			if ( ! $this->legacy_pro() ) {
+				return;
+			}
+
 			$should_load_css = (
 				// Load everywhere if pro plugin exists and side cart is enabled.
 				( class_exists( 'DigiCommerce_Pro' ) && $this->get_option( 'enable_side_cart' ) )
@@ -913,51 +945,52 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		 */
 		public function get_js_translations() {
 			return array(
-				'logging_in'            => esc_html__( 'Connecting...', 'digicommerce' ),
-				'registering_in'        => esc_html__( 'Registering...', 'digicommerce' ),
-				'invalid'               => esc_html__( 'Username or password invalid.', 'digicommerce' ),
-				'sending_email'         => esc_html__( 'Sending email...', 'digicommerce' ),
-				'password_requirements' => esc_html__( 'Please meet all password requirements', 'digicommerce' ),
+				'logging_in'            => esc_html__( 'Signing in', 'digicommerce' ),
+				'registering_in'        => esc_html__( 'Creating your account', 'digicommerce' ),
+				'invalid'               => esc_html__( 'The username or the password is wrong.', 'digicommerce' ),
+				'sending_email'         => esc_html__( 'Sending the email', 'digicommerce' ),
+				'password_requirements' => esc_html__( 'The password does not meet every rule yet.', 'digicommerce' ),
 				'password_weak'         => esc_html__( 'Weak', 'digicommerce' ),
 				'password_medium'       => esc_html__( 'Medium', 'digicommerce' ),
 				'password_strong'       => esc_html__( 'Strong', 'digicommerce' ),
-				'resetting'             => esc_html__( 'Resetting...', 'digicommerce' ),
-				'server_error'          => esc_html__( 'Server error occurred', 'digicommerce' ),
-				'unknown_error'         => esc_html__( 'An unknown error occurred', 'digicommerce' ),
-				'error'                 => esc_html__( 'An error occurred', 'digicommerce' ),
-				'success'               => esc_html__( 'Operation successful', 'digicommerce' ),
-				'required'              => esc_html__( 'This field is required', 'digicommerce' ),
-				'select_country'        => esc_html__( 'Please select your country', 'digicommerce' ),
-				'invalid_email'         => esc_html__( 'Please enter a valid email address', 'digicommerce' ),
-				'processing_payment'    => esc_html__( 'Processing payment...', 'digicommerce' ),
-				'payment_error'         => esc_html__( 'An error occurred during payment.', 'digicommerce' ),
-				'required_fields'       => esc_html__( 'Please fill in all required fields.', 'digicommerce' ),
-				'saving'                => esc_html__( 'Saving...', 'digicommerce' ),
-				'updating'              => esc_html__( 'Updating...', 'digicommerce' ),
-				'vat_number'            => esc_html__( 'VAT number must start with your country code', 'digicommerce' ),
-				'vat_short'             => esc_html__( 'VAT number is too short', 'digicommerce' ),
-				'vat_invalid'           => esc_html__( 'Invalid VAT number format. Please check the country code and format.', 'digicommerce' ),
-				'vat_checking'          => esc_html__( 'Checking your VAT number with the EU register...', 'digicommerce' ),
+				'resetting'             => esc_html__( 'Saving your new password', 'digicommerce' ),
+				'server_error'          => esc_html__( 'The server did not answer. Try again in a moment.', 'digicommerce' ),
+				'unknown_error'         => esc_html__( 'Something went wrong. Try again in a moment.', 'digicommerce' ),
+				'error'                 => esc_html__( 'Something went wrong, try again in a moment.', 'digicommerce' ),
+				'success'               => esc_html__( 'Your changes were saved.', 'digicommerce' ),
+				'required'              => esc_html__( 'This field needs an answer.', 'digicommerce' ),
+				'select_country'        => esc_html__( 'Choose your country in the list.', 'digicommerce' ),
+				'invalid_email'         => esc_html__( 'Type a full email address, like you@example.com.', 'digicommerce' ),
+				'processing_payment'    => esc_html__( 'Processing the payment', 'digicommerce' ),
+				'payment_error'         => esc_html__( 'The payment did not go through. Try again or use another card.', 'digicommerce' ),
+				'payment_approved_retry' => esc_html__( 'Your bank approved the payment, but the order could not be finished. Press the pay button again to finish it, you are not charged twice.', 'digicommerce' ),
+				'required_fields'       => esc_html__( 'Fill in every required field first.', 'digicommerce' ),
+				'saving'                => esc_html__( 'Saving', 'digicommerce' ),
+				'updating'              => esc_html__( 'Updating', 'digicommerce' ),
+				'vat_number'            => esc_html__( 'A VAT number starts with the code of your country.', 'digicommerce' ),
+				'vat_short'             => esc_html__( 'This VAT number is too short.', 'digicommerce' ),
+				'vat_invalid'           => esc_html__( 'This VAT number does not look right. Check the country code and the digits.', 'digicommerce' ),
+				'vat_checking'          => esc_html__( 'Checking your VAT number with the EU register', 'digicommerce' ),
 				'vat_verified'          => esc_html__( 'VAT number verified with the EU register: no VAT is charged.', 'digicommerce' ),
 				'vat_not_registered'    => esc_html__( 'This VAT number is not registered in the EU register, so VAT is charged.', 'digicommerce' ),
 				'vat_no_answer'         => esc_html__( 'The EU register did not answer, so VAT is charged. Type the number again in a moment to retry.', 'digicommerce' ),
 				'vat_total_changed'     => esc_html__( 'Your VAT number was just checked and the total changed. Look at the new total, then pay again.', 'digicommerce' ),
-				'downloading'           => esc_html__( 'Downloading...', 'digicommerce' ),
-				'download_failed'       => esc_html__( 'Download failed', 'digicommerce' ),
+				'downloading'           => esc_html__( 'Downloading', 'digicommerce' ),
+				'download_failed'       => esc_html__( 'The download failed. Try again in a moment.', 'digicommerce' ),
 				'select_option'         => esc_html__( 'Select an option', 'digicommerce' ),
 				'purchase_for'          => esc_html__( 'Purchase for', 'digicommerce' ),
 
 				// PayPal specific messages
-				'paypal_failed'                    => esc_html__( 'PayPal payment failed', 'digicommerce' ),
-				'paypal_cancelled'                 => esc_html__( 'Payment cancelled', 'digicommerce' ),
-				'paypal_processing_failed'         => esc_html__( 'Payment processing failed', 'digicommerce' ),
-				'paypal_subscription_creation_failed' => esc_html__( 'Failed to create subscription', 'digicommerce' ),
-				'paypal_plan_creation_failed'      => esc_html__( 'Failed to create PayPal plan', 'digicommerce' ),
-				'paypal_order_creation_failed'     => esc_html__( 'Failed to create PayPal order', 'digicommerce' ),
-				'checkout_form_not_found'          => esc_html__( 'Checkout form not found', 'digicommerce' ),
-				'invalid_order_total'              => esc_html__( 'Invalid order total', 'digicommerce' ),
-				'multiple_subscriptions_error'     => esc_html__( 'PayPal does not support multiple subscription products in one transaction.', 'digicommerce' ),
-				'mixed_cart_error'                 => esc_html__( 'PayPal subscriptions cannot be combined with one-time products. Please checkout subscription and one-time products separately.', 'digicommerce' ),
+				'paypal_failed'                    => esc_html__( 'The PayPal payment did not go through.', 'digicommerce' ),
+				'paypal_cancelled'                 => esc_html__( 'The payment was cancelled in PayPal.', 'digicommerce' ),
+				'paypal_processing_failed'         => esc_html__( 'PayPal could not process the payment.', 'digicommerce' ),
+				'paypal_subscription_creation_failed' => esc_html__( 'PayPal could not start the subscription.', 'digicommerce' ),
+				'paypal_plan_creation_failed'      => esc_html__( 'PayPal could not create the plan of this subscription.', 'digicommerce' ),
+				'paypal_order_creation_failed'     => esc_html__( 'PayPal could not create the order.', 'digicommerce' ),
+				'checkout_form_not_found'          => esc_html__( 'The checkout form is missing from this page.', 'digicommerce' ),
+				'invalid_order_total'              => esc_html__( 'The total of this order is not valid.', 'digicommerce' ),
+				'multiple_subscriptions_error'     => esc_html__( 'PayPal takes one subscription per payment. Buy each subscription on its own.', 'digicommerce' ),
+				'mixed_cart_error'                 => esc_html__( 'PayPal cannot pay a subscription and other products together. Buy them in two payments.', 'digicommerce' ),
 
 			);
 		}
@@ -973,6 +1006,51 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				$this->is_affiliate_page() ||
 				is_singular( 'digi_product' ) ||
 				is_singular( 'digi_order' );
+		}
+
+		/**
+		 * On the checkout, account, reset password, thank you and affiliate pages, the page's own heading replaces the
+		 * title the theme prints above the content. The digicommerce_hide_page_title filter keeps the theme's title.
+		 */
+		public function hide_theme_title() {
+			$pages = array_filter(
+				array_map(
+					'intval',
+					array(
+						$this->get_option( 'checkout_page_id' ),
+						$this->get_option( 'account_page_id' ),
+						$this->get_option( 'reset_password_page_id' ),
+						$this->get_option( 'payment_success_page_id' ),
+						$this->get_option( 'affiliate_account_page_id' ),
+					)
+				)
+			);
+			if ( ! $pages || ! is_page( $pages ) || ! apply_filters( 'digicommerce_hide_page_title', true ) ) {
+				return;
+			}
+			$page_id = (int) get_queried_object_id();
+
+			// Block themes: the title block of this page prints nothing, the same block elsewhere on the page stays.
+			add_filter(
+				'render_block_core/post-title',
+				static function ( $html, $block, $instance = null ) use ( $page_id ) {
+					return $instance && isset( $instance->context['postId'] ) && (int) $instance->context['postId'] === $page_id ? '' : $html;
+				},
+				10,
+				3
+			);
+
+			// Classic themes: the title printed in the loop of the page.
+			if ( ! wp_is_block_theme() ) {
+				add_filter(
+					'the_title',
+					static function ( $title, $post_id = 0 ) use ( $page_id ) {
+						return (int) $post_id === $page_id && in_the_loop() && is_main_query() ? '' : $title;
+					},
+					10,
+					2
+				);
+			}
 		}
 
 		/**
@@ -1412,12 +1490,46 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				}
 			}
 
+			// The pages of 1.4.0 read the accent and the ink of the shop from these two settings.
+			$accent = sanitize_hex_color( (string) $this->get_option( 'color_gold' ) );
+			if ( $accent && strtolower( $accent ) !== $default_colors['color_gold'] ) {
+				$css .= '--dc-shop-accent: ' . $accent . ';';
+				$css .= '--dc-shop-accent-hover: color-mix(in srgb, ' . $accent . ' 88%, #000);';
+				$css .= '--dc-shop-on-accent: ' . ( $this->is_dark_color( $accent ) ? '#fff' : '#111' ) . ';';
+			}
+			$ink = sanitize_hex_color( (string) $this->get_option( 'color_dark_blue' ) );
+			if ( $ink && strtolower( $ink ) !== strtolower( $default_colors['color_dark_blue'] ) ) {
+				$css .= '--dc-shop-ink: ' . $ink . ';';
+			}
+
 			if ( ! empty( $css ) ) {
 				// Register and enqueue
 				wp_register_style( 'digicommerce-theme-vars', false, array(), DIGICOMMERCE_VERSION );
 				wp_enqueue_style( 'digicommerce-theme-vars' );
 				wp_add_inline_style( 'digicommerce-theme-vars', ':root {' . esc_html( $css ) . '}' );
 			}
+		}
+
+		/**
+		 * Whether a colour is dark enough to need white text on it (relative luminance under 0.45).
+		 *
+		 * @param string $hex Colour like #ccb161.
+		 * @return bool
+		 */
+		public function is_dark_color( $hex ) {
+			$hex = ltrim( (string) $hex, '#' );
+			if ( 3 === strlen( $hex ) ) {
+				$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+			}
+			if ( 6 !== strlen( $hex ) ) {
+				return false;
+			}
+			$channel = static function ( $value ) {
+				$value = hexdec( $value ) / 255;
+				return $value <= 0.03928 ? $value / 12.92 : pow( ( $value + 0.055 ) / 1.055, 2.4 );
+			};
+			$luminance = 0.2126 * $channel( substr( $hex, 0, 2 ) ) + 0.7152 * $channel( substr( $hex, 2, 2 ) ) + 0.0722 * $channel( substr( $hex, 4, 2 ) );
+			return $luminance < 0.45;
 		}
 
 		/**

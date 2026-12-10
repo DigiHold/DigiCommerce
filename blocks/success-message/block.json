@@ -5,24 +5,21 @@
     "title": "Success Message",
     "category": "digicommerce",
     "description": "Display success message after order completion.",
-    "keywords": ["success", "message", "thank you", "order"],
+    "keywords": [
+        "success",
+        "message",
+        "thank you",
+        "order"
+    ],
     "textdomain": "digicommerce",
     "attributes": {
-        "style": {
-            "type": "object",
-            "default": {
-                "typography": {
-                    "textAlign": "center"
-                }
-            }
-        },
         "successTitle": {
             "type": "string",
-            "default": "Thank you for your purchase {name}!"
+            "default": ""
         },
         "successMessage": {
             "type": "string",
-            "default": "View the details of your order below."
+            "default": ""
         },
         "expiredTitle": {
             "type": "string",
@@ -30,7 +27,7 @@
         },
         "expiredMessage": {
             "type": "string",
-            "default": "Your session has expired. Please log in to view your orders."
+            "default": ""
         },
         "expiredButtonText": {
             "type": "string",
@@ -43,7 +40,10 @@
     },
     "supports": {
         "anchor": false,
-        "align": ["wide", "full"],
+        "align": [
+            "wide",
+            "full"
+        ],
         "spacing": {
             "margin": true,
             "padding": true

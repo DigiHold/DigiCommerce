@@ -33,49 +33,76 @@ class DigiCommerceDownload {
         
         // Make sure we have a file ID
         if (!fileId) {
-            this.handleDownloadError(button, {
-                code: 'no_file',
-                message: 'No file selected'
-            });
+            this.handleDownloadError(button, digicommerceVars.i18n.download_failed);
             return;
         }
-        
+
+        this.showStatus(button, '');
         this.updateButtonState(button, 'loading');
 
         try {
             // Get download URL
             const downloadUrl = await this.getDownloadUrl(fileId, orderId, token);
-            
-            // Create hidden iframe for download
-            this.initiateDownload(downloadUrl);
-            
-            // Reset button after delay
+
+            this.initiateDownload(downloadUrl, button);
+
+            // Reset button after delay, unless the shop refused the file meanwhile.
             setTimeout(() => {
-                this.updateButtonState(button, 'default');
+                if (!button.classList.contains('error')) this.updateButtonState(button, 'default');
             }, 2000);
-            
+
         } catch (error) {
-            console.error('Download error:', error);
-            this.handleDownloadError(button, {
-                code: 'unknown_error',
-                message: error.message || digicommerceVars.i18n.download_failed
-            });
+            this.handleDownloadError(button, error.message || digicommerceVars.i18n.download_failed);
         }
     }
 
-    initiateDownload(url) {
-        // Create hidden iframe for download
+    // The file loads in a hidden frame: a file is saved and the page stays, a page the shop answers with is a refusal, shown by the button.
+    initiateDownload(url, button) {
         const iframe = document.createElement('iframe');
-        iframe.style.display = 'none';
+        iframe.hidden = true;
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.tabIndex = -1;
+        const remove = () => iframe.remove();
+
+        iframe.addEventListener('load', () => {
+            let page = null;
+            try {
+                page = iframe.contentDocument;
+            } catch (e) {
+                page = null;
+            }
+            // A file stored elsewhere opens on another site, which this page cannot read: nothing to say then.
+            if (!page || 'about:blank' === page.location.href) return;
+            const reason = (page.querySelector('.wp-die-message') || page.body)?.textContent.replace(/\s+/g, ' ').trim() || '';
+            if (!reason) return;
+            this.handleDownloadError(button, reason.length > 300 ? digicommerceVars.i18n.download_failed : reason);
+            remove();
+        });
+
+        iframe.src = url;
         document.body.appendChild(iframe);
-        
-        // Use location change for iframe to trigger download
-        iframe.contentWindow.location.href = url;
-        
-        // Remove iframe after a delay
-        setTimeout(() => {
-            document.body.removeChild(iframe);
-        }, 5000);
+
+        // Some browsers fire no load for a saved file, so the frame goes once the download had time to start.
+        setTimeout(remove, 60000);
+    }
+
+    // The reason of a failed download, under the line of the file, read out by screen readers.
+    showStatus(button, text) {
+        const row = button.closest('li') || button.parentElement;
+        if (!row) return;
+        let status = row.querySelector('.dc-download-status');
+        if (!status) {
+            if (!text) return;
+            status = document.createElement('p');
+            status.className = 'dc-note is-error dc-download-status';
+            status.setAttribute('role', 'status');
+            row.appendChild(status);
+            // Filled once it is in the page, so screen readers announce it.
+            setTimeout(() => this.showStatus(button, text), 50);
+            return;
+        }
+        status.textContent = text;
+        status.hidden = !text;
     }
 
     async getDownloadUrl(fileId, orderId, token) {
@@ -93,23 +120,20 @@ class DigiCommerceDownload {
             method: 'POST',
             body: formData,
             credentials: 'include'
-        });
+        }).catch(() => null);
 
-        if (!response.ok) {
-            throw new Error(`Request failed: ${response.status}`);
-        }
+        // A lost or broken answer reads as the plain error.
+        const result = response?.ok ? await response.json().catch(() => null) : null;
 
-        const result = await response.json();
-        
-        if (!result.success) {
-            throw new Error(result.data?.message || 'Failed to generate download URL');
+        if (!result?.success || !result.data?.download_url) {
+            throw new Error(result?.data?.message || digicommerceVars.i18n.download_failed);
         }
 
         return result.data.download_url;
     }
 
     updateButtonState(button, state, customText = null) {
-        const textSpan = button.querySelector('.text');
+        const textSpan = button.querySelector('.text') || button;
         const originalText = button.dataset.originalText || textSpan.textContent;
         
         if (!button.dataset.originalText) {
@@ -120,27 +144,28 @@ class DigiCommerceDownload {
             case 'loading':
                 button.classList.add('loading');
                 button.classList.remove('error');
+                button.setAttribute('aria-busy', 'true');
                 textSpan.textContent = digicommerceVars.i18n.downloading;
                 break;
             case 'error':
                 button.classList.remove('loading');
+                button.removeAttribute('aria-busy');
                 button.classList.add('error');
                 textSpan.textContent = customText || digicommerceVars.i18n.download_failed;
                 break;
             default:
                 button.classList.remove('loading', 'error');
+                button.removeAttribute('aria-busy');
                 textSpan.textContent = button.dataset.originalText;
                 break;
         }
     }
 
-    handleDownloadError(button, error) {
-        this.updateButtonState(button, 'error', digicommerceVars.i18n.download_failed);
-        
-        if (window.DigiCommerceNotice) {
-            window.DigiCommerceNotice.error(error.message);
-        }
-        
+    // The button keeps its short label, marked as failed, and the reason shows under the line.
+    handleDownloadError(button, reason) {
+        this.updateButtonState(button, 'error', button.dataset.originalText);
+        this.showStatus(button, reason);
+
         setTimeout(() => {
             this.updateButtonState(button, 'default');
         }, 5000);

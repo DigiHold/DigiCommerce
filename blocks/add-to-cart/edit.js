@@ -17,13 +17,13 @@ const DigiCommerceAddToCartEdit = ({ attributes, setAttributes }) => {
         showVariationLabels
     } = attributes;
 
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc' });
 
-    // Mock variation data for preview
+    // Mock price options for the preview
     const mockVariations = [
-        { name: __('Tome 1', 'digicommerce'), price: '4', salePrice: '1', isDefault: true },
-        { name: __('Tome 2', 'digicommerce'), price: '199', salePrice: '98' },
-        { name: __('Tome 3', 'digicommerce'), price: '99' }
+        { name: __('Starter', 'digicommerce'), price: '$59.00', terms: __('1 site, renews every year', 'digicommerce') },
+        { name: __('Business', 'digicommerce'), price: '$99.00', terms: __('5 sites, 14 days free, then every year', 'digicommerce'), isDefault: true },
+        { name: __('Agency', 'digicommerce'), price: '$149.00', regular: '$199.00', terms: __('20 sites, renews every year', 'digicommerce') }
     ];
 
     return (
@@ -37,76 +37,50 @@ const DigiCommerceAddToCartEdit = ({ attributes, setAttributes }) => {
 					</div>
                     
                     <TextControl
-                        label={__('Button Text', 'digicommerce')}
+                        label={__('Button text', 'digicommerce')}
                         value={buttonText}
                         onChange={(value) => setAttributes({ buttonText: value })}
-                        placeholder={__('Purchase for $29.99', 'digicommerce')}
-                        help={__('Leave empty to use automatic text based on product price.', 'digicommerce')}
+                        placeholder={__('Add to cart', 'digicommerce')}
+                        help={__('Left empty, the button says what the chosen price does: add to cart, buy now or start the free trial.', 'digicommerce')}
                     />
 
                     <ToggleControl
-                        label={__('Show Variation Labels', 'digicommerce')}
+                        label={__('Show the title of the choices', 'digicommerce')}
                         checked={showVariationLabels}
                         onChange={(value) => setAttributes({ showVariationLabels: value })}
-                        help={__('Show "Select an option" label above variations.', 'digicommerce')}
+                        help={__('Choose a license, a plan or an option, above the prices. Screen readers read it either way.', 'digicommerce')}
                         __nextHasNoMarginBottom={true}
                     />
                 </PanelBody>
             </InspectorControls>
 
             <div {...blockProps}>
-                <form className="digicommerce-add-to-cart">
-                    <div className="variation-prices">
-                        {showVariationLabels && (
-                            <p className="variation-label">
-                                {__('Select an option', 'digicommerce')}
-                            </p>
-                        )}
-                        
-                        <div className="variations-container">
+                <form className="dc-buy-form digicommerce-add-to-cart">
+                    <fieldset className="dc-fieldset">
+                        <legend className={showVariationLabels ? 'dc-legend' : 'dc-legend dc-visually-hidden'}>
+                            {__('Choose a license', 'digicommerce')}
+                        </legend>
+                        <ul className="dc-choices">
                             {mockVariations.map((variation, index) => (
-                                <div key={index} className="variation-option">
-                                    <input 
-                                        type="radio" 
-                                        id={`variation-${index}`}
-                                        name="price_variation" 
-                                        defaultChecked={variation.isDefault}
-                                        disabled
-                                    />
-                                    <label htmlFor={`variation-${index}`} className="cursor-pointer default-transition">
-                                        <span className="variation-name">{variation.name}</span>
-                                        <span className="variation-pricing">
-                                            {variation.salePrice ? (
-                                                <>
-                                                    <span className="price-wrapper variation-sale-price">
-                                                        <span className="price-symbol">$</span>
-                                                        <span className="price">{variation.salePrice}</span>
-                                                    </span>
-                                                    <span className="price-wrapper variation-regular-price text-sm line-through">
-                                                        <span className="price-symbol">$</span>
-                                                        <span className="price">{variation.price}</span>
-                                                    </span>
-                                                </>
-                                            ) : (
-                                                <span className="price-wrapper variation-price">
-                                                    <span className="price-symbol">$</span>
-                                                    <span className="price">{variation.price}</span>
-                                                </span>
-                                            )}
+                                <li key={index}>
+                                    <label>
+                                        <input type="radio" name="price_variation" defaultChecked={variation.isDefault} tabIndex={-1} />
+                                        <span className="dc-line-name">{variation.name}</span>
+                                        <span className="dc-line-amount">
+                                            {variation.regular && <s>{variation.regular}</s>}
+                                            {variation.price}
                                         </span>
+                                        <span className="dc-choice-terms">{variation.terms}</span>
                                     </label>
-                                </div>
+                                </li>
                             ))}
-                        </div>
-                    </div>
-                    
-                    <button 
-                        type="button" 
-                        className="add-to-cart-button wp-element-button" 
-                        disabled
-                    >
-                        {buttonText || __('Select an option', 'digicommerce')}
+                        </ul>
+                    </fieldset>
+
+                    <button type="button" className="dc-button is-block" tabIndex={-1}>
+                        {buttonText || __('Start the free trial', 'digicommerce')}
                     </button>
+                    <p className="dc-buy-after">{__('Nothing to pay for 14 days, then $99.00 a year. Cancel any time from your account.', 'digicommerce')}</p>
                 </form>
             </div>
         </>

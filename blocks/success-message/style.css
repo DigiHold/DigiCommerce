@@ -1,28 +1,106 @@
 /**
- * DigiCommerce Success Message Block Styles
+ * Preview of the block in the editor. On the site, the shop styles of DigiCommerce draw it.
  */
 
-.wp-block-digicommerce-success-message {
+.editor-styles-wrapper .dc-editor-thanks {
+    display: grid;
+    gap: 12px;
+    color: #2b2b2b;
+    font-size: 16px;
+    line-height: 1.55;
+
+    h1,
+    h2 {
+        margin: 0;
+        color: #111;
+        letter-spacing: -0.015em;
+    }
+
+    h1 {
+        font-size: 34px;
+        line-height: 1.15;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.editor-styles-wrapper .dc-editor-details {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: start;
+
+    > div {
+        display: grid;
+        gap: 16px;
+    }
+}
+
+.editor-styles-wrapper .dc-editor-receipt {
+    padding-top: 18px;
+    border-top: 2px solid #111;
+}
+
+.editor-styles-wrapper .dc-editor-line {
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding-bottom: 1.5rem;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #e6e6e6;
 
-    .digicommerce-success-title {
-        font-size: 2rem;
-        font-weight: bold;
-        color: var(--dc-dark-blue);
-        margin: 0;
+    > div {
+        display: grid;
     }
 
-    .digicommerce-success-subtitle {
-        font-size: 1rem;
-        margin: 0;
+    &.is-total {
+        font-size: 18px;
     }
+}
 
-    @media (min-width: 640px) {
-        .digicommerce-success-title {
-            font-size: 2.4rem;
-        }
+.editor-styles-wrapper .dc-editor-muted {
+    color: #6b6b6b;
+    font-size: 14px;
+}
+
+.editor-styles-wrapper .dc-editor-button {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 20px;
+    background: #ccb161;
+    border-radius: 4px;
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+
+    &.is-quiet {
+        background: #fff;
+        border: 1px solid #cdcdcd;
+        font-weight: 600;
+    }
+}
+
+.editor-styles-wrapper .dc-editor-code {
+    padding: 11px 14px;
+    border: 1px solid #cdcdcd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.editor-styles-wrapper .dc-editor-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+
+    > div {
+        display: grid;
+        gap: 2px;
     }
 }

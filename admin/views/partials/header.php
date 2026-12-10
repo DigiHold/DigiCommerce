@@ -10,7 +10,13 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template included from a method: its variables are local.
 
 $current_page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only marks the current screen.
-$screens      = array(
+
+// A list of WordPress (products, programs...) sets $list_screen to its address and its name before the include.
+if ( ! empty( $list_screen['url'] ) ) {
+	$current_page = $list_screen['url'];
+}
+
+$screens = array(
 	'digicommerce-settings'      => __( 'Settings', 'digicommerce' ),
 	'digi-orders'                => __( 'Orders', 'digicommerce' ),
 	'digicommerce-reports'       => __( 'Reports', 'digicommerce' ),
@@ -32,7 +38,7 @@ $screens = apply_filters( 'digicommerce_header_screens', $screens );
 
 // A screen of DigiCommerce Pro not linked above shows as the current tab at the end.
 if ( '' !== $current_page && ! isset( $screens[ $current_page ] ) ) {
-	$screens[ $current_page ] = wp_strip_all_tags( get_admin_page_title() );
+	$screens[ $current_page ] = ! empty( $list_screen['label'] ) ? $list_screen['label'] : wp_strip_all_tags( get_admin_page_title() );
 }
 ?>
 
@@ -42,7 +48,7 @@ if ( '' !== $current_page && ! isset( $screens[ $current_page ] ) ) {
 	</div>
 	<nav class="digicommerce-header-nav" aria-label="<?php esc_attr_e( 'DigiCommerce screens', 'digicommerce' ); ?>">
 		<?php foreach ( $screens as $slug => $label ) : ?>
-			<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . $slug ) ); ?>" <?php echo $slug === $current_page ? 'class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+			<a href="<?php echo esc_url( admin_url( false !== strpos( $slug, '.php' ) ? $slug : 'admin.php?page=' . $slug ) ); ?>" <?php echo $slug === $current_page ? 'class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 		<?php endforeach; ?>
 	</nav>
 	<div class="digicommerce-header-help">
@@ -50,7 +56,9 @@ if ( '' !== $current_page && ! isset( $screens[ $current_page ] ) ) {
 		<a href="https://digihold.me/contact/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'digicommerce' ); ?></a>
 	</div>
 </header>
-<hr class="wp-header-end" />
+<?php if ( empty( $list_screen ) ) : // A list of WordPress prints its own end of header, after its title. ?>
+	<hr class="wp-header-end" />
+<?php endif; ?>
 <?php
 if ( class_exists( 'DigiCommerce_Pro_Updates' ) && ! DigiCommerce_Pro_Updates::instance()->has_pro_access() ) :
 	?>

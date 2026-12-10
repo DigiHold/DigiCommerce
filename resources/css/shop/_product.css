@@ -1,0 +1,717 @@
+/* Shop, product pages and their blocks: what the kit does not cover. */
+
+/* Generic pieces first; other pages reuse them. */
+
+.dc .dc-crumbs {
+    max-width: 1120px;
+    margin: 0 auto 28px;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    a {
+        color: var(--dc-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--dc-ink);
+            text-decoration: underline;
+        }
+    }
+}
+
+.dc-prose {
+    display: grid;
+    gap: 16px;
+    max-width: 640px;
+    color: var(--dc-text);
+    font-size: 17px;
+    line-height: 1.65;
+
+    > * {
+        margin: 0;
+    }
+
+    h2,
+    h3 {
+        margin-top: 12px;
+    }
+
+    ul,
+    ol {
+        padding-left: 1.3em;
+    }
+
+    img {
+        height: auto;
+        border-radius: var(--dc-radius);
+    }
+}
+
+.dc-visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.dc-help.is-alert {
+    color: var(--dc-alert);
+}
+
+.dc-button:disabled,
+.dc-button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* A price printed by format_price inside the new pages: plain text, the space of the spaced positions kept. */
+.dc .price-wrapper {
+    display: inline;
+    line-height: inherit;
+
+    .price-symbol {
+        font-size: inherit;
+    }
+
+    &.gap-1 > .price-symbol:first-child {
+        margin-right: 0.25em;
+    }
+
+    &.gap-1 > .price-symbol:last-child {
+        margin-left: 0.25em;
+    }
+}
+
+/* An amount the buyer types, the currency inside the field. */
+
+.dc-amount {
+    position: relative;
+
+    > span {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        color: var(--dc-muted);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    &.is-after > span {
+        right: 14px;
+        left: auto;
+    }
+}
+
+.dc-field .dc-amount input {
+    padding-left: calc(22px + var(--dc-symbol, 1ch));
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-field .dc-amount.is-after input {
+    padding-right: calc(22px + var(--dc-symbol, 1ch));
+    padding-left: 14px;
+}
+
+/* Product page: the images on the left, what to buy on the right, then the long description and the facts. */
+
+.dc-product,
+.dc-product-more,
+.dc-product-reviews,
+.dc .dc-shop,
+.dc .alignwide:is(.dc-product, .dc-product-more, .dc-shop) {
+    /* The wide alignment of a block theme stays at the width of the pages. */
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.dc-product {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: start;
+
+    /* A product without images keeps one column, as wide as the buy column. */
+    &.has-no-media,
+    &:not(:has(.dc-gallery)) {
+        grid-template-columns: minmax(0, 560px);
+    }
+}
+
+.dc .dc-product-title {
+    margin: 0;
+    color: var(--dc-ink);
+    font-size: clamp(28px, 2.6vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+}
+
+.dc-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+}
+
+.dc-gallery-frame {
+    display: block;
+    border-radius: var(--dc-radius);
+
+    &:focus-visible {
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 2px;
+    }
+
+    &[href] {
+        cursor: zoom-in;
+    }
+}
+
+.dc .dc-gallery-main {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--dc-line);
+    border-radius: var(--dc-radius);
+}
+
+.dc-gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        margin: 0;
+    }
+
+    button {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: none;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+        overflow: hidden;
+        cursor: pointer;
+
+        &[aria-current="true"] {
+            border-color: var(--dc-ink);
+            box-shadow: 0 0 0 1px var(--dc-ink);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--dc-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+}
+
+.dc-gallery.is-thumbs-top .dc-gallery-thumbs {
+    order: -1;
+}
+
+.dc-buy {
+    position: sticky;
+    top: 32px;
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+
+    > :empty {
+        display: none;
+    }
+}
+
+/* Blocks of a block theme come with the margins of the theme's layout: the gaps of the columns replace them. */
+.dc .dc-buy > *,
+.dc .dc-product > *,
+.dc .dc-product-more > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.dc-buy-head {
+    display: grid;
+    gap: 12px;
+}
+
+.dc .dc-buy-head > * {
+    margin: 0;
+}
+
+.dc-buy-lead {
+    color: var(--dc-text);
+    font-size: 17px;
+
+    p + p {
+        margin-top: 8px;
+    }
+}
+
+.dc-buy-form {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+}
+
+.dc-buy-after {
+    margin-top: -8px;
+    color: var(--dc-muted);
+    font-size: 15px;
+}
+
+.dc-share {
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    a {
+        margin-left: 6px;
+        color: var(--dc-text);
+    }
+}
+
+/* Facts of the features block without rules, or with every other line on the ground. */
+.dc-product-facts.is-plain .dc-facts {
+    dt,
+    dd {
+        border-bottom: 0;
+    }
+}
+
+.dc-product-facts.is-striped .dc-facts {
+    dt,
+    dd {
+        border-bottom: 0;
+    }
+
+    dt:nth-of-type(odd),
+    dd:nth-of-type(odd) {
+        background: var(--dc-ground);
+    }
+
+    dt {
+        padding-left: 12px;
+    }
+
+    dd {
+        padding-right: 12px;
+    }
+}
+
+/* Categories and tags on one line. */
+.dc-meta-inline {
+    margin: 0;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    dt {
+        display: inline;
+    }
+
+    dd {
+        display: inline;
+        margin: 0 20px 0 6px;
+        color: var(--dc-text);
+    }
+}
+
+.dc .dc-price-hero .dc-price-from {
+    margin: 0 6px 0 0;
+}
+
+.dc-product-more {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--dc-line);
+
+    /* The facts stay in the right column, under the buy column, the reviews of a block theme below both. */
+    > .dc-product-facts {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    > .dc-product-reviews {
+        grid-column: 1 / -1;
+        max-width: none;
+        margin: 0;
+    }
+
+    > .dc-product-reviews:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    /* A block theme prints the group even when no block inside has anything to show. */
+    &:not(:has(> *)) {
+        display: none;
+    }
+}
+
+.dc-product-more > .dc-section {
+    margin-top: 0;
+}
+
+.dc-product-reviews {
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--dc-line);
+}
+
+/* Shop: the categories on the left, the order on the right, then the products. */
+
+.dc-shop-bar {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 40px;
+
+    > * {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    /* The sort stays on the right even when no category is shown. */
+    > :only-child {
+        margin-left: auto;
+    }
+}
+
+.dc-filter {
+    min-width: 0;
+
+    ul {
+        display: flex;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+    }
+
+    a {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+        }
+
+        &[aria-current="true"],
+        &[aria-current="page"] {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--dc-ring);
+            outline-offset: 1px;
+        }
+    }
+
+    .dc-count {
+        color: var(--dc-muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+    }
+}
+
+/* The checkbox and list styles of the filters block. */
+.dc-filter-form {
+    display: grid;
+    gap: 24px;
+
+    .dc-fieldset + .dc-fieldset {
+        margin-top: 0;
+    }
+
+    .dc-check + .dc-check {
+        margin-top: 10px;
+    }
+
+    .dc-count {
+        color: var(--dc-muted);
+    }
+}
+
+.dc-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.dc-field.dc-sort {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    > label {
+        color: var(--dc-muted);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    select {
+        width: auto;
+        min-width: 220px;
+    }
+}
+
+/* A grid of products: the image, the name and its price on one line, one line about it. No card around it. */
+
+.dc-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--dc-columns, 3), minmax(0, 1fr));
+    gap: 48px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+        margin: 0;
+    }
+}
+
+.dc-tile {
+    display: grid;
+    gap: 16px;
+    color: inherit;
+    text-decoration: none;
+
+    img,
+    .dc-tile-blank {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+    }
+
+    /* Some themes print a height on post images (Twenty Twenty-One): the tile keeps its frame. */
+    img {
+        height: auto !important;
+    }
+
+    .dc-tile-blank {
+        display: block;
+        background: var(--dc-ground);
+    }
+
+    h2,
+    h3 {
+        margin: 0;
+        color: var(--dc-ink);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0;
+        line-height: 1.35;
+    }
+
+    &:hover h2,
+    &:hover h3 {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        border-radius: var(--dc-radius);
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 4px;
+    }
+}
+
+/* The name and the price share a line; a name too long for both lets the price go under it. */
+.dc-tile-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+
+    > h2,
+    > h3 {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+}
+
+.dc .dc-tile-price {
+    margin-left: auto;
+    color: var(--dc-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+
+    span {
+        color: var(--dc-muted);
+        font-weight: 400;
+    }
+
+    s {
+        margin-right: 4px;
+        color: var(--dc-muted);
+        font-weight: 400;
+    }
+}
+
+.dc-tile-line {
+    flex-basis: 100%;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-tile-button {
+    justify-self: start;
+}
+
+.dc-grid-empty {
+    color: var(--dc-muted);
+}
+
+.dc-pages {
+    margin-top: 56px;
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+    }
+
+    a,
+    span {
+        display: block;
+        min-width: 40px;
+        padding: 8px 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    a:hover {
+        background: var(--dc-ground);
+        color: var(--dc-ink);
+    }
+
+    .current {
+        background: var(--dc-ground);
+        color: var(--dc-ink);
+        font-weight: 700;
+    }
+}
+
+/* Tablet and phone. */
+
+@media (max-width: 960px) {
+    .dc-product,
+    .dc-product-more {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .dc-product-more > .dc-product-facts {
+        grid-row: auto;
+        grid-column: auto;
+    }
+
+    .dc-product-more > .dc-product-reviews {
+        order: 1;
+    }
+
+    .dc-buy {
+        position: static;
+    }
+
+    .dc-product-more,
+    .dc-product-reviews {
+        margin-top: 56px;
+    }
+
+    .dc-grid {
+        gap: 40px 24px;
+    }
+
+    .dc-grid:not(.is-cols-1) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dc-shop-bar {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 20px 0 32px;
+    }
+
+    /* The categories scroll sideways inside the page, whatever the side space of the theme. */
+    .dc-filter {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        ul {
+            width: max-content;
+        }
+    }
+
+    .dc-field.dc-sort select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 782px) {
+    .dc-gallery-thumbs {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dc-grid,
+    .dc-grid:not(.is-cols-1) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

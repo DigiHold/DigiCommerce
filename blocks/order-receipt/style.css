@@ -1,113 +1,106 @@
 /**
- * DigiCommerce Order Receipt Block Styles
+ * Preview of the block in the editor. On the site, the shop styles of DigiCommerce draw it.
  */
 
-.wp-block-digicommerce-order-receipt {
-    border: 1px solid #ddd;
-    border-radius: 0.375rem;
-    overflow: hidden;
-    background: #fff;
+.editor-styles-wrapper .dc-editor-thanks {
+    display: grid;
+    gap: 12px;
+    color: #2b2b2b;
+    font-size: 16px;
+    line-height: 1.55;
 
-    .digicommerce-receipt-header {
-        display: flex;
-        flex-direction: column;
-        gap: 3rem;
-        padding: 2rem;
-
-        &__content {
-            display: grid;
-            grid-template-columns: 1fr;
-            align-items: start;
-            justify-content: space-between;
-            gap: 1rem;
-
-            @media (min-width: 640px) {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        &__logo {
-            img {
-                max-width: 10rem;
-                height: auto;
-            }
-        }
-
-        &__invoice {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-            align-items: flex-end;
-
-            @media (max-width: 639px) {
-                align-items: flex-start;
-            }
-        }
-
-        &__order-id {
-            display: flex;
-            gap: 0.5rem;
-            font-size: 2rem;
-            line-height: normal;
-            font-weight: bold;
-            color: var(--dc-dark-blue);
-        }
-
-        &__order-date {
-            display: flex;
-            gap: 0.5rem;
-            font-size: 1rem;
-        }
+    h1,
+    h2 {
+        margin: 0;
+        color: #111;
+        letter-spacing: -0.015em;
     }
 
-    .digicommerce-receipt-info {
+    h1 {
+        font-size: 34px;
+        line-height: 1.15;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.editor-styles-wrapper .dc-editor-details {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: start;
+
+    > div {
         display: grid;
-        grid-template-columns: 1fr;
-        justify-content: space-between;
-        gap: 1rem;
+        gap: 16px;
+    }
+}
 
-        @media (min-width: 640px) {
-            grid-template-columns: repeat(2, 1fr);
-        }
+.editor-styles-wrapper .dc-editor-receipt {
+    padding-top: 18px;
+    border-top: 2px solid #111;
+}
 
-        &__business,
-        &__billing {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            font-size: 1rem;
-            line-height: 1.25;
-        }
+.editor-styles-wrapper .dc-editor-line {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #e6e6e6;
 
-        &__billing {
-            align-items: flex-end;
-            gap: 1rem;
-            text-align: right;
+    > div {
+        display: grid;
+    }
 
-            @media (max-width: 639px) {
-                align-items: flex-start;
-                text-align: left;
-            }
-        }
+    &.is-total {
+        font-size: 18px;
+    }
+}
 
-        &__business-name,
-        &__billing-company {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: var(--dc-dark-blue);
-        }
+.editor-styles-wrapper .dc-editor-muted {
+    color: #6b6b6b;
+    font-size: 14px;
+}
 
-        &__business-address,
-        &__billing-address {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
+.editor-styles-wrapper .dc-editor-button {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 20px;
+    background: #ccb161;
+    border-radius: 4px;
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
 
-        &__status {
-            display: flex;
-            gap: 0.5rem;
-            font-size: 1rem;
-        }
+    &.is-quiet {
+        background: #fff;
+        border: 1px solid #cdcdcd;
+        font-weight: 600;
+    }
+}
+
+.editor-styles-wrapper .dc-editor-code {
+    padding: 11px 14px;
+    border: 1px solid #cdcdcd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.editor-styles-wrapper .dc-editor-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+
+    > div {
+        display: grid;
+        gap: 2px;
     }
 }

@@ -1,52 +1,40 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
-<main
-    class="wp-block-group"
-    style="
-        padding-top: var(--wp--preset--spacing--60);
-        padding-bottom: var(--wp--preset--spacing--60);
-    "
->
-    <!-- wp:columns {"style":{"spacing":{"blockGap":{"top":"var:preset|spacing|50","left":"var:preset|spacing|50"}}}} -->
-    <div class="wp-block-columns">
-        <!-- wp:column {"width":"50%"} -->
-        <div class="wp-block-column" style="flex-basis: 50%">
-            <!-- wp:digicommerce/product-gallery /-->
-        </div>
-        <!-- /wp:column -->
+<!-- wp:group {"tagName":"main","className":"dc dc-product-page","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group dc dc-product-page" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--60)">
+    <!-- wp:digicommerce/product-meta {"layout":"crumbs","align":"wide"} /-->
 
-        <!-- wp:column {"width":"50%"} -->
-        <div class="wp-block-column" style="flex-basis: 50%">
-            <!-- wp:digicommerce/product-title {"tagName":"h1","style":{"spacing":{"margin":{"top":"0","bottom":"var:preset|spacing|30"}}}} /-->
+    <!-- wp:group {"align":"wide","className":"dc-product","layout":{"type":"default"}} -->
+    <div class="wp-block-group alignwide dc-product">
+        <!-- wp:digicommerce/product-gallery /-->
 
-            <!-- wp:digicommerce/product-price {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
+        <!-- wp:group {"className":"dc-buy","layout":{"type":"default"}} -->
+        <div class="wp-block-group dc-buy">
+            <!-- wp:group {"className":"dc-buy-head","layout":{"type":"default"}} -->
+            <div class="wp-block-group dc-buy-head">
+                <!-- wp:digicommerce/product-title /-->
 
-            <!-- wp:digicommerce/product-description {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
+                <!-- wp:digicommerce/product-description /-->
+            </div>
+            <!-- /wp:group -->
 
-            <!-- wp:digicommerce/product-features {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
+            <!-- wp:digicommerce/product-price /-->
 
-            <!-- wp:digicommerce/add-to-cart {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
+            <!-- wp:digicommerce/add-to-cart /-->
 
-            <!-- wp:digicommerce/product-meta {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
+            <!-- wp:digicommerce/product-meta /-->
 
             <!-- wp:digicommerce/product-share /-->
         </div>
-        <!-- /wp:column -->
+        <!-- /wp:group -->
     </div>
-    <!-- /wp:columns -->
+    <!-- /wp:group -->
 
-    <!-- wp:spacer {"height":"var:preset|spacing|60"} -->
-    <div
-        style="height: var(--wp--preset--spacing--60)"
-        aria-hidden="true"
-        class="wp-block-spacer"
-    ></div>
-    <!-- /wp:spacer -->
+    <!-- wp:group {"align":"wide","className":"dc-product-more","layout":{"type":"default"}} -->
+    <div class="wp-block-group alignwide dc-product-more">
+        <!-- wp:digicommerce/product-content {"showTitle":true} /-->
 
-    <!-- wp:group {"layout":{"type":"constrained"}} -->
-    <div class="wp-block-group">
-        <!-- wp:digicommerce/product-content {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|50"}}}} /-->
+        <!-- wp:digicommerce/product-features /-->
     </div>
     <!-- /wp:group -->
 </main>

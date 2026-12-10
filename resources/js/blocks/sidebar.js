@@ -24,10 +24,13 @@
 	const IconX = () => <Svg><path d="m4 4 8 8M12 4l-8 8" /></Svg>;
 	const IconNext = ({ className }) => <Svg className={className}><path d="m6 4 4 4-4 4" /></Svg>;
 	const IconBack = () => <Svg><path d="m10 4-4 4 4 4" /></Svg>;
-	const IconGrip = () => (
-		<svg className="digicommerce-grip" viewBox="0 0 14 14" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false">
-			<circle cx="5" cy="3" r="1.2" /><circle cx="9" cy="3" r="1.2" /><circle cx="5" cy="7" r="1.2" /><circle cx="9" cy="7" r="1.2" /><circle cx="5" cy="11" r="1.2" /><circle cx="9" cy="11" r="1.2" />
-		</svg>
+	// The grip of a row is a button: the mouse drags the row, the arrow keys move it.
+	const GripButton = (props) => (
+		<button type="button" className="digicommerce-grip" {...props}>
+			<svg viewBox="0 0 14 14" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false">
+				<circle cx="5" cy="3" r="1.2" /><circle cx="9" cy="3" r="1.2" /><circle cx="5" cy="7" r="1.2" /><circle cx="9" cy="7" r="1.2" /><circle cx="5" cy="11" r="1.2" /><circle cx="9" cy="11" r="1.2" />
+			</svg>
+		</button>
 	);
 
 	// Edited meta of the post, read at the moment of a change that ends after an upload or a request.
@@ -143,9 +146,14 @@
 	const priceTerms = (variation) => {
 		const parts = [];
 		if (vars.pro_active && variation.license_enabled) {
-			const sites = parseInt(variation.license_limit, 10) || 1;
-			/* translators: %d: number of sites a license key works on */
-			parts.push(sprintf(_n('%d site', '%d sites', sites, 'digicommerce'), sites));
+			// A limit of 0 lets a key work on any number of sites; a limit never saved is one site.
+			const sites = parseInt(variation.license_limit, 10);
+			if (0 === sites) {
+				parts.push(__('unlimited sites', 'digicommerce'));
+			} else {
+				/* translators: %d: number of sites a license key works on */
+				parts.push(sprintf(_n('%d site', '%d sites', sites || 1, 'digicommerce'), sites || 1));
+			}
 		}
 		if (vars.pro_active && variation.subscription_enabled) {
 			const trial = trialText(variation.subscription_free_trial);
@@ -209,11 +217,46 @@
 		return products;
 	};
 
-	// Drag to reorder: the row moves to the place of the row it is dropped on.
+	// Says a sentence to screen readers, in the polite live region of WordPress.
+	const speak = (text) => {
+		if (wp.a11y && wp.a11y.speak) {
+			wp.a11y.speak(text, 'polite');
+		}
+	};
+
+	// Drag to reorder: the row moves to the place of the row it is dropped on. On its grip, the arrow keys move the
+	// row one place, the focus stays on the grip of the moved row and the new position is read out.
 	const useDragList = (onMove) => {
 		const dragged = useRef(null);
 		const [dragging, setDragging] = useState(null);
 		const [over, setOver] = useState(null);
+		const listRef = useRef(null);
+		const focusAt = useRef(null);
+		useEffect(() => {
+			if (null === focusAt.current || !listRef.current) {
+				return;
+			}
+			const grip = listRef.current.querySelectorAll(':scope > li > .digicommerce-grip')[focusAt.current];
+			focusAt.current = null;
+			if (grip) {
+				grip.focus();
+			}
+		});
+		const gripProps = (index, count, name) => ({
+			/* translators: %s: name of a list entry */
+			'aria-label': sprintf(__('Move %s with the arrow keys', 'digicommerce'), name),
+			onKeyDown: (event) => {
+				const to = { ArrowUp: index - 1, ArrowDown: index + 1 }[event.key];
+				if (undefined === to || to < 0 || to >= count) {
+					return;
+				}
+				event.preventDefault();
+				focusAt.current = to;
+				onMove(index, to);
+				/* translators: 1: name of a list entry, 2: its new position, 3: number of entries */
+				speak(sprintf(__('%1$s moved to position %2$d of %3$d.', 'digicommerce'), name, to + 1, count));
+			},
+		});
 		const reset = () => {
 			dragged.current = null;
 			setDragging(null);
@@ -251,7 +294,7 @@
 			onDragEnd: reset,
 		} : {});
 		const rowClass = (index) => (dragging === index ? ' is-dragging' : '') + (over === index && dragging !== index && null !== dragging ? ' is-drop-target' : '');
-		return { rowProps, rowClass };
+		return { rowProps, rowClass, listRef, gripProps };
 	};
 
 	const toText = (value, zeroAsEmpty) => (
@@ -509,7 +552,7 @@
 		const [note, setNote] = useState(null);
 		const [editing, setEditing] = useState(null);
 		const [removing, setRemoving] = useState(null);
-		const { rowProps, rowClass } = useDragList((from, to) => commit((list) => moveItem(list, from, to)));
+		const { rowProps, rowClass, listRef, gripProps } = useDragList((from, to) => commit((list) => moveItem(list, from, to)));
 		const storage = vars.s3_enabled ? __('Amazon S3', 'digicommerce') : __('your server', 'digicommerce');
 
 		const upload = () => {
@@ -620,7 +663,7 @@
 		return (
 			<>
 				{files.length ? (
-					<ul className="digicommerce-rows">
+					<ul className="digicommerce-rows" ref={listRef}>
 						{files.map((file, index) => {
 							const version = latestVersion(file.versions);
 							/* translators: %s: version number */
@@ -628,7 +671,7 @@
 							const name = file.name || file.itemName || file.file;
 							return (
 								<li key={file.id ? `${file.id}-${index}` : index} className={'digicommerce-row' + rowClass(index)} {...rowProps(index, files.length > 1)}>
-									{files.length > 1 ? <IconGrip /> : null}
+									{files.length > 1 ? <GripButton {...gripProps(index, files.length, name)} /> : null}
 									<div className="digicommerce-row-main">
 										<button type="button" className="digicommerce-row-title" onClick={() => setEditing(index)}>{name}</button>
 										<div className="digicommerce-row-meta">{meta || file.file}</div>
@@ -938,20 +981,20 @@
 	const FeaturesList = ({ features, edit }) => {
 		const [open, setOpen] = useState(null);
 		const commit = (next) => edit({ digi_features: next });
-		const { rowProps, rowClass } = useDragList((from, to) => {
+		const { rowProps, rowClass, listRef, gripProps } = useDragList((from, to) => {
 			setOpen(null);
 			commit(moveItem(features, from, to));
 		});
 		return (
 			<div className="digicommerce-stack">
 				{features.length ? (
-					<ul className="digicommerce-rows">
+					<ul className="digicommerce-rows" ref={listRef}>
 						{features.map((feature, index) => {
 							const isOpen = open === index;
 							const label = feature.name || __('Unnamed feature', 'digicommerce');
 							return (
 								<li key={index} className={'digicommerce-row' + (isOpen ? ' is-open' : '') + rowClass(index)} {...rowProps(index, !isOpen && features.length > 1)}>
-									{!isOpen && features.length > 1 ? <IconGrip /> : null}
+									{!isOpen && features.length > 1 ? <GripButton {...gripProps(index, features.length, label)} /> : null}
 									<div className="digicommerce-row-main">
 										{isOpen ? (
 											<div className="digicommerce-entry">
@@ -1351,7 +1394,7 @@
 		const licenseOn = !!(vars.pro_active && vars.license_enabled);
 		const productLicensed = !!meta.digi_license_enabled || variations.some((variation) => variation.license_enabled);
 
-		const { rowProps, rowClass } = useDragList((from, to) => edit({ digi_price_variations: moveItem(variations, from, to) }));
+		const { rowProps, rowClass, listRef, gripProps } = useDragList((from, to) => edit({ digi_price_variations: moveItem(variations, from, to) }));
 
 		// Back from a price, the focus returns to its line.
 		useEffect(() => {
@@ -1496,18 +1539,19 @@
 									{'variations' === priceMode ? (
 										<>
 											{variations.length ? (
-												<ol className="digicommerce-prices">
+												<ol className="digicommerce-prices" ref={listRef}>
 													{variations.map((variation, index) => {
 														const sale = realSale(variation.price, variation.salePrice);
+														const priceName = variation.name || __('Unnamed price', 'digicommerce');
 														return (
 															<li key={index} className={'digicommerce-price' + rowClass(index)} {...rowProps(index, variations.length > 1)}>
+																{variations.length > 1 ? <GripButton {...gripProps(index, variations.length, priceName)} /> : null}
 																<button type="button" className="digicommerce-price-line" data-price-index={index} onClick={() => {
 																	setPricingNote(null);
 																	setPriceIndex(index);
 																}}>
-																	{variations.length > 1 ? <IconGrip /> : null}
 																	<span className="digicommerce-price-name">
-																		<span className="digicommerce-price-label">{variation.name || __('Unnamed price', 'digicommerce')}</span>
+																		<span className="digicommerce-price-label">{priceName}</span>
 																		{variation.isDefault ? ' ' : null}
 																		{variation.isDefault ? <span className="digicommerce-price-default">{__('Default', 'digicommerce')}</span> : null}
 																	</span>

@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-price",
-    "title": "Product Price",
+    "title": "Product price",
     "category": "digicommerce",
     "description": "Display the current product price with support for variations and sale prices.",
     "keywords": ["product", "price", "cost", "sale"],
@@ -11,19 +11,6 @@
         "showVariations": {
             "type": "boolean",
             "default": true
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "typography": {
-                    "fontSize": "var(--wp--preset--font-size--x-large)"
-                },
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--50)"
-                    }
-                }
-            }
         }
     },
     "usesContext": ["postId", "postType"],
@@ -69,5 +56,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

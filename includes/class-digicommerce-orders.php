@@ -49,6 +49,13 @@ class DigiCommerce_Orders {
 	private $table_billing;
 
 	/**
+	 * Version of the order tables, raised when a column is added.
+	 *
+	 * @var string
+	 */
+	const DB_VERSION = '1.4.0';
+
+	/**
 	 * Returns the singleton instance
 	 *
 	 * @return DigiCommerce_Orders
@@ -71,6 +78,9 @@ class DigiCommerce_Orders {
 		$this->table_notes   = $wpdb->prefix . 'digicommerce_order_notes';
 		$this->table_meta    = $wpdb->prefix . 'digicommerce_order_meta';
 		$this->table_billing = $wpdb->prefix . 'digicommerce_order_billing';
+
+		// A shop updated from an older version gets the new columns before any order is saved.
+		add_action( 'init', array( $this, 'maybe_update_tables' ), 1 );
 
 		// General
 		add_action( 'admin_menu', array( $this, 'add_menu_items' ) );
@@ -130,6 +140,7 @@ class DigiCommerce_Orders {
             product_id bigint(20) unsigned NOT NULL,
             name varchar(255) NOT NULL,
             variation_name varchar(255) DEFAULT NULL,
+            variation_id varchar(64) DEFAULT NULL,
             price decimal(10,2) NOT NULL,
             vat_amount decimal(10,2) NOT NULL,
             discount_amount decimal(10,2) DEFAULT 0.00,
@@ -191,6 +202,82 @@ class DigiCommerce_Orders {
 		dbDelta( $sql_notes );
 		dbDelta( $sql_meta );
 		dbDelta( $sql_billing );
+
+		// Marked as done only once the new column is there, so a change the database refused runs again on a later request.
+		if ( $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM {$this->table_items} LIKE %s", 'variation_id' ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			update_option( 'digicommerce_orders_db_version', self::DB_VERSION );
+		}
+	}
+
+	/**
+	 * Updates the order tables once after the plugin was updated, as an update does not run the activation.
+	 */
+	public function maybe_update_tables() {
+		if ( self::DB_VERSION !== get_option( 'digicommerce_orders_db_version' ) ) {
+			$this->install_tables();
+		}
+	}
+
+	/**
+	 * A value saved with an order, such as the order a renewal follows.
+	 *
+	 * @param int    $order_id Order ID.
+	 * @param string $key      Meta key.
+	 * @return string The value, or an empty string.
+	 */
+	public function get_order_meta( $order_id, $key ) {
+		global $wpdb;
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$this->table_meta} WHERE order_id = %d AND meta_key = %s ORDER BY id DESC LIMIT 1", (int) $order_id, (string) $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * One price of a product sold with several prices: found by its ID, then by its name for order lines saved before
+	 * the ID was kept with them. A renamed price keeps its ID, so its buyers keep their files and licenses.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $price_id   ID of the price, empty when unknown.
+	 * @param string $name       Name of the price.
+	 * @return array|null The price, or null when the product has no such price.
+	 */
+	public function find_price( $product_id, $price_id = '', $name = '' ) {
+		$prices = get_post_meta( (int) $product_id, 'digi_price_variations', true );
+		if ( ! is_array( $prices ) ) {
+			return null;
+		}
+		$prices = array_filter( $prices, 'is_array' );
+
+		if ( '' !== (string) $price_id ) {
+			foreach ( $prices as $price ) {
+				if ( isset( $price['id'] ) && (string) $price['id'] === (string) $price_id ) {
+					return $price;
+				}
+			}
+		}
+
+		$name = sanitize_text_field( (string) $name );
+		if ( '' !== $name ) {
+			foreach ( $prices as $price ) {
+				if ( isset( $price['name'] ) && sanitize_text_field( (string) $price['name'] ) === $name ) {
+					return $price;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The price an order line or a cart item was bought at, found by its ID first and by its name for older lines.
+	 *
+	 * @param array $item Order line or cart item, with product_id, variation_id and variation_name.
+	 * @return array|null The price, or null for a product with one price.
+	 */
+	public function item_price( $item ) {
+		$item = (array) $item;
+		if ( empty( $item['product_id'] ) || ( empty( $item['variation_id'] ) && ! isset( $item['variation_name'] ) ) ) {
+			return null;
+		}
+		return $this->find_price( (int) $item['product_id'], (string) ( $item['variation_id'] ?? '' ), (string) ( $item['variation_name'] ?? '' ) );
 	}
 
 	/**
@@ -339,13 +426,15 @@ class DigiCommerce_Orders {
 					$item_price = $item['price'];
 					$item_total = $item_price * ( 1 + $tax_rate );
 
-					$wpdb->insert( // phpcs:ignore
+					$item_saved = $wpdb->insert( // phpcs:ignore
 						$this->table_items,
 						array(
 							'order_id'                => $order_id,
 							'product_id'              => $item['product_id'],
 							'name'                    => $item['name'],
 							'variation_name'          => $item['variation_name'] ?? null,
+							// The ID finds the price again after the shop renames it.
+							'variation_id'            => isset( $item['variation_id'] ) && '' !== (string) $item['variation_id'] ? (string) $item['variation_id'] : null,
 							'price'                   => $item_price,
 							'vat_amount'              => $item_price * $tax_rate,
 							'discount_amount'         => $item_discount,
@@ -356,8 +445,12 @@ class DigiCommerce_Orders {
 							'subscription_signup_fee' => $item['subscription_signup_fee'] ?? 0.00,
 							'meta'                    => ! empty( $item['meta'] ) ? maybe_serialize( $item['meta'] ) : null,
 						),
-						array( '%d', '%d', '%s', '%s', '%f', '%f', '%f', '%f', '%d', '%s', '%s', '%f', '%s' )
+						array( '%d', '%d', '%s', '%s', '%s', '%f', '%f', '%f', '%f', '%d', '%s', '%s', '%f', '%s' )
 					);
+					// An order without its lines would give the buyer nothing: the whole order is undone instead.
+					if ( false === $item_saved ) {
+						throw new Exception( 'Failed to insert order item' );
+					}
 				}
 			}
 
@@ -368,9 +461,12 @@ class DigiCommerce_Orders {
 					$order_data['billing_details']
 				);
 
-				$wpdb->query( // phpcs:ignore
-					$wpdb->prepare( "INSERT INTO {$this->table_billing} (order_id, first_name, last_name, company, address, city, postcode, country, email, phone, vat_number)  VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE  first_name = VALUES(first_name), last_name = VALUES(last_name), company = VALUES(company), address = VALUES(address), city = VALUES(city), postcode = VALUES(postcode), country = VALUES(country), email = VALUES(email), phone = VALUES(phone), vat_number = VALUES(vat_number)", $billing_data['order_id'], $billing_data['first_name'], $billing_data['last_name'], $billing_data['company'], $billing_data['address'], $billing_data['city'], $billing_data['postcode'], $billing_data['country'], $billing_data['email'], $billing_data['phone'], $billing_data['vat_number'] ) // phpcs:ignore
+				$billing_saved = $wpdb->query( // phpcs:ignore
+					$wpdb->prepare( "INSERT INTO {$this->table_billing} (order_id, first_name, last_name, company, address, city, postcode, state, country, email, phone, vat_number)  VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON DUPLICATE KEY UPDATE  first_name = VALUES(first_name), last_name = VALUES(last_name), company = VALUES(company), address = VALUES(address), city = VALUES(city), postcode = VALUES(postcode), state = VALUES(state), country = VALUES(country), email = VALUES(email), phone = VALUES(phone), vat_number = VALUES(vat_number)", $billing_data['order_id'], $billing_data['first_name'], $billing_data['last_name'], $billing_data['company'], $billing_data['address'], $billing_data['city'], $billing_data['postcode'], $billing_data['state'] ?? '', $billing_data['country'], $billing_data['email'], $billing_data['phone'], $billing_data['vat_number'] ) // phpcs:ignore
 				);
+				if ( false === $billing_saved ) {
+					throw new Exception( 'Failed to insert order billing' );
+				}
 			}
 
 			// Meta saved with the order in one transaction, so a key that guards against a second order is never missing.
@@ -528,7 +624,8 @@ class DigiCommerce_Orders {
 		$offset  = $args['offset'] > 0 ? 'OFFSET ' . intval( $args['offset'] ) : '';
 
 		// Start building the query
-		$select = "SELECT o.id as order_id, o.*, b.id as billing_id, b.* FROM {$this->table_orders} o 
+		// The order's columns come after the billing ones, so id stays the order's own, with or without a billing row.
+		$select = "SELECT b.*, o.*, o.id AS order_id, b.id AS billing_id FROM {$this->table_orders} o
 				LEFT JOIN {$this->table_billing} b ON o.id = b.order_id";
 
 		// Handle status filtering
@@ -737,7 +834,31 @@ class DigiCommerce_Orders {
 		if ( isset( $_GET['action'] ) && 'edit' === $_GET['action'] && isset( $_GET['id'] ) ) { // phpcs:ignore
 			// Verify nonce when accessing the edit page
 			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'edit_order_' . intval( $_GET['id'] ) ) ) {
-				wp_die( esc_html__( 'Security check failed.', 'digicommerce' ) );
+				// A link from an email carries no token of this session: the admin's click on this button opens the order.
+				$open = wp_nonce_url(
+					add_query_arg(
+						array(
+							'page'   => 'digi-orders',
+							'action' => 'edit',
+							'id'     => intval( $_GET['id'] ),
+						),
+						admin_url( 'admin.php' )
+					),
+					'edit_order_' . intval( $_GET['id'] )
+				);
+				$linked = $this->get_order( intval( $_GET['id'] ) );
+				printf(
+					'<div class="wrap"><p><a class="button button-primary" href="%1$s">%2$s</a></p></div>',
+					esc_url( $open ),
+					esc_html(
+						sprintf(
+							/* translators: %s: order number */
+							__( 'Open order %s', 'digicommerce' ),
+							$linked ? $linked['order_number'] : intval( $_GET['id'] )
+						)
+					)
+				);
+				return;
 			}
 
 			// Render the Edit Order page
@@ -1518,12 +1639,9 @@ class DigiCommerce_Orders {
 		// Check if the country is in the EU
 		$is_eu = isset( $countries[ $country_code ]['eu'] ) ? $countries[ $country_code ]['eu'] : false;
 
-		// Return formatted address based on region
-		if ( $is_eu ) {
-			return "{$postal_code}, {$city}";
-		} else {
-			return "{$city}, {$postal_code}";
-		}
+		// Postal code first in the EU, city first elsewhere, and a part left empty leaves no comma behind.
+		$parts = $is_eu ? array( $postal_code, $city ) : array( $city, $postal_code );
+		return implode( ', ', array_filter( array_map( 'trim', array_map( 'strval', $parts ) ), 'strlen' ) );
 	}
 
 	/**

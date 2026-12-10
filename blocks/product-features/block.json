@@ -2,9 +2,9 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-features",
-    "title": "Product Features",
+    "title": "Product features",
     "category": "digicommerce",
-    "description": "Display the current product features in a table format.",
+    "description": "Display the current product features as a list of facts.",
     "keywords": ["product", "features", "table", "specifications"],
     "textdomain": "digicommerce",
     "attributes": {
@@ -22,17 +22,7 @@
         },
         "alternateRows": {
             "type": "boolean",
-            "default": true
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--50)"
-                    }
-                }
-            }
+            "default": false
         }
     },
     "usesContext": ["postId", "postType"],
@@ -75,9 +65,9 @@
         "attributes": {
             "showTitle": true,
             "showBorders": true,
-            "alternateRows": true
+            "alternateRows": false
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

@@ -2,23 +2,12 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-description",
-    "title": "Product Description",
+    "title": "Product description",
     "category": "digicommerce",
     "description": "Display the product short description.",
     "keywords": ["product", "description", "summary", "excerpt"],
     "textdomain": "digicommerce",
-    "attributes": {
-        "style": {
-            "type": "object",
-            "default": {
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--40)"
-                    }
-                }
-            }
-        }
-    },
+    "attributes": {},
     "usesContext": ["postId", "postType"],
     "supports": {
         "anchor": true,
@@ -59,5 +48,5 @@
     },
     "example": {},
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

@@ -13,8 +13,9 @@ const {
 const { __ } = wp.i18n;
 
 const LAYOUT_OPTIONS = [
-    { label: __('Stacked', 'digicommerce'), value: 'stacked' },
-    { label: __('Inline', 'digicommerce'), value: 'inline' }
+    { label: __('Facts, one per line', 'digicommerce'), value: 'stacked' },
+    { label: __('On one line', 'digicommerce'), value: 'inline' },
+    { label: __('Trail above the product', 'digicommerce'), value: 'crumbs' }
 ];
 
 const DigiCommerceProductMetaEdit = ({ attributes, setAttributes }) => {
@@ -22,63 +23,50 @@ const DigiCommerceProductMetaEdit = ({ attributes, setAttributes }) => {
 
     // WordPress automatically handles ALL styling including textAlign and fontSize via useBlockProps
     const blockProps = useBlockProps({
-        className: `digicommerce-meta-layout-${layout}`
+        className: `dc digicommerce-meta-layout-${layout}`
     });
 
+    // Fake data for editor preview
+    const fakeCategories = [__('Ebooks', 'digicommerce')];
+    const fakeTags = [__('Photography', 'digicommerce'), __('Beginners', 'digicommerce')];
+
+    const links = (names) => names.map((name, index) => (
+        <wp.element.Fragment key={index}>
+            <a href="#" onClick={(e) => e.preventDefault()}>{name}</a>
+            {index < names.length - 1 && separator}
+        </wp.element.Fragment>
+    ));
+
     const renderPreviewMeta = () => {
-        const elements = [];
-        
-        // Fake data for editor preview
-        const fakeCategories = [
-			__('Software', 'digicommerce'),
-			__('Digital Tools', 'digicommerce'),
-		];
-        const fakeTags = [
-			__('productivity', 'digicommerce'),
-			__('business', 'digicommerce'),
-			__('automation', 'digicommerce'),
-		];
-
-        if (showCategories && fakeCategories.length > 0) {
-            elements.push(
-                <div key="categories" className="digicommerce-meta-item digicommerce-meta-categories">
-                    <span className="digicommerce-meta-label">{__('Category:', 'digicommerce')}</span>
-                    <span className="digicommerce-meta-value">
-                        {fakeCategories.map((category, index) => (
-                            <span key={index}>
-                                <a href="#" className="digicommerce-meta-link" onClick={(e) => e.preventDefault()}>
-                                    {category}
-                                </a>
-                                {index < fakeCategories.length - 1 && separator}
-                            </span>
-                        ))}
-                    </span>
-                </div>
+        if (layout === 'crumbs') {
+            return (
+                <nav className="dc-crumbs" aria-label={__('Breadcrumb', 'digicommerce')}>
+                    <p><a href="#" onClick={(e) => e.preventDefault()}>{__('Shop', 'digicommerce')}</a> / <a href="#" onClick={(e) => e.preventDefault()}>{fakeCategories[0]}</a></p>
+                </nav>
             );
         }
-
-        if (showTags && fakeTags.length > 0) {
-            elements.push(
-                <div key="tags" className="digicommerce-meta-item digicommerce-meta-tags">
-                    <span className="digicommerce-meta-label">{__('Tags:', 'digicommerce')}</span>
-                    <span className="digicommerce-meta-value">
-                        {fakeTags.map((tag, index) => (
-                            <span key={index}>
-                                <a href="#" className="digicommerce-meta-link" onClick={(e) => e.preventDefault()}>
-                                    {tag}
-                                </a>
-                                {index < fakeTags.length - 1 && separator}
-                            </span>
-                        ))}
-                    </span>
-                </div>
+        if (!showCategories && !showTags) {
+            return (
+                <p className="dc-muted">
+                    {__('Turn on the categories or the tags in the settings of the block.', 'digicommerce')}
+                </p>
             );
         }
-
-        return elements.length > 0 ? elements : (
-            <p className="digicommerce-meta-placeholder">
-                {__('No meta information to display. Enable categories or tags in the settings.', 'digicommerce')}
-            </p>
+        return (
+            <dl className={layout === 'inline' ? 'dc-meta-inline' : 'dc-facts'}>
+                {showCategories && (
+                    <>
+                        <dt>{__('Category', 'digicommerce')}</dt>
+                        <dd>{links(fakeCategories)}</dd>
+                    </>
+                )}
+                {showTags && (
+                    <>
+                        <dt>{__('Tags', 'digicommerce')}</dt>
+                        <dd>{links(fakeTags)}</dd>
+                    </>
+                )}
+            </dl>
         );
     };
 
@@ -93,7 +81,7 @@ const DigiCommerceProductMetaEdit = ({ attributes, setAttributes }) => {
 					</div>
                     
                     <ToggleControl
-                        label={__('Show Categories', 'digicommerce')}
+                        label={__('Show the categories', 'digicommerce')}
                         checked={showCategories}
                         onChange={(value) => setAttributes({ showCategories: value })}
                         help={__('Display product categories.', 'digicommerce')}
@@ -101,7 +89,7 @@ const DigiCommerceProductMetaEdit = ({ attributes, setAttributes }) => {
                     />
 
                     <ToggleControl
-                        label={__('Show Tags', 'digicommerce')}
+                        label={__('Show the tags', 'digicommerce')}
                         checked={showTags}
                         onChange={(value) => setAttributes({ showTags: value })}
                         help={__('Display product tags.', 'digicommerce')}

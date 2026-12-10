@@ -233,13 +233,21 @@ Options -Indexes
 		$order_id    = isset( $_POST['order_id'] ) ? intval( $_POST['order_id'] ) : 0;
 		$order_token = isset( $_POST['order_token'] ) ? sanitize_text_field( $_POST['order_token'] ) : ''; // phpcs:ignore
 
+		// A link is made only for the buyer of the order: the token of the thank you page, or the account that bought it.
+		$orders  = DigiCommerce_Orders::instance();
+		$allowed = '' !== $order_token ? $orders->verify_order_token( $order_id, $order_token ) : ( is_user_logged_in() && $orders->verify_order_access( $order_id ) );
+		if ( ! $order_id || ! $allowed ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Log in with the account that bought this file to download it.', 'digicommerce' ) ) );
+			return;
+		}
+
 		// Generate fresh download URL with new token
 		$download_url = $this->generate_secure_download_url( $file_id, $order_id, false, $order_token );
 
 		if ( ! $download_url ) {
 			wp_send_json_error(
 				array(
-					'message' => esc_html__( 'Failed to generate download URL', 'digicommerce' ),
+					'message' => esc_html__( 'This file cannot be downloaded right now. Try again in a moment.', 'digicommerce' ),
 				)
 			);
 			return;
@@ -340,7 +348,7 @@ Options -Indexes
 			} elseif ( empty( $token_data['is_email'] ) ) {
 				// Regular account page context
 				if ( ! is_user_logged_in() || ! DigiCommerce_Orders::instance()->verify_order_access( $token_data['order_id'] ) ) {
-					wp_die( esc_html__( 'Please log in to download your files.', 'digicommerce' ) );
+					wp_die( esc_html__( 'Log in with the account that bought this file to download it.', 'digicommerce' ) );
 					return;
 				}
 			}
@@ -784,10 +792,10 @@ Options -Indexes
 		foreach ( (array) $order['items'] as $item ) {
 			$product_id = (int) $item['product_id'];
 			$allowed    = $ids( get_post_meta( $product_id, 'digi_files', true ) );
-			foreach ( (array) get_post_meta( $product_id, 'digi_price_variations', true ) as $variation ) {
-				if ( is_array( $variation ) && ( $variation['name'] ?? null ) === ( $item['variation_name'] ?? '' ) ) {
-					$allowed = array_merge( $allowed, $ids( $variation['files'] ?? array() ) );
-				}
+			// The price bought, by its ID so a renamed price keeps its files, by its name for older orders.
+			$variation = DigiCommerce_Orders::instance()->item_price( $item );
+			if ( $variation ) {
+				$allowed = array_merge( $allowed, $ids( $variation['files'] ?? array() ) );
 			}
 			foreach ( array_filter( (array) get_post_meta( $product_id, 'digi_bundle_products', true ) ) as $bundled ) {
 				$allowed = array_merge( $allowed, $ids( get_post_meta( (int) $bundled, 'digi_files', true ) ) );

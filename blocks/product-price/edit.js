@@ -14,46 +14,16 @@ const DigiCommerceProductPriceEdit = ({ attributes, setAttributes }) => {
     const { showVariations } = attributes;
 
     // WordPress automatically handles ALL styling including textAlign and fontSize via useBlockProps
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc' });
 
-    const renderPreviewPrice = () => {
-        if (showVariations) {
-            return (
-                <div className="digicommerce-product-price__container digicommerce-product-price__container--variations">
-                    <span className="digicommerce-product-price__from">{__('From:', 'digicommerce')}</span>
-                    <span className="digicommerce-product-price__sale">
-                        <span className="price-wrapper">
-                            <span className="price-symbol">$</span>
-                            <span className="price">39.99</span>
-                        </span>
-                    </span>
-                    <span className="digicommerce-product-price__regular">
-                        <span className="price-wrapper">
-                            <span className="price-symbol">$</span>
-                            <span className="price">49.99</span>
-                        </span>
-                    </span>
-                </div>
-            );
-        }
-
-        return (
-            <div className="digicommerce-product-price__container">
-                <span className="digicommerce-product-price__sale">
-                    <span className="price-wrapper">
-                        <span className="price-symbol">$</span>
-                        <span className="price">39.99</span>
-                    </span>
-                </span>
-                <span className="digicommerce-product-price__regular">
-                    <span className="price-wrapper">
-                        <span className="price-symbol">$</span>
-                        <span className="price">49.99</span>
-                    </span>
-                </span>
-            </div>
-        );
-    };
+    // Preview: the chosen option, or the lowest price after From.
+    const renderPreviewPrice = () => (
+        showVariations ? (
+            <p className="dc-price-hero">$99.00<small>{__('a year', 'digicommerce')}</small></p>
+        ) : (
+            <p className="dc-price-hero"><small className="dc-price-from">{__('From', 'digicommerce')}</small> $59.00<small>{__('a year', 'digicommerce')}</small></p>
+        )
+    );
 
     return (
         <>
@@ -66,10 +36,10 @@ const DigiCommerceProductPriceEdit = ({ attributes, setAttributes }) => {
 					</div>
 
                     <ToggleControl
-                        label={__('Show Variations', 'digicommerce')}
+                        label={__('Follow the chosen option', 'digicommerce')}
                         checked={showVariations}
                         onChange={(value) => setAttributes({ showVariations: value })}
-                        help={__('Display "From:" prefix for products with price variations.', 'digicommerce')}
+                        help={__('When off, a product with several prices shows its lowest price after From.', 'digicommerce')}
 						__nextHasNoMarginBottom={true}
                     />
                 </PanelBody>

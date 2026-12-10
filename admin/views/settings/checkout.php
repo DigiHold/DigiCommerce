@@ -91,4 +91,13 @@ $ui::text(
 	)
 );
 
+$ui::toggle(
+	array(
+		'key'         => 'empty_cart_hide_products',
+		'label'       => __( 'Hide the latest products', 'digicommerce' ),
+		'description' => __( 'Under its message, the empty cart shows the three latest products of the shop.', 'digicommerce' ),
+		'checked'     => ! empty( $options['empty_cart_hide_products'] ),
+	)
+);
+
 $ui::section_close();

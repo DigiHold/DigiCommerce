@@ -10,10 +10,10 @@ const {
 const { __ } = wp.i18n;
 
 const DigiCommerceProductDescriptionEdit = ({ attributes, setAttributes }) => {
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc dc-buy-lead' });
 
     // Fake data for editor preview
-    const fakeDescription = __('This is a premium digital product designed to help you achieve your goals. It includes comprehensive resources, detailed guides, and step-by-step instructions. Perfect for professionals and beginners alike, this product offers exceptional value and proven results.', 'digicommerce');
+    const fakeDescription = __('A PDF workbook to practice light and exposure with the camera you already own.', 'digicommerce');
 
     return (
         <>
@@ -28,7 +28,7 @@ const DigiCommerceProductDescriptionEdit = ({ attributes, setAttributes }) => {
             </InspectorControls>
 
             <div {...blockProps}>
-                <div dangerouslySetInnerHTML={{ __html: fakeDescription }} />
+                <p>{fakeDescription}</p>
             </div>
         </>
     );

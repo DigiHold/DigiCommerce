@@ -111,6 +111,7 @@ class DigiCommerce_Settings_Schema {
 				'empty_cart_text'        => $html,
 				'empty_cart_button_text' => $html,
 				'empty_cart_button_url'  => array( 'type' => 'url' ),
+				'empty_cart_hide_products' => $bool,
 			),
 			'emails'    => array(
 				'email_from_name'            => $text,

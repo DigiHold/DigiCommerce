@@ -4,67 +4,96 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/account/my-account.php
  *
- * @version 1.0.0
+ * @version 1.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
+global $wpdb;
+
+// Orders the nav shows a count for: the same statuses as the Orders section.
+$orders_count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->prepare(
+		"SELECT COUNT(*) FROM {$wpdb->prefix}digicommerce_orders WHERE user_id = %d AND status IN ('processing', 'completed', 'cancelled', 'refunded')",
+		$user->ID
+	)
+);
+
 $sections = apply_filters(
 	'digicommerce_account_sections',
 	array(
-		'profile'  => array(
-			'title' => esc_html__( 'My Profile', 'digicommerce' ),
-			'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>',
-		),
 		'orders'   => array(
 			'title' => esc_html__( 'Orders', 'digicommerce' ),
-			'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>',
+			'icon'  => '',
+			'count' => $orders_count,
+		),
+		'profile'  => array(
+			'title' => esc_html__( 'Profile', 'digicommerce' ),
+			'icon'  => '',
 		),
 		'security' => array(
 			'title' => esc_html__( 'Security', 'digicommerce' ),
-			'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>',
+			'icon'  => '',
 		),
 	)
 );
 
-$active_section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : 'profile'; // phpcs:ignore
+// The nav follows the order of a purchase: what was bought first, the account itself last; other sections sit before the profile.
+$nav_order = apply_filters( 'digicommerce_account_sections_order', array( 'orders', 'subscriptions', 'licenses', 'programs', 'bookings', 'payment_methods', 'profile', 'security' ) );
+$position  = array_flip( $nav_order );
+$keys      = array_keys( $sections );
+$fallback  = isset( $position['profile'] ) ? $position['profile'] - 0.5 : count( $nav_order );
+usort(
+	$keys,
+	function ( $a, $b ) use ( $position, $keys, $fallback ) {
+		$pa = isset( $position[ $a ] ) ? $position[ $a ] : $fallback;
+		$pb = isset( $position[ $b ] ) ? $position[ $b ] : $fallback;
+		if ( $pa === $pb ) {
+			return array_search( $a, $keys, true ) - array_search( $b, $keys, true );
+		}
+		return $pa < $pb ? -1 : 1;
+	}
+);
+$sections = array_merge( array_flip( $keys ), $sections );
+
+$active_section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : 'orders'; // phpcs:ignore
+
+// Who is signed in, above the nav.
+$who_name  = trim( ( $billing_info['first_name'] ?? '' ) . ' ' . ( $billing_info['last_name'] ?? '' ) );
+$who_name  = '' !== $who_name ? $who_name : $user->display_name;
+$who_email = ! empty( $billing_info['email'] ) ? $billing_info['email'] : $user->user_email;
 ?>
-<div class="digicommerce">
-	<div class="lg:grid lg:grid-cols-12 lg:gap-x-5">
-		<!-- Sidebar -->
-		<aside class="pb-6 sm:px-2 lg:py-0 lg:col-span-3">
-			<nav class="space-y-1">
-				<?php foreach ( $sections as $key => $section ) : ?>
-					<a href="<?php echo esc_url( add_query_arg( 'section', $key, get_permalink() ) ); ?>" 
-					class="<?php echo esc_attr( $active_section === $key ? 'bg-light-blue-bg text-dark-blue' : 'text-gray-800 hover:text-dark-blue hover:bg-light-blue-bg' ); ?> group rounded-md px-3 py-2 flex items-center text-sm font-medium transition-colors">
-						<?php echo wp_kses( $section['icon'], DigiCommerce()->allowed_svg_el() ); ?>
-						<span class="truncate ltr:ml-3 rtl:mr-3"><?php echo esc_html( $section['title'] ); ?></span>
-					</a>
-				<?php endforeach; ?>
-
-				<div class="border-t border-solid border-gray-200 my-4"></div>
-				
-				<a href="<?php echo esc_url( wp_logout_url( home_url() ) ); ?>" 
-				class="text-gray-800 hover:text-red-600 hover:bg-red-50 group rounded-md px-3 py-2 flex items-center text-sm font-medium transition-colors">
-					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-					</svg>
-					<span class="ltr:ml-3 rtl:mr-3"><?php esc_html_e( 'Logout', 'digicommerce' ); ?></span>
-				</a>
+<div class="dc alignwide">
+	<div class="dc-account">
+		<div class="dc-account-side">
+			<p class="dc-account-who"><?php echo esc_html( $who_name ); ?><br><?php echo esc_html( $who_email ); ?></p>
+			<nav class="dc-account-nav" aria-label="<?php esc_attr_e( 'Account', 'digicommerce' ); ?>">
+				<ul>
+					<?php foreach ( $sections as $key => $section ) : ?>
+						<li>
+							<a href="<?php echo esc_url( add_query_arg( 'section', $key, get_permalink() ) ); ?>"<?php echo $active_section === $key ? ' aria-current="page"' : ''; ?>>
+								<?php echo esc_html( $section['title'] ); ?>
+								<?php if ( ! empty( $section['count'] ) ) : ?>
+									<span class="dc-count"><?php echo esc_html( number_format_i18n( (int) $section['count'] ) ); ?></span>
+								<?php endif; ?>
+							</a>
+						</li>
+					<?php endforeach; ?>
+					<li class="dc-account-out"><a href="<?php echo esc_url( wp_logout_url( home_url() ) ); ?>"><?php esc_html_e( 'Log out', 'digicommerce' ); ?></a></li>
+				</ul>
 			</nav>
-		</aside>
+		</div>
 
-		<!-- Main content -->
-		<div class="sm:px-6 lg:px-0 lg:col-span-9">
+		<div class="dc-account-main">
 			<?php
-			// Check for view-order parameter when in orders section
+			// An order opens on its own page; an order of someone else shows the list.
 			if ( 'orders' === $active_section && isset( $_GET['view-order'] ) ) { // phpcs:ignore
 				$order_id = absint( $_GET['view-order'] ); // phpcs:ignore
 				if ( $order_id && DigiCommerce_Orders::instance()->verify_order_access( $order_id ) ) {
 					DigiCommerce()->get_template(
 						'account/sections/view-order.php',
 						array(
-							'order_data' => DigiCommerce_Orders::instance()->get_order( $order_id ),
+							'order_data'   => DigiCommerce_Orders::instance()->get_order( $order_id ),
 							'billing_info' => $billing_info,
 						)
 					);
@@ -77,7 +106,6 @@ $active_section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) :
 					);
 				}
 			} else {
-				// Handle other sections as before
 				switch ( $active_section ) {
 					case 'profile':
 						DigiCommerce()->get_template(

@@ -1,0 +1,1042 @@
+/* Checkout (both styles), empty cart, thank you page and their blocks: what the kit does not cover. */
+
+/* Checkout: the form on the left, the order on the right; on phones the order folds above the form. */
+
+.dc.digicommerce-checkout,
+.dc.dc-thanks-page,
+.dc.dc-thanks,
+.dc.wp-block-digicommerce-order-receipt {
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.dc-checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-checkout-head {
+    max-width: 1120px;
+    margin: 0 auto 36px;
+
+    p {
+        margin-top: 8px;
+        color: var(--dc-muted);
+    }
+}
+
+.dc-checkout-main {
+    min-width: 0;
+}
+
+.dc-checkout-form {
+    margin: 0;
+}
+
+.dc .dc-checkout-message,
+.dc #checkout-message {
+    margin-bottom: 28px;
+}
+
+.dc-express-label {
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+/* Stripe draws the express buttons in its own frame; the box only keeps their height. */
+.dc #express-checkout-element {
+    min-height: 48px;
+}
+
+/* While Stripe loads the buttons, the box keeps its width and takes no room. */
+.dc [data-dc-express].is-loading,
+.dc #express-checkout-element.is-loading {
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.dc-methods {
+    /* Payment methods are ruled lines, like the price choices. */
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    > li + li {
+        border-top: 1px solid var(--dc-line);
+    }
+
+    > li > label {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        margin: 0;
+        padding: 16px 0;
+        color: var(--dc-ink);
+        font-weight: 600;
+        cursor: pointer;
+
+        input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--dc-ink);
+        }
+    }
+}
+
+.dc-cards {
+    color: var(--dc-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* The fields of the chosen method sit under the list, indented like the method names. */
+.dc .dc-method-body {
+    padding: 18px 0 0;
+}
+
+.dc .dc-methods + .dc-method-body {
+    padding-top: 22px;
+}
+
+.dc-pay {
+    display: grid;
+    gap: 14px;
+}
+
+.dc-terms {
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    p {
+        margin: 0;
+    }
+
+    p + p,
+    p + span {
+        margin-top: 6px;
+    }
+
+    a {
+        color: var(--dc-ink);
+    }
+}
+
+.dc-pay-sum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+    color: var(--dc-text);
+
+    strong,
+    strong * {
+        color: var(--dc-ink);
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+}
+
+.dc-paypal-buttons {
+    min-height: 48px;
+}
+
+.dc-checkout-side {
+    position: sticky;
+    top: 32px;
+}
+
+/* Below the admin bar of WordPress. */
+.admin-bar .dc-checkout-side,
+.admin-bar .dc-thanks-side {
+    top: 64px;
+}
+
+/* On phones the receipt folds above the form, behind its total. */
+.dc-order-toggle {
+    display: none;
+}
+
+.dc-coupon {
+    margin-top: 16px;
+}
+
+.dc-coupon-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* Fields side by side keep their own height when the help of one runs longer. */
+.digicommerce-checkout .dc-fields {
+    align-items: start;
+}
+
+/* A line of the checkout without an image. */
+.dc-line-text {
+    min-width: 0;
+}
+
+.dc-line-remove {
+    margin-top: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dc-muted);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--dc-ink);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.dc-lines .dc-line-thumb {
+    align-items: start;
+}
+
+/* A line being removed fades until the summary is drawn again. */
+.dc .cart-item.is-removing {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* Secondary actions read quieter than the labels: muted, underlined on hover only. */
+.dc-quiet-link,
+.dc a.dc-quiet-link {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dc-muted);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--dc-ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 2px;
+    }
+}
+
+.dc .dc-link-button:focus-visible,
+.dc .dc-line-remove:focus-visible,
+.dc .dc-till-remove:focus-visible,
+.dc .dc-order-toggle:focus-visible {
+    outline: 3px solid var(--dc-ring);
+    outline-offset: 2px;
+}
+
+/* A field flagged by the checks of the form. */
+.dc .dc-field [aria-invalid="true"] {
+    border-color: var(--dc-alert);
+}
+
+.dc .dc-label {
+    color: var(--dc-ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Log in from the checkout. */
+
+.dc .dc-login-line {
+    margin-bottom: 28px;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-login {
+    display: grid;
+    gap: 18px;
+    margin: 0 0 36px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--dc-line);
+
+    .dc-button-secondary {
+        justify-self: start;
+    }
+}
+
+/* The country list of Choices, drawn like the other fields. */
+
+.dc .choices {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+
+    &:focus {
+        outline: 0;
+    }
+
+    &.is-open {
+        overflow: visible;
+    }
+
+    &[data-type*="select-one"] {
+        cursor: pointer;
+
+        &::after {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            width: 16px;
+            height: 16px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2367647c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / 16px no-repeat;
+            content: "";
+            pointer-events: none;
+            transform: translateY(-50%);
+        }
+
+        &.is-open::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+    }
+
+    .choices__inner {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 48px;
+        padding: 0 40px 0 14px;
+        background: var(--dc-panel);
+        border: 1px solid var(--dc-line-strong);
+        border-radius: var(--dc-radius);
+        color: var(--dc-ink);
+        font-size: 16px;
+    }
+
+    &.is-focused .choices__inner,
+    &.is-open .choices__inner {
+        border-color: var(--dc-ink);
+        box-shadow: 0 0 0 3px var(--dc-ring);
+    }
+
+    .choices__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .choices__list--single {
+        width: 100%;
+        padding: 0;
+    }
+
+    .choices__item {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .choices__placeholder {
+        color: var(--dc-muted);
+        font-weight: 400;
+        opacity: 1;
+    }
+
+    .choices__list--dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        z-index: 10;
+        display: none;
+        margin-top: 6px;
+        overflow: hidden;
+        background: var(--dc-panel);
+        border: 1px solid var(--dc-line-strong);
+        border-radius: var(--dc-radius);
+        box-shadow: 0 12px 32px rgba(17, 17, 17, 0.12);
+
+        &.is-active {
+            display: block;
+        }
+
+        .choices__list {
+            max-height: 300px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .choices__item {
+            padding: 10px 14px;
+            color: var(--dc-text);
+            font-size: 15px;
+
+            &.is-highlighted {
+                background: var(--dc-ground);
+                color: var(--dc-ink);
+            }
+
+            &.is-selected {
+                font-weight: 600;
+            }
+        }
+    }
+
+    &.is-flipped .choices__list--dropdown {
+        top: auto;
+        bottom: 100%;
+        margin-top: 0;
+        margin-bottom: 6px;
+    }
+
+    .choices__input--cloned,
+    input.choices__input {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 14px;
+        background: var(--dc-panel);
+        border: 0;
+        border-bottom: 1px solid var(--dc-line);
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--dc-ink);
+        font: inherit;
+        font-size: 16px;
+        outline: 0;
+    }
+
+    .choices__item--disabled {
+        color: var(--dc-muted);
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+}
+
+/* A panel over a dimmed page (the terms of the checkout, the side cart of DigiCommerce Pro). The page stays still. */
+
+html.dc-locked,
+html.dc-locked body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.dc-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: color-mix(in srgb, var(--dc-ink) 40%, transparent);
+}
+
+.dc.dc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+/* Inside the dialog the scrim stays under the panel, so the panel takes the clicks. */
+.dc-modal > .dc-scrim {
+    position: absolute;
+    z-index: 0;
+}
+
+.dc-modal-box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: calc(100vh - 32px);
+    background: var(--dc-panel);
+    border-radius: var(--dc-radius);
+
+    &:focus {
+        outline: 0;
+    }
+}
+
+.dc-modal-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--dc-line);
+}
+
+.dc-modal-body {
+    display: grid;
+    gap: 14px;
+    padding: 20px 24px;
+    overflow-y: auto;
+    color: var(--dc-text);
+    font-size: 15px;
+    line-height: 1.65;
+
+    > * {
+        margin: 0;
+    }
+}
+
+.dc-modal-foot {
+    padding: 4px 24px 24px;
+}
+
+/* While the payment runs: the page dims under one line of status. */
+
+.dc.dc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: color-mix(in srgb, var(--dc-ink) 40%, transparent);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.dc-overlay-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 20px 24px;
+    background: var(--dc-panel);
+    border-radius: var(--dc-radius);
+    color: var(--dc-ink);
+    font-weight: 600;
+}
+
+.dc-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--dc-line-strong);
+    border-top-color: var(--dc-ink);
+    border-radius: 50%;
+    animation: dc-spin 0.8s linear infinite;
+}
+
+@keyframes dc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dc-spinner {
+        animation-duration: 2.4s;
+    }
+}
+
+/* The minimal checkout: one narrow sheet, like a till receipt. The amount first, then the lines, then the few
+   fields and the card. */
+
+.dc.dc-checkout-minimal {
+    max-width: 480px;
+}
+
+.dc-till {
+    display: grid;
+    gap: 24px;
+    max-width: 480px;
+    margin: 8px auto 0;
+    padding-top: 28px;
+    border-top: 2px solid var(--dc-ink);
+}
+
+.dc-till-head {
+    display: grid;
+    gap: 8px;
+}
+
+.dc-till-shop {
+    color: var(--dc-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dc-till-next {
+    color: var(--dc-text);
+    font-size: 15px;
+
+    strong {
+        color: var(--dc-ink);
+    }
+}
+
+.dc #dc-summary {
+    min-width: 0;
+}
+
+.dc-till #dc-summary {
+    display: grid;
+    gap: 24px;
+}
+
+.dc-till-lines {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line);
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+
+    .dc-line-meta {
+        grid-column: 1;
+    }
+}
+
+.dc-till-remove {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: end;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dc-muted);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--dc-ink);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.dc-till .dc-till-totals {
+    margin-top: -24px;
+    padding-top: 18px;
+    border-top: 0;
+
+    dd.is-total {
+        font-size: 20px;
+    }
+}
+
+.dc-till-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: baseline;
+    margin-top: -8px;
+
+    > .dc-coupon {
+        display: contents;
+    }
+
+    .dc-coupon-form,
+    .dc-coupon-applied,
+    #coupon-message {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    .dc-coupon-row {
+        margin-top: 0;
+    }
+}
+
+.dc-till .dc-login {
+    margin: 0;
+    padding-bottom: 24px;
+}
+
+.dc-till .dc-checkout-message,
+.dc-till #checkout-message {
+    margin: 0;
+}
+
+.dc-till-pay {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+}
+
+.dc-till-form {
+    display: grid;
+    gap: 16px;
+
+    > p {
+        margin: 0;
+    }
+
+    .dc-label {
+        margin-bottom: 6px;
+    }
+}
+
+/* Mailing list choices and other additions of plugins keep to the width of the form. */
+.dc-checkout-extra > *,
+.dc-till-form > label {
+    max-width: 100%;
+}
+
+/* Empty cart. */
+
+.dc-empty {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-empty-message {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    max-width: 560px;
+
+    > p:not(.dc-small) {
+        font-size: 17px;
+    }
+
+    .dc-button {
+        margin-top: 8px;
+    }
+
+    .dc-small {
+        margin-top: 4px;
+    }
+}
+
+.dc-empty-more {
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--dc-line);
+}
+
+/* Thank you page: the files first, the receipt on the side, the billing under the files. */
+
+.dc-thanks {
+    display: grid;
+    grid-template-areas:
+        "files side"
+        "billing side";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+/* The details block alone, without the invoice block beside it. */
+.dc-thanks.dc-thanks-details {
+    grid-template-areas: "files side";
+    grid-template-rows: auto;
+}
+
+/* The details block alone, for an order without files: the receipt takes the place of the files. */
+.dc-thanks.dc-thanks-details:not(:has(.dc-thanks-files > *)) {
+    grid-template-areas: "side";
+    grid-template-columns: minmax(0, 560px);
+
+    .dc-thanks-files {
+        display: none;
+    }
+}
+
+/* Blocks inside the layout of the thank you page lend their parts to its grid. */
+.dc-thanks > .dc-thanks-details,
+.dc-thanks > .wp-block-digicommerce-order-receipt {
+    display: contents;
+}
+
+.dc-thanks-files {
+    display: grid;
+    grid-area: files;
+    gap: 44px;
+    min-width: 0;
+}
+
+.dc-thanks-files > .dc-section ~ .dc-section {
+    margin-top: 0;
+}
+
+.dc-thanks-side {
+    position: sticky;
+    top: 32px;
+    display: grid;
+    grid-area: side;
+    gap: 32px;
+    min-width: 0;
+}
+
+.dc-thanks-billing {
+    grid-area: billing;
+    min-width: 0;
+}
+
+.dc-receipt-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+
+    .dc-receipt & h2,
+    h2 {
+        margin: 0;
+    }
+}
+
+.dc-file-list {
+    li {
+        align-items: center;
+    }
+}
+
+.dc-file-get {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    .dc-field select {
+        min-width: 150px;
+        min-height: 44px;
+        font-size: 15px;
+    }
+}
+
+/* A download in progress or failed, as the download script marks it. */
+.dc .download-item.loading {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.dc .download-item.error {
+    border-color: var(--dc-alert);
+    color: var(--dc-alert);
+}
+
+/* The reason a download was refused, across the line of its file. */
+.dc-lines li > .dc-download-status {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+}
+
+/* The download instructions of a product, under its files. */
+.dc-instructions {
+    display: grid;
+    gap: 8px;
+    padding: 0 0 14px;
+
+    .dc-lines & {
+        grid-column: 1 / -1;
+    }
+
+    h3 {
+        font-size: 15px;
+    }
+
+    p {
+        margin: 0;
+        color: var(--dc-text);
+        font-size: 15px;
+    }
+
+    p + p {
+        margin-top: 8px;
+    }
+}
+
+.dc-thanks-files .dc-lines li.dc-instructions-line {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.dc-bundle-name {
+    padding-top: 6px;
+    color: var(--dc-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dc-license {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    justify-items: start;
+
+    .dc-copy {
+        justify-self: stretch;
+    }
+}
+
+.dc-license + .dc-license {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--dc-line);
+}
+
+.dc-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+
+    h3 {
+        margin-bottom: 6px;
+        color: var(--dc-muted);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+
+    address {
+        color: var(--dc-ink);
+        font-style: normal;
+        line-height: 1.65;
+    }
+}
+
+.dc-invoice-logo {
+    max-width: 160px;
+    max-height: 56px;
+    object-fit: contain;
+}
+
+/* The invoice as it goes into the PDF: a white sheet the width of a page. */
+.dc-invoice-sheet {
+    display: grid;
+    gap: 36px;
+    width: 794px;
+    padding: 56px;
+    background: #fff;
+
+    .dc-receipt {
+        padding: 20px 0 0;
+    }
+}
+
+.dc-invoice-foot {
+    padding-top: 16px;
+    border-top: 1px solid var(--dc-line);
+    color: var(--dc-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.dc-expired {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    max-width: 560px;
+    margin: 0 auto;
+
+    .dc-button {
+        margin-top: 8px;
+    }
+}
+
+/* Tablet and phone. */
+
+@media (max-width: 960px) {
+    .dc-checkout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .dc-checkout-side {
+        position: static;
+        order: -1;
+    }
+
+    .dc-order-toggle {
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        width: 100%;
+        padding: 16px 0;
+        background: none;
+        border: 0;
+        border-top: 2px solid var(--dc-ink);
+        border-bottom: 1px solid var(--dc-line);
+        border-radius: 0;
+        color: var(--dc-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .dc-checkout-side:not(.is-open) .dc-receipt {
+        display: none;
+    }
+
+    .dc-checkout-side.is-open .dc-receipt {
+        border-top: 0;
+    }
+
+    .dc-thanks,
+    .dc-thanks.dc-thanks-details {
+        grid-template-areas:
+            "files"
+            "side"
+            "billing";
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 44px;
+    }
+
+    .dc-thanks-side {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .dc-file-list li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .dc-file-get .dc-field {
+        flex: 1;
+    }
+
+    .dc-parties {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

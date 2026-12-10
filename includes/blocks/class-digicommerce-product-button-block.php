@@ -41,22 +41,22 @@ class DigiCommerce_Product_Button_Block {
 		if ( ! is_string( $value ) ) {
 			return $value;
 		}
-		
+
 		// Convert var:preset|spacing|40 to var(--wp--preset--spacing--40)
 		// Pattern: var:category|subcategory|value
-		$value = preg_replace( 
-			'/var:preset\|([^|]+)\|(.+)/', 
-			'var(--wp--preset--$1--$2)', 
-			$value 
+		$value = preg_replace(
+			'/var:preset\|([^|]+)\|(.+)/',
+			'var(--wp--preset--$1--$2)',
+			$value
 		);
-		
+
 		// Also handle custom values like var:custom|value
-		$value = preg_replace( 
-			'/var:([^|]+)\|(.+)/', 
-			'var(--wp--$1--$2)', 
-			$value 
+		$value = preg_replace(
+			'/var:([^|]+)\|(.+)/',
+			'var(--wp--$1--$2)',
+			$value
 		);
-		
+
 		return $value;
 	}
 
@@ -71,7 +71,7 @@ class DigiCommerce_Product_Button_Block {
 	public static function render_block( $attributes, $content, $block ) {
 		// Get attributes with defaults
 		$product_id   = isset( $attributes['productId'] ) ? absint( $attributes['productId'] ) : 0;
-		$button_text  = isset( $attributes['buttonText'] ) ? $attributes['buttonText'] : __( 'View Product', 'digicommerce' );
+		$button_text  = isset( $attributes['buttonText'] ) && '' !== trim( (string) $attributes['buttonText'] ) ? $attributes['buttonText'] : __( 'View product', 'digicommerce' );
 		$open_in_new  = isset( $attributes['openInNewTab'] ) ? $attributes['openInNewTab'] : false;
 		$show_price   = isset( $attributes['showPrice'] ) ? $attributes['showPrice'] : false;
 		$action_type  = isset( $attributes['actionType'] ) ? $attributes['actionType'] : 'link';
@@ -90,13 +90,13 @@ class DigiCommerce_Product_Button_Block {
 
 		// Build button text
 		$display_text = esc_html( $button_text );
-		
+
 		// Add price if enabled; a product sold at the buyer's price has no fixed price to show.
 		if ( $show_price && ! DigiCommerce_Checkout::instance()->chosen_price( $product_id ) ) {
 			$price      = get_post_meta( $product_id, 'digi_price', true );
 			$sale_price = get_post_meta( $product_id, 'digi_sale_price', true );
 			$price_mode = get_post_meta( $product_id, 'digi_price_mode', true );
-			
+
 			// Get variation price if applicable
 			if ( 'variations' === $price_mode && $variation_id >= 0 ) {
 				$variations = get_post_meta( $product_id, 'digi_price_variations', true );
@@ -106,15 +106,11 @@ class DigiCommerce_Product_Button_Block {
 					$sale_price = isset( $variation['salePrice'] ) ? floatval( $variation['salePrice'] ) : 0;
 				}
 			}
-			
-			$currency        = DigiCommerce()->get_option( 'currency', 'USD' );
-			$currencies      = DigiCommerce()->get_currencies();
-			$currency_symbol = isset( $currencies[ $currency ]['symbol'] ) ? $currencies[ $currency ]['symbol'] : $currency;
-			$display_price   = ! empty( $sale_price ) ? $sale_price : $price;
-			
-			if ( $display_price ) {
-				$formatted_price = $currency_symbol . number_format( floatval( $display_price ), 2 );
-				$display_text   .= ' - ' . $formatted_price;
+
+			// The sale counts only when it is lower than the price; the amount follows the currency settings of the shop.
+			$display_price = ( (float) $sale_price > 0 && (float) $sale_price < (float) $price ) ? $sale_price : $price;
+			if ( $display_price && class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+				$display_text .= ', ' . esc_html( DigiCommerce_Add_To_Cart_Block::money( $display_price ) );
 			}
 		}
 
@@ -124,13 +120,13 @@ class DigiCommerce_Product_Button_Block {
 			$checkout_page_id = DigiCommerce()->get_option( 'checkout_page_id' );
 			$checkout_url     = get_permalink( $checkout_page_id );
 			$url_params       = array( 'id' => $product_id );
-			
+
 			// Add variation if product has variations and one is selected
 			$price_mode = get_post_meta( $product_id, 'digi_price_mode', true );
 			if ( 'variations' === $price_mode && $variation_id >= 0 ) {
 				$url_params['variation'] = $variation_id + 1; // 1-based for URL
 			}
-			
+
 			$url = add_query_arg( $url_params, $checkout_url );
 		} else {
 			// Link to product page
@@ -140,17 +136,17 @@ class DigiCommerce_Product_Button_Block {
 		// Get wrapper attributes (for alignment and margin only)
 		// We need to ensure padding is not included in the wrapper
 		$wrapper_classes = array( 'wp-block-digicommerce-product-button' );
-		
+
 		// Add alignment classes if present
 		if ( isset( $attributes['align'] ) ) {
 			$wrapper_classes[] = 'align' . $attributes['align'];
 		}
-		
+
 		// Add custom className if present
 		if ( isset( $attributes['className'] ) ) {
 			$wrapper_classes[] = $attributes['className'];
 		}
-		
+
 		// Build wrapper attributes with only margin styles
 		$wrapper_styles = array();
 		if ( isset( $attributes['style']['spacing']['margin'] ) ) {
@@ -172,13 +168,13 @@ class DigiCommerce_Product_Button_Block {
 				}
 			}
 		}
-		
+
 		// Add anchor/id if present
 		$anchor_attr = '';
 		if ( isset( $attributes['anchor'] ) && ! empty( $attributes['anchor'] ) ) {
 			$anchor_attr = ' id="' . esc_attr( $attributes['anchor'] ) . '"';
 		}
-		
+
 		$wrapper_attributes = sprintf(
 			'class="%s"%s%s',
 			esc_attr( implode( ' ', $wrapper_classes ) ),
@@ -203,7 +199,7 @@ class DigiCommerce_Product_Button_Block {
 			$button_classes[] = 'has-border-color';
 			$button_classes[] = 'has-' . $attributes['borderColor'] . '-border-color';
 		}
-		
+
 		// Handle custom colors from style attribute
 		if ( isset( $attributes['style']['color'] ) ) {
 			$color_styles = $attributes['style']['color'];
@@ -214,7 +210,7 @@ class DigiCommerce_Product_Button_Block {
 				$button_styles[] = 'background-color: ' . $color_styles['background'];
 			}
 		}
-		
+
 		// Handle typography
 		if ( isset( $attributes['fontSize'] ) ) {
 			$button_classes[] = 'has-' . $attributes['fontSize'] . '-font-size';
@@ -243,13 +239,13 @@ class DigiCommerce_Product_Button_Block {
 				$button_styles[] = 'letter-spacing: ' . self::convert_custom_properties( $typography['letterSpacing'] );
 			}
 		}
-		
+
 		// Handle padding
 		if ( isset( $attributes['style']['spacing']['padding'] ) ) {
 			$padding = $attributes['style']['spacing']['padding'];
 			if ( is_string( $padding ) ) {
 				// Convert var:preset|spacing|40 to var(--wp--preset--spacing--40)
-				$padding = self::convert_custom_properties( $padding );
+				$padding         = self::convert_custom_properties( $padding );
 				$button_styles[] = 'padding: ' . $padding;
 			} elseif ( is_array( $padding ) ) {
 				// Handle individual padding values
@@ -267,30 +263,30 @@ class DigiCommerce_Product_Button_Block {
 				}
 			}
 		}
-		
+
 		// Handle border
 		if ( isset( $attributes['style']['border'] ) ) {
 			$border = $attributes['style']['border'];
-			
+
 			// Track if we have any border width set
 			$has_border = false;
-			
+
 			// Border width
 			if ( isset( $border['width'] ) ) {
 				if ( is_string( $border['width'] ) && ! empty( $border['width'] ) ) {
 					$button_styles[] = 'border-width: ' . $border['width'];
-					$has_border = true;
+					$has_border      = true;
 				} elseif ( is_array( $border['width'] ) ) {
 					// Handle individual border widths
 					foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
 						if ( isset( $border['width'][ $side ] ) && ! empty( $border['width'][ $side ] ) ) {
 							$button_styles[] = 'border-' . $side . '-width: ' . $border['width'][ $side ];
-							$has_border = true;
+							$has_border      = true;
 						}
 					}
 				}
 			}
-			
+
 			// Border style - apply solid as default if we have border width but no style
 			if ( isset( $border['style'] ) && ! empty( $border['style'] ) ) {
 				$button_styles[] = 'border-style: ' . $border['style'];
@@ -298,12 +294,12 @@ class DigiCommerce_Product_Button_Block {
 				// Default to solid if border width is set but style is not
 				$button_styles[] = 'border-style: solid';
 			}
-			
+
 			// Border color
 			if ( isset( $border['color'] ) && ! empty( $border['color'] ) ) {
 				$button_styles[] = 'border-color: ' . $border['color'];
 			}
-			
+
 			// Border radius
 			if ( isset( $border['radius'] ) ) {
 				if ( is_string( $border['radius'] ) && ! empty( $border['radius'] ) ) {
@@ -311,7 +307,7 @@ class DigiCommerce_Product_Button_Block {
 				} elseif ( is_array( $border['radius'] ) ) {
 					// Handle individual corners
 					$radius_values = array();
-					$corner_keys = array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' );
+					$corner_keys   = array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' );
 					foreach ( $corner_keys as $corner ) {
 						if ( isset( $border['radius'][ $corner ] ) ) {
 							$radius_values[] = self::convert_custom_properties( $border['radius'][ $corner ] );
@@ -319,13 +315,19 @@ class DigiCommerce_Product_Button_Block {
 							$radius_values[] = '0';
 						}
 					}
-					if ( count( array_filter( $radius_values, function( $v ) { return $v !== '0'; } ) ) > 0 ) {
+					if ( count(
+						array_filter(
+							$radius_values,
+							function ( $v ) {
+								return $v !== '0'; }
+						)
+					) > 0 ) {
 						$button_styles[] = 'border-radius: ' . implode( ' ', $radius_values );
 					}
 				}
 			}
 		}
-		
+
 		// Handle gradients
 		if ( isset( $attributes['gradient'] ) ) {
 			$button_classes[] = 'has-' . $attributes['gradient'] . '-gradient-background';
@@ -337,7 +339,7 @@ class DigiCommerce_Product_Button_Block {
 		// Build class and style strings
 		$button_class_string = esc_attr( implode( ' ', array_filter( $button_classes ) ) );
 		$button_style_string = ! empty( $button_styles ) ? ' style="' . esc_attr( implode( '; ', $button_styles ) ) . '"' : '';
-		
+
 		// Build target attribute
 		$target = $open_in_new ? ' target="_blank" rel="noopener noreferrer"' : '';
 

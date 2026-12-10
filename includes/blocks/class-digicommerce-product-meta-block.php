@@ -33,7 +33,7 @@ class DigiCommerce_Product_Meta_Block {
 	}
 
 	/**
-	 * Render the block
+	 * Render the block: the categories and tags of the product as facts, on one line, or as the trail above the product.
 	 *
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content Block content.
@@ -41,107 +41,84 @@ class DigiCommerce_Product_Meta_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
 		if ( ! $product_id ) {
 			return '';
 		}
 
-		// Prepare attributes
-		$show_categories = isset( $attributes['showCategories'] ) ? $attributes['showCategories'] : true;
-		$show_tags = isset( $attributes['showTags'] ) ? $attributes['showTags'] : true;
-		$layout = isset( $attributes['layout'] ) ? $attributes['layout'] : 'stacked';
-		$separator = isset( $attributes['separator'] ) ? $attributes['separator'] : ', ';
+		$show_categories = isset( $attributes['showCategories'] ) ? (bool) $attributes['showCategories'] : true;
+		$show_tags       = isset( $attributes['showTags'] ) ? (bool) $attributes['showTags'] : true;
+		$layout          = isset( $attributes['layout'] ) ? $attributes['layout'] : 'stacked';
+		$separator       = isset( $attributes['separator'] ) ? (string) $attributes['separator'] : ', ';
 
-		// Get categories and tags
-		$categories = $show_categories ? get_the_terms( $product_id, 'digi_product_cat' ) : false;
-		$tags = $show_tags ? get_the_terms( $product_id, 'digi_product_tag' ) : false;
-
-		// Check if we have any meta to display
-		$has_categories = $categories && ! is_wp_error( $categories );
-		$has_tags = $tags && ! is_wp_error( $tags );
-
-		if ( ! $has_categories && ! $has_tags ) {
+		if ( 'crumbs' === $layout ) {
+			$html = self::crumbs_html( $product_id );
+		} else {
+			$rows = self::facts_rows( $product_id, $show_categories, $show_tags, $separator );
+			$html = '' === $rows ? '' : '<dl class="' . ( 'inline' === $layout ? 'dc-meta-inline' : 'dc-facts' ) . '">' . $rows . '</dl>';
+		}
+		if ( '' === $html ) {
 			return '';
 		}
 
-		// Build CSS classes
-		$css_classes = array();
-		$css_classes[] = 'digicommerce-meta-layout-' . $layout;
-
-		// Get wrapper attributes with all the styling supports
-		$wrapper_attributes = get_block_wrapper_attributes(
-			array( 'class' => implode( ' ', $css_classes ) )
-		);
-
-		// Generate meta HTML
-		$meta_html = self::generate_meta_html( $categories, $tags, $separator );
-
-		if ( empty( $meta_html ) ) {
-			return '';
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
 		}
 
 		return sprintf(
 			'<div %s>%s</div>',
-			$wrapper_attributes,
-			$meta_html
+			get_block_wrapper_attributes( array( 'class' => 'dc digicommerce-meta-layout-' . sanitize_html_class( $layout ) ) ),
+			$html
 		);
 	}
 
 	/**
-	 * Generate meta HTML
+	 * Category and tags of a product as rows of facts.
 	 *
-	 * @param array|false $categories Product categories.
-	 * @param array|false $tags Product tags.
-	 * @param string      $separator Term separator.
-	 * @return string Meta HTML.
+	 * @param int    $product_id      Product ID.
+	 * @param bool   $show_categories Show the categories.
+	 * @param bool   $show_tags       Show the tags.
+	 * @param string $separator       Between two terms.
+	 * @return string HTML of dt and dd pairs, empty when the product has none.
 	 */
-	private static function generate_meta_html( $categories, $tags, $separator ) {
-		$html = '';
-
-		$has_categories = $categories && ! is_wp_error( $categories );
-		$has_tags = $tags && ! is_wp_error( $tags );
-
-		if ( $has_categories ) {
-			$html .= '<div class="digicommerce-meta-item digicommerce-meta-categories">';
-			$html .= '<span class="digicommerce-meta-label">' . esc_html__( 'Category:', 'digicommerce' ) . '</span>';
-			$html .= '<span class="digicommerce-meta-value">';
-
-			$category_links = array();
-			foreach ( $categories as $category ) {
-				$category_links[] = sprintf(
-					'<a href="%s" class="digicommerce-meta-link">%s</a>',
-					esc_url( get_term_link( $category ) ),
-					esc_html( $category->name )
-				);
-			}
-			$html .= implode( $separator, $category_links );
-
-			$html .= '</span>';
-			$html .= '</div>';
+	public static function facts_rows( $product_id, $show_categories = true, $show_tags = true, $separator = ', ' ) {
+		$rows   = '';
+		$groups = array();
+		if ( $show_categories ) {
+			$groups['digi_product_cat'] = __( 'Category', 'digicommerce' );
 		}
-
-		if ( $has_tags ) {
-			$html .= '<div class="digicommerce-meta-item digicommerce-meta-tags">';
-			$html .= '<span class="digicommerce-meta-label">' . esc_html__( 'Tags:', 'digicommerce' ) . '</span>';
-			$html .= '<span class="digicommerce-meta-value">';
-
-			$tag_links = array();
-			foreach ( $tags as $tag ) {
-				$tag_links[] = sprintf(
-					'<a href="%s" class="digicommerce-meta-link">%s</a>',
-					esc_url( get_term_link( $tag ) ),
-					esc_html( $tag->name )
-				);
-			}
-			$html .= implode( $separator, $tag_links );
-
-			$html .= '</span>';
-			$html .= '</div>';
+		if ( $show_tags ) {
+			$groups['digi_product_tag'] = __( 'Tags', 'digicommerce' );
 		}
+		foreach ( $groups as $taxonomy => $label ) {
+			$terms = get_the_terms( $product_id, $taxonomy );
+			if ( ! $terms || is_wp_error( $terms ) ) {
+				continue;
+			}
+			$links = array();
+			foreach ( $terms as $term ) {
+				$links[] = sprintf( '<a href="%s">%s</a>', esc_url( get_term_link( $term ) ), esc_html( $term->name ) );
+			}
+			$rows .= '<dt>' . esc_html( $label ) . '</dt><dd>' . implode( esc_html( $separator ), $links ) . '</dd>';
+		}
+		return $rows;
+	}
 
-		return $html;
+	/**
+	 * Trail above a product: the shop, then its first category.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string HTML.
+	 */
+	public static function crumbs_html( $product_id ) {
+		$shop = get_post_type_archive_link( 'digi_product' );
+		$html = $shop ? '<a href="' . esc_url( $shop ) . '">' . esc_html__( 'Shop', 'digicommerce' ) . '</a>' : esc_html__( 'Shop', 'digicommerce' );
+		$cats = get_the_terms( $product_id, 'digi_product_cat' );
+		if ( $cats && ! is_wp_error( $cats ) ) {
+			$cat   = reset( $cats );
+			$html .= ' / <a href="' . esc_url( get_term_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>';
+		}
+		return '<nav class="dc-crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'digicommerce' ) . '"><p>' . $html . '</p></nav>';
 	}
 
 	/**

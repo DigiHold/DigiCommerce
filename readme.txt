@@ -316,9 +316,19 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Changelog ==
 
 = 1.4.0 - December 10, 2026 =
+* Updated: The shop, product pages, checkout, thank you page, My account, the log in and password pages and every email have a new look. Each item is one ruled line with its amount on the right, and the main button takes the accent color of Styling.
+* Updated: The minimal checkout is one narrow column that starts with the amount to pay. It asks for the email, the names and the country, and shows Company and VAT number behind "Buying for a company".
+* Updated: The checkout, account, thank you and password pages print their own title, so the title of the theme is left out on them, and the digicommerce_hide_page_title filter can keep it.
+* Updated: Products, categories, tags and the other DigiCommerce lists of the admin have the DigiCommerce header and the look of the Orders screen, with a Price column for products.
+* Updated: The review notice is a plain WordPress notice, without stars.
 * Updated: The Product details sidebar of the block editor has the look of the settings. Each closed section shows what it holds, the prices form a list, and each price opens in its own view.
 * Updated: The product boxes of the classic editor have the same look, with each price opening in place.
 * Updated: Free for an email says that it works only when buyers do not name the price and the payment does not recur.
+* Updated: The log in page keeps the logo of the site at the top, the social buttons as logos in one row and a link back to the site at the bottom.
+* Added: The download instructions of a product show on the thank you page, in the order confirmation email and on the order in My account.
+* Added: The thank you page has a button to download the invoice, and shows the license keys of the order with a Copy button.
+* Added: Prices, files and features of the block editor can be moved up and down with the arrow keys.
+* Added: A Checkout setting hides the latest products under the empty cart.
 * Fixed: When the Classic Editor plugin lets each user choose, a product opened in the classic editor now shows its DigiCommerce boxes, where it had none before.
 * Fixed: Clearing a sale price no longer stops the product from saving in the block editor, and typing a new price no longer clears the sale price.
 * Fixed: A sale price of 0 no longer shows on the product page as a sale at 0.00.
@@ -333,6 +343,37 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: A backslash typed in a product field is kept, and the API data keys the form does not show stay saved.
 * Fixed: Upload errors show the reason given by your server.
 * Fixed: Product pages open right after DigiCommerce is activated, without saving the permalinks first.
+* Fixed: Orders now keep the ID of each price, so renaming a price no longer cuts the downloads of the buyers who paid it.
+* Fixed: The state or region typed at checkout is now saved with the order.
+* Fixed: The sign in link sent by email opens a Sign in button in the look of the shop, on a page of its own that is never cached, instead of a plain WordPress screen.
+* Fixed: A price renamed while it sits in a cart stays in the cart, under its new name.
+* Fixed: The pay button is disabled while the payment runs, so it cannot be clicked twice.
+* Fixed: A wrong password in the log in form of the checkout shows its error instead of stopping the page.
+* Fixed: Removing a product at checkout now updates the total, the amount Stripe charges and the lines of free trials and signup fees.
+* Fixed: The VAT check at checkout follows the decimal and thousands separators of your settings.
+* Fixed: With PayPal as the only payment method, its buttons show at checkout.
+* Fixed: Order emails show the street, city, postcode and phone of the buyer, which they always left out.
+* Fixed: The View order button of the email sent to the shop opens the order instead of a security check error.
+* Fixed: Prices in emails keep the space of the currency positions that have one.
+* Fixed: A past invoice shows the address the order was billed to and the VAT rate it was charged, not the current ones.
+* Fixed: The lost password form of the reset password page sends a link instead of saying the link is invalid.
+* Fixed: Sorting the shop by price now includes products with several prices and uses sale prices.
+* Fixed: The shop page of classic themes loads its styles and has the sorting and the filters.
+* Fixed: Product pages of block themes run the same hooks as classic themes, under the title and after the product.
+* Fixed: The product description block escapes the short description of the product.
+* Fixed: Parent categories show the number of their products instead of 0.
+* Fixed: The add to cart block works on any page, and a product without a default price selects its first price.
+* Fixed: The review notice shows only to administrators, and only they can dismiss it.
+* Fixed: When the answer of the shop is lost after 3D Secure, pressing Pay again finishes the order instead of charging the card a second time.
+* Fixed: Two quick clicks on Remove at checkout remove the right product, and a reload after Remove no longer puts the product back.
+* Fixed: A refused download shows its reason next to the file instead of nothing.
+* Fixed: The link of a file is made only for the buyer of its order.
+* Fixed: The product page sends the chosen price by its ID, so two prices with the same name or a price without a name can be bought.
+* Fixed: The pay button shows the current total after a failed payment.
+* Fixed: Pressing Pay right after typing a VAT number starts the payment.
+* Fixed: Keyboard focus stays inside the terms window while it is open.
+* Fixed: Addresses without a postcode or a city no longer show a stray comma.
+* Note: With DigiCommerce Pro older than 1.4.0, the Pro pages keep the look of 1.3.0 until Pro is updated.
 
 = 1.3.0 - December 10, 2026 =
 * Updated: Orders, Reports and Import and export now share the look of the settings, with the header of DigiCommerce on each screen.

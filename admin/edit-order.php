@@ -101,10 +101,8 @@ $fields = array(
 					<?php
 					echo esc_html(
 						'free' === $method
-							/* translators: 1: date, 2: time */
-							? sprintf( __( 'Free order of %1$s at %2$s', 'digicommerce' ), date_i18n( get_option( 'date_format' ), $timestamp ), date_i18n( get_option( 'time_format' ), $timestamp ) )
-							/* translators: 1: date, 2: time, 3: payment service */
-							: sprintf( __( 'Placed on %1$s at %2$s, paid with %3$s', 'digicommerce' ), date_i18n( get_option( 'date_format' ), $timestamp ), date_i18n( get_option( 'time_format' ), $timestamp ), $method_label )
+							? sprintf( /* translators: 1: date, 2: time */ __( 'Free order of %1$s at %2$s', 'digicommerce' ), date_i18n( get_option( 'date_format' ), $timestamp ), date_i18n( get_option( 'time_format' ), $timestamp ) )
+							: sprintf( /* translators: 1: date, 2: time, 3: payment service */ __( 'Placed on %1$s at %2$s, paid with %3$s', 'digicommerce' ), date_i18n( get_option( 'date_format' ), $timestamp ), date_i18n( get_option( 'time_format' ), $timestamp ), $method_label )
 					);
 					?>
 				</p>

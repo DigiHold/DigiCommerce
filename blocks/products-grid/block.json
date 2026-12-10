@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/products-grid",
-    "title": "Products Grid",
+    "title": "Products grid",
     "category": "digicommerce",
     "description": "Display products in a grid layout with automatic context detection.",
     "keywords": ["products", "grid", "archive", "shop", "catalog"],
@@ -34,7 +34,7 @@
         },
         "showButton": {
             "type": "boolean",
-            "default": true
+            "default": false
         }
     },
     "supports": {
@@ -68,5 +68,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

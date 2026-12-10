@@ -136,6 +136,9 @@ class DigiCommerce_Stripe {
 			wp_send_json_error( array( 'message' => __( 'The payment details are missing. Reload the page and try again.', 'digicommerce' ) ) );
 		}
 
+		// A payment of this cart already went through but its order never reached the buyer: it is finished, never charged again.
+		$this->finish_paid_intent( $session_data, $amounts, $fields );
+
 		try {
 			$billing             = $this->billing_from_fields( $fields );
 			$pending['customer'] = $this->get_or_create_customer( $billing, $session_data['stripe_pending']['customer'] ?? '' );
@@ -187,6 +190,46 @@ class DigiCommerce_Stripe {
 		$cart->save_session( $session_key, $session_data );
 
 		$this->answer_intent( $intent, $pending );
+	}
+
+	/**
+	 * Creates the order of the intent this cart started when it already succeeded for what the cart owes now, so a new press never pays twice.
+	 * Returns without a word when there is no such intent, and the caller starts a new payment.
+	 *
+	 * @param array $session_data Session of the buyer.
+	 * @param array $amounts What calculate_initial_payment() found for this cart.
+	 * @param array $fields Checkout fields of this attempt.
+	 */
+	private function finish_paid_intent( $session_data, $amounts, $fields ) {
+		$pending   = isset( $session_data['stripe_pending'] ) && is_array( $session_data['stripe_pending'] ) ? $session_data['stripe_pending'] : array();
+		$intent_id = (string) ( $pending['intent'] ?? '' );
+		$is_setup  = 0 === strpos( $intent_id, 'seti_' );
+		$owes      = $amounts['total'] > 0;
+
+		// A cart that owes money today matches a payment, a free trial matches a saved card.
+		if ( '' === $intent_id || empty( $pending['customer'] ) || $owes === $is_setup ) {
+			return;
+		}
+
+		try {
+			$intent = $is_setup ? \Stripe\SetupIntent::retrieve( $intent_id ) : \Stripe\PaymentIntent::retrieve( $intent_id );
+		} catch ( \Stripe\Exception\ApiErrorException $e ) {
+			// Gone from Stripe, or made in the other mode: a new payment starts. Any other failure stops here rather than risk a second charge.
+			if ( 'resource_missing' === $e->getStripeCode() ) {
+				return;
+			}
+			wp_send_json_error( array( 'message' => $this->api_error_message( $e ) ) );
+		}
+
+		if ( 'succeeded' !== $intent->status || (string) $pending['customer'] !== (string) $intent->customer ) {
+			return;
+		}
+		if ( ! $is_setup && ( $this->convert_to_cents( $amounts['total'] ) !== (int) $intent->amount || $this->currency() !== $intent->currency ) ) {
+			return;
+		}
+
+		$pending['fields'] = $fields;
+		$this->finish_order( $intent, $pending );
 	}
 
 	/**

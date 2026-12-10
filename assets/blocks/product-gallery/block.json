@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-gallery",
-    "title": "Product Gallery",
+    "title": "Product gallery",
     "category": "digicommerce",
     "description": "Display the product image gallery with main image and thumbnails.",
     "keywords": ["product", "gallery", "images", "photos"],
@@ -19,16 +19,6 @@
         "enableLightbox": {
             "type": "boolean",
             "default": true
-        },
-        "style": {
-            "type": "object",
-            "default": {
-                "spacing": {
-                    "margin": {
-                        "bottom": "var(--wp--preset--spacing--50)"
-                    }
-                }
-            }
         }
     },
     "usesContext": ["postId", "postType"],
@@ -57,5 +47,5 @@
         }
     },
     "style": "file:./style.css",
-    "editorStyle": "file:./style.css"
+    "editorStyle": ["file:./style.css", "digicommerce-shop-editor"]
 }

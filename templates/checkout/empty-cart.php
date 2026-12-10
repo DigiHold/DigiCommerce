@@ -1,49 +1,95 @@
 <?php
 /**
- * Empty cart template template
+ * Empty cart template
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/checkout/empty-cart.php
  *
- * @version 1.0.0
+ * @version 1.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
-// Get settings with default values.
-$empty_cart_title = DigiCommerce()->get_option(
-	'empty_cart_title',
-	esc_html__( 'Your cart is empty', 'digicommerce' )
-);
+// Texts of the Checkout settings; the words of earlier versions give way to the current ones.
+$empty_cart_title       = DigiCommerce()->get_option( 'empty_cart_title', '' );
+$empty_cart_text        = DigiCommerce()->get_option( 'empty_cart_text', '' );
+$empty_cart_button_text = DigiCommerce()->get_option( 'empty_cart_button_text', '' );
+$empty_cart_button_url  = DigiCommerce()->get_option( 'empty_cart_button_url', '' );
 
-$empty_cart_text = DigiCommerce()->get_option(
-	'empty_cart_text',
-	esc_html__( 'Looks like you haven\'t added any products to your cart yet.', 'digicommerce' )
-);
+if ( '' === trim( wp_strip_all_tags( (string) $empty_cart_title ) ) ) {
+	$empty_cart_title = __( 'Your cart is empty', 'digicommerce' );
+}
+if ( '' === trim( wp_strip_all_tags( (string) $empty_cart_text ) ) || in_array( $empty_cart_text, array( "Looks like you haven't added any products to your cart yet.", 'Looks like you haven\\\'t added any products to your cart yet.' ), true ) ) {
+	$empty_cart_text = __( 'Products you add from the shop show up here, ready to pay.', 'digicommerce' );
+}
+if ( '' === trim( wp_strip_all_tags( (string) $empty_cart_button_text ) ) || 'Browse Products' === $empty_cart_button_text ) {
+	$empty_cart_button_text = __( 'Browse the shop', 'digicommerce' );
+}
+if ( empty( $empty_cart_button_url ) ) {
+	$archive               = get_post_type_archive_link( 'digi_product' );
+	$empty_cart_button_url = $archive ? $archive : home_url( '/' );
+}
 
-$empty_cart_button_text = DigiCommerce()->get_option(
-	'empty_cart_button_text',
-	esc_html__( 'Browse Products', 'digicommerce' )
-);
+$account_page_id = DigiCommerce()->get_option( 'account_page_id' );
 
-$empty_cart_button_url = DigiCommerce()->get_option(
-	'empty_cart_button_url',
-	get_home_url()
+// A few products of the shop, the latest first, unless the shop hides them.
+$more = DigiCommerce()->get_option( 'empty_cart_hide_products' ) ? array() : get_posts(
+	array(
+		'post_type'      => 'digi_product',
+		'post_status'    => 'publish',
+		'posts_per_page' => 3,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+		'no_found_rows'  => true,
+	)
 );
 ?>
 
-<div class="text-center py-12">
-	<div class="mb-8">
-		<svg viewBox="0 0 100 100" width="96" height="96" class="mx-auto text-gray-400"><path fill="#4C4A4A" d="M4.545 0h90.152v77.273H4.623z"></path><path fill="#CDCACA" d="M0 18.75v75.547C0 97.969 2.969 100 6.64 100h86.72c3.671 0 6.64-2.031 6.64-5.703V18.75c0 .078-99.922 0-100 0M14.062 6.328 4.688 0v15.625h9.375V6.328zM95.312 0l-9.375 6.25v9.375h9.375z"></path><path fill="#958F8F" d="M14.108 18.94V6.817L0 18.94zM85.815 6.817V18.94H100L85.815 6.82zm-63.36 30.304c-2.33 0-4.273 1.894-4.273 4.167s1.864 4.167 4.273 4.167c2.331 0 4.274-1.894 4.274-4.167.077-2.273-1.865-4.167-4.274-4.167m52.057 0c-2.33 0-4.273 1.894-4.273 4.167s1.864 4.167 4.273 4.167c2.331 0 4.274-1.894 4.274-4.167.077-2.273-1.865-4.167-4.274-4.167"></path><path fill="#958F8F" d="M48.485 71.97c-15.494 0-28.03-13.651-28.03-30.482 0-1.163.856-2.094 1.946-2.094s1.947.93 1.947 2.094c0 14.504 10.823 26.216 24.137 26.216s24.137-11.79 24.137-26.216c0-1.163.857-2.094 1.947-2.094s1.946.93 1.946 2.094c0 16.83-12.613 30.482-28.03 30.482"></path><path fill="#FFF" d="M48.485 69.697c-15.494 0-28.03-12.698-28.03-28.356 0-1.09.856-1.947 1.946-1.947s1.947.857 1.947 1.947c0 13.477 10.823 24.461 24.137 24.461s24.137-10.984 24.137-24.46c0-1.091.857-1.948 1.947-1.948s1.946.857 1.946 1.947c0 15.658-12.613 28.356-28.03 28.356"></path></svg>
+<div class="dc-empty">
+	<div class="dc-empty-message">
+		<h1><?php echo wp_kses_post( $empty_cart_title ); ?></h1>
+		<p><?php echo wp_kses_post( $empty_cart_text ); ?></p>
+		<a id="browse-products" class="dc-button" href="<?php echo esc_url( $empty_cart_button_url ); ?>"><?php echo wp_kses_post( $empty_cart_button_text ); ?></a>
+		<?php if ( $account_page_id ) : ?>
+			<p class="dc-muted dc-small">
+				<?php
+				printf(
+					/* translators: %s: link to the account page */
+					esc_html__( 'Your past orders and their downloads are in %s.', 'digicommerce' ),
+					'<a href="' . esc_url( get_permalink( $account_page_id ) ) . '">' . esc_html__( 'your account', 'digicommerce' ) . '</a>'
+				);
+				?>
+			</p>
+		<?php endif; ?>
 	</div>
-	<h2 class="mt-2 text-2xl font-bold text-dark-blue">
-		<?php echo wp_kses_post( $empty_cart_title ); ?>
-	</h2>
-	<p class="mt-2">
-		<?php echo wp_kses_post( $empty_cart_text ); ?>
-	</p>
-	<div class="mt-6">
-		<a id="browse-products" href="<?php echo esc_url( $empty_cart_button_url ); ?>" class="inline-flex items-center px-6 py-3 border border-solid border-transparent text-base font-medium rounded-md shadow-sm no-underline text-dark-blue bg-gold hover:bg-dark-blue hover:text-gold default-transition">
-			<?php echo wp_kses_post( $empty_cart_button_text ); ?>
-		</a>
-	</div>
+
+	<?php if ( $more ) : ?>
+		<section class="dc-section dc-empty-more">
+			<h2><?php esc_html_e( 'From the shop', 'digicommerce' ); ?></h2>
+			<ul class="dc-grid is-cols-3" style="--dc-columns: 3">
+				<?php
+				foreach ( $more as $item ) :
+					$price = method_exists( 'DigiCommerce_Add_To_Cart_Block', 'tile_price_html' ) ? DigiCommerce_Add_To_Cart_Block::tile_price_html( $item->ID ) : '';
+					$line  = method_exists( 'DigiCommerce_Products_Grid_Block', 'tile_line' ) ? DigiCommerce_Products_Grid_Block::tile_line( $item->ID ) : '';
+					?>
+					<li>
+						<a class="dc-tile" href="<?php echo esc_url( get_permalink( $item ) ); ?>">
+							<?php
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image markup built by WordPress.
+							echo has_post_thumbnail( $item ) ? get_the_post_thumbnail( $item, 'medium_large', array( 'alt' => '', 'loading' => 'lazy' ) ) : '<span class="dc-tile-blank" aria-hidden="true"></span>';
+							?>
+							<div class="dc-tile-text">
+								<h3><?php echo esc_html( get_the_title( $item ) ); ?></h3>
+								<?php if ( '' !== $price ) : ?>
+									<p class="dc-tile-price"><?php echo wp_kses_post( $price ); ?></p>
+								<?php endif; ?>
+								<?php if ( '' !== $line ) : ?>
+									<p class="dc-tile-line"><?php echo esc_html( $line ); ?></p>
+								<?php endif; ?>
+							</div>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
+	<?php endif; ?>
 </div>

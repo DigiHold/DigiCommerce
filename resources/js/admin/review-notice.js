@@ -1,33 +1,29 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Handle review notice dismissal
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('digicommerce-dismiss-review-notice') || 
-            e.target.closest('.digicommerce-dismiss-review-notice')) {
-            e.preventDefault();
-            
-            const clickedButton = e.target.classList.contains('digicommerce-dismiss-review-notice') ? 
-                e.target : e.target.closest('.digicommerce-dismiss-review-notice');
-            
-            const isPermanent = clickedButton.dataset.permanent === 'true';
-            const notice = clickedButton.closest('.digicommerce-review-notice');
-            
-            const formData = new FormData();
-            formData.append('action', 'digicommerce_dismiss_review_notice');
-            formData.append('permanent', isPermanent ? 'true' : 'false');
-            formData.append('nonce', digicommerceReviewVars.nonce);
-            
-            fetch(digicommerceReviewVars.ajaxurl, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                notice.style.animation = 'fadeOut 0.5s';
-                setTimeout(function() {
-                    notice.style.display = 'none';
-                }, 500);
-            })
-            .catch(error => console.error('Error:', error));
-        }
-    });
+/**
+ * Review notice: "Maybe later" hides it for 30 days, "Already done" for good, then it leaves the screen.
+ */
+document.addEventListener('click', (event) => {
+	const button = event.target.closest('.digicommerce-dismiss-review-notice');
+	if (!button || !window.digicommerceReviewVars) {
+		return;
+	}
+
+	const notice = button.closest('.digicommerce-review-notice');
+	const data = new FormData();
+	data.append('action', 'digicommerce_dismiss_review_notice');
+	data.append('permanent', 'true' === button.dataset.permanent ? 'true' : 'false');
+	data.append('nonce', window.digicommerceReviewVars.nonce);
+
+	button.disabled = true;
+	fetch(window.digicommerceReviewVars.ajaxurl, { method: 'POST', body: data, credentials: 'same-origin' })
+		.then((response) => response.json())
+		.then((result) => {
+			if (result && result.success && notice) {
+				notice.remove();
+			} else {
+				button.disabled = false;
+			}
+		})
+		.catch(() => {
+			button.disabled = false;
+		});
 });

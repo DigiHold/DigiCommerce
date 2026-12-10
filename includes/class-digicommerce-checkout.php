@@ -121,11 +121,6 @@ class DigiCommerce_Checkout {
 			return true;
 		}
 
-		// Start session for add to cart actions
-		if ( isset( $_GET['add-to-cart'] ) ) { // phpcs:ignore
-			return true;
-		}
-
 		// Check if there's an existing valid session
 		if ( isset( $_COOKIE[ $this->_cookie ] ) ) {
 			$session_key = sanitize_text_field( $_COOKIE[ $this->_cookie ] ); // phpcs:ignore
@@ -170,16 +165,6 @@ class DigiCommerce_Checkout {
 	 * Initialize
 	 */
 	public function init() {
-		if ( isset( $_GET['add-to-cart'] ) ) {
-			// Verify nonce when adding to cart via GET request
-			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['_wpnonce'] ), 'digicommerce_add_to_cart' ) ) {
-				wp_die( esc_html__( 'Security check failed.', 'digicommerce' ) );
-			}
-
-			$this->add_to_cart( intval( wp_unslash( $_GET['add-to-cart'] ) ) );
-			$this->maybe_set_cart_cookies();
-		}
-
 		// Check for direct checkout parameters when getting cart items
 		$this->maybe_handle_direct_checkout();
 	}
@@ -454,6 +439,7 @@ class DigiCommerce_Checkout {
 
 			$product_id     = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : 0;
 			$variation_name = isset( $_POST['variation_name'] ) ? sanitize_text_field( wp_unslash( $_POST['variation_name'] ) ) : ''; // phpcs:ignore
+			$variation_id   = isset( $_POST['variation_id'] ) ? sanitize_text_field( wp_unslash( $_POST['variation_id'] ) ) : ''; // phpcs:ignore
 
 			// Get the product details
 			$product = get_post( $product_id );
@@ -473,10 +459,15 @@ class DigiCommerce_Checkout {
 				/* translators: %s: smallest amount */
 				throw new Exception( esc_html( sprintf( __( 'Choose 0 or at least %s, the smallest amount a card can pay.', 'digicommerce' ), wp_strip_all_tags( DigiCommerce_Product::instance()->format_price( $this->minimum_charge() ) ) ) ) );
 			}
-			$price = $named ? $named['price'] : $this->get_product_price( $product_id, $variation_name );
+			$price = $named ? $named['price'] : $this->get_product_price( $product_id, $variation_name, $variation_id );
 			if ( null === $price ) {
 				throw new Exception( esc_html__( 'Choose one of the options of this product.', 'digicommerce' ) );
 			}
+
+			// The cart keeps the ID of the chosen price with its name, so the order finds it again after a rename.
+			$variation      = ! $named && 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) ? DigiCommerce_Orders::instance()->find_price( $product_id, $variation_id, $variation_name ) : null;
+			$variation_id   = $variation ? (string) ( $variation['id'] ?? '' ) : '';
+			$variation_name = $variation ? sanitize_text_field( (string) ( $variation['name'] ?? '' ) ) : $variation_name;
 
 			// Get current session and cart data
 			$session_key  = $this->get_current_session_key();
@@ -487,7 +478,8 @@ class DigiCommerce_Checkout {
 			}
 
 			$cart_items     = array();
-			$has_variations = ! empty( $variation_name );
+			// A price of the product was chosen, named or not.
+			$has_variations = ! empty( $variation_name ) || ! empty( $variation );
 
 			// Process existing cart items
 			foreach ( $session_data['cart'] as $cart_item ) {
@@ -515,23 +507,17 @@ class DigiCommerce_Checkout {
 			// Get subscription details
 			$subscription_data = array();
 			if ( $has_variations ) {
-				// Get variation subscription settings from price variations
-				$price_variations = get_post_meta( $product_id, 'digi_price_variations', true );
-				if ( ! empty( $price_variations ) ) {
-					foreach ( $price_variations as $variation ) {
-						if ( $variation['name'] === $variation_name ) {
-							$subscription_data = array(
-								'subscription_enabled'    => ! empty( $variation['subscription_enabled'] ),
-								'subscription_period'     => $variation['subscription_period'] ?? 'month',
-								'subscription_free_trial' => $variation['subscription_free_trial'] ?? array(
-									'duration' => 0,
-									'period'   => 'days',
-								),
-								'subscription_signup_fee' => $variation['subscription_signup_fee'] ?? 0,
-							);
-							break;
-						}
-					}
+				// Subscription settings of the chosen price.
+				if ( $variation ) {
+					$subscription_data = array(
+						'subscription_enabled'    => ! empty( $variation['subscription_enabled'] ),
+						'subscription_period'     => $variation['subscription_period'] ?? 'month',
+						'subscription_free_trial' => $variation['subscription_free_trial'] ?? array(
+							'duration' => 0,
+							'period'   => 'days',
+						),
+						'subscription_signup_fee' => $variation['subscription_signup_fee'] ?? 0,
+					);
 				}
 			} else {
 				// Get regular product subscription settings
@@ -549,6 +535,7 @@ class DigiCommerce_Checkout {
 				'name'           => $product->post_title,
 				'price'          => $price,
 				'variation_name' => $variation_name,
+				'variation_id'   => $variation_id,
 			);
 			if ( $named ) {
 				$new_item['chosen_price'] = $price;
@@ -713,8 +700,11 @@ class DigiCommerce_Checkout {
 		foreach ( $guest_cart as $guest_item ) {
 			$exists = false;
 			foreach ( $user_cart as $user_item ) {
-				if ( $guest_item['product_id'] === $user_item['product_id'] &&
-					$guest_item['variation_name'] === $user_item['variation_name'] ) {
+				// The same price by its ID, or by its name for items without one.
+				$same_price = ! empty( $guest_item['variation_id'] ) && ! empty( $user_item['variation_id'] )
+					? (string) $guest_item['variation_id'] === (string) $user_item['variation_id']
+					: ( $guest_item['variation_name'] ?? '' ) === ( $user_item['variation_name'] ?? '' );
+				if ( $guest_item['product_id'] === $user_item['product_id'] && $same_price ) {
 					$exists = true;
 					// If subscription data exists, ensure it's merged correctly
 					if ( ! empty( $guest_item['subscription_enabled'] ) ) {
@@ -780,10 +770,10 @@ class DigiCommerce_Checkout {
 			// Save updated cart to the session
 			$this->save_session( $session_key, $session_data );
 
-			// Calculate new subtotal
+			// What the cart that is left costs today, as the payment charges it.
 			$new_subtotal = 0;
 			foreach ( $session_data['cart'] as $item ) {
-				$new_subtotal += floatval( $item['price'] );
+				$new_subtotal += $this->amount_today( $item );
 			}
 
 			// Check if taxes are disabled
@@ -870,6 +860,9 @@ class DigiCommerce_Checkout {
 			$formatted_vat      = $product->format_price( $new_vat, 'vat-price' );
 			$formatted_total    = $product->format_price( $new_total, 'total-price' );
 
+			// The checkout draws its summary again from this, and the payment form prices the cart that is left.
+			$this->cart_items = $session_data['cart'];
+
 			wp_send_json_success(
 				array(
 					'formatted_prices' => array(
@@ -883,6 +876,9 @@ class DigiCommerce_Checkout {
 						'vat'      => $new_vat,
 						'total'    => $new_total,
 					),
+					'html'             => $this->render_summary( $this->cart_items, $buyer_country ?? '' ),
+					'cart_items'       => wp_json_encode( $this->cart_items ),
+					'count'            => count( $this->cart_items ),
 				)
 			);
 
@@ -894,6 +890,179 @@ class DigiCommerce_Checkout {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Figures of the checkout summary: its lines, what is paid today and the payments that follow.
+	 *
+	 * @param array  $cart_items Cart items, as get_cart_items() returns them.
+	 * @param string $country    Country of the buyer, for VAT.
+	 * @return array
+	 */
+	public function summary( $cart_items, $country = '' ) {
+		$product   = DigiCommerce_Product::instance();
+		$countries = DigiCommerce()->get_countries();
+		$session   = $this->get_session( $this->get_current_session_key() );
+		$discount  = ! empty( $session['discount']['type'] ) ? $session['discount'] : null;
+		$every     = array(
+			'day'   => __( 'every day', 'digicommerce' ),
+			'week'  => __( 'every week', 'digicommerce' ),
+			'month' => __( 'every month', 'digicommerce' ),
+			'year'  => __( 'every year', 'digicommerce' ),
+		);
+		$lines     = array();
+		$recurring = array();
+		$trials    = array();
+		$full      = 0.0;
+		$today     = 0.0;
+
+		foreach ( (array) $cart_items as $index => $item ) {
+			$price  = (float) ( $item['price'] ?? 0 );
+			$is_sub = ! empty( $item['subscription_enabled'] );
+			$period = $is_sub && ! empty( $item['subscription_period'] ) ? (string) $item['subscription_period'] : 'month';
+			$fee    = $is_sub ? max( 0.0, (float) ( $item['subscription_signup_fee'] ?? 0 ) ) : 0.0;
+			$trial  = $is_sub && ! empty( $item['subscription_free_trial']['duration'] ) && (int) $item['subscription_free_trial']['duration'] > 0 ? $item['subscription_free_trial'] : null;
+			$meta   = array();
+
+			if ( ! empty( $item['variation_name'] ) ) {
+				$meta[] = $item['variation_name'];
+			}
+			if ( $is_sub ) {
+				$meta[] = $every[ $period ] ?? $period;
+			}
+			if ( $fee > 0 ) {
+				/* translators: %s: signup fee */
+				$meta[] = sprintf( __( 'signup fee of %s included', 'digicommerce' ), wp_strip_all_tags( $product->format_price( $fee ) ) );
+			}
+
+			// The products of a bundle, by name.
+			$bundle = array_filter( (array) get_post_meta( (int) $item['product_id'], 'digi_bundle_products', true ) );
+			$names  = array();
+			foreach ( $bundle as $bundle_id ) {
+				if ( 'publish' === get_post_status( (int) $bundle_id ) ) {
+					$names[] = get_the_title( (int) $bundle_id );
+				}
+			}
+			if ( $names ) {
+				// Words before the names, which themes have changed through this filter since 1.0.
+				$label  = apply_filters( 'digicommerce_bundle_includes_title', __( 'includes', 'digicommerce' ), $item );
+				$meta[] = trim( wp_strip_all_tags( (string) $label ), " \t\n\r:" ) . ' ' . implode( ', ', $names );
+			}
+
+			$amount = $price + $fee;
+			$paid   = $this->amount_today( $item );
+			$full  += $amount;
+			$today += $paid;
+
+			if ( $trial ) {
+				$trials[] = $trial;
+			}
+			if ( $is_sub ) {
+				$units       = array(
+					'days'   => 'day',
+					'weeks'  => 'week',
+					'months' => 'month',
+					'years'  => 'year',
+				);
+				$first       = $trial ? '+' . (int) $trial['duration'] . ' ' . ( $units[ $trial['period'] ?? 'days' ] ?? 'day' ) : '+1 ' . $period;
+				$recurring[] = array(
+					'name'   => $item['name'],
+					'amount' => $price,
+					'period' => $period,
+					'date'   => strtotime( $first ),
+					'trial'  => (bool) $trial,
+				);
+			}
+
+			$lines[] = array(
+				'index'  => $index,
+				'name'   => $item['name'],
+				'meta'   => implode( ', ', $meta ),
+				'amount' => $amount,
+				'today'  => $paid,
+				'thumb'  => get_the_post_thumbnail_url( (int) $item['product_id'], 'thumbnail' ),
+			);
+		}
+
+		// One trial is named with its length, several are summed up.
+		$trial_label = '';
+		if ( 1 === count( $trials ) ) {
+			$length      = (int) $trials[0]['duration'];
+			$lengths     = array(
+				/* translators: %d: number of weeks */
+				'weeks'  => _n( '%d week', '%d weeks', $length, 'digicommerce' ),
+				/* translators: %d: number of months */
+				'months' => _n( '%d month', '%d months', $length, 'digicommerce' ),
+				/* translators: %d: number of years */
+				'years'  => _n( '%d year', '%d years', $length, 'digicommerce' ),
+			);
+			/* translators: %d: number of days */
+			$unit = $lengths[ $trials[0]['period'] ?? 'days' ] ?? _n( '%d day', '%d days', $length, 'digicommerce' );
+			/* translators: %s: length of the trial, like 14 days */
+			$trial_label = sprintf( __( 'Free trial, %s', 'digicommerce' ), sprintf( $unit, $length ) );
+		} elseif ( $trials ) {
+			$trial_label = __( 'Free trials', 'digicommerce' );
+		}
+
+		// VAT as the checkout starts: the seller's at home, the buyer's within the EU until a VAT number is confirmed.
+		$rate = 0.0;
+		if ( ! DigiCommerce()->get_option( 'remove_taxes' ) && '' !== (string) $country ) {
+			$business = DigiCommerce()->get_option( 'business_country' );
+			if ( $country === $business ) {
+				$rate = (float) ( $countries[ $business ]['tax_rate'] ?? 0 );
+			} elseif ( ! empty( $countries[ $country ]['eu'] ) && ! empty( $countries[ $business ]['eu'] ) ) {
+				$rate = (float) ( $countries[ $country ]['tax_rate'] ?? 0 );
+			}
+		}
+
+		// The coupon comes off what is paid today, before VAT, as the payment does.
+		$off = 0.0;
+		if ( $discount ) {
+			$off = 'percentage' === $discount['type'] ? round( $today * (float) $discount['amount'] / 100, 2 ) : min( (float) $discount['amount'], $today );
+		}
+		$vat   = round( ( $today - $off ) * $rate, 2 );
+		$total = apply_filters(
+			'digicommerce_calculate_total',
+			$today - $off + $vat,
+			array(
+				'subtotal'   => $today,
+				'vat'        => $vat,
+				'cart_items' => $cart_items,
+			)
+		);
+
+		return array(
+			'lines'       => $lines,
+			'full'        => $full,
+			'today'       => $today,
+			'trial'       => $full - $today,
+			'trial_label' => $trial_label,
+			'discount'    => $discount,
+			'off'         => $off,
+			'rate'        => $rate,
+			'vat'         => $vat,
+			'total'       => (float) $total,
+			'recurring'   => $recurring,
+		);
+	}
+
+	/**
+	 * The checkout summary drawn from its template, for the page and for the script that removes a line.
+	 *
+	 * @param array  $cart_items Cart items.
+	 * @param string $country    Country of the buyer, for VAT.
+	 * @return string
+	 */
+	public function render_summary( $cart_items, $country = '' ) {
+		ob_start();
+		DigiCommerce()->get_template(
+			'checkout/order-summary.php',
+			array(
+				'summary'       => $this->summary( $cart_items, $country ),
+				'minimal_style' => (bool) DigiCommerce()->get_option( 'minimal_style' ),
+			)
+		);
+		return (string) ob_get_clean();
 	}
 
 	/**
@@ -1021,6 +1190,7 @@ class DigiCommerce_Checkout {
 				'name'           => get_the_title( $license['product_id'] ),
 				'price'          => $final_price,  // This is the prorated price for immediate payment
 				'variation_name' => $target_variation['name'],
+				'variation_id'   => (string) $target_variation['id'],
 				'meta'           => array(
 					'upgrade_from_license'     => $license_id,
 					'upgrade_path_id'          => $upgrade_variation_id,
@@ -1150,6 +1320,7 @@ class DigiCommerce_Checkout {
 				'name'           => $product->post_title,
 				'price'          => $product_data['price'],
 				'variation_name' => $product_data['variation_name'],
+				'variation_id'   => $product_data['variation_id'] ?? '',
 			);
 			if ( isset( $product_data['chosen_price'] ) ) {
 				$cart_item['chosen_price'] = $product_data['chosen_price'];
@@ -1280,6 +1451,7 @@ class DigiCommerce_Checkout {
 				'price'             => $named['price'],
 				'chosen_price'      => $named['price'],
 				'variation_name'    => '',
+				'variation_id'      => '',
 				'has_variations'    => false,
 				'subscription_data' => array(),
 			);
@@ -1289,6 +1461,7 @@ class DigiCommerce_Checkout {
 		$price_mode        = get_post_meta( $product_id, 'digi_price_mode', true );
 		$price             = 0;
 		$variation_name    = '';
+		$variation_id      = '';
 		$subscription_data = array();
 		$has_variations    = false;
 
@@ -1302,6 +1475,7 @@ class DigiCommerce_Checkout {
 				$regular_price  = floatval( $variation['price'] );
 				$sale_price     = isset( $variation['salePrice'] ) ? floatval( $variation['salePrice'] ) : 0;
 				$variation_name = sanitize_text_field( $variation['name'] );
+				$variation_id   = (string) ( $variation['id'] ?? '' );
 
 				// Get subscription data from variation
 				$subscription_data = array(
@@ -1352,6 +1526,7 @@ class DigiCommerce_Checkout {
 			'product_id'        => $product_id,
 			'price'             => $price,
 			'variation_name'    => $variation_name,
+			'variation_id'      => $variation_id,
 			'has_variations'    => $has_variations,
 			'subscription_data' => $subscription_data,
 		);
@@ -2095,6 +2270,7 @@ class DigiCommerce_Checkout {
 				'product_id' => $item['product_id'],
 				'name' => $product->post_title,
 				'variation_name' => $item['variation_name'] ?? '',
+				'variation_id' => $item['variation_id'] ?? '',
 				// The order line shows what this product cost today; its subscription keeps the price it renews at.
 				'price' => $this->amount_today( $item ),
 				'subscription_price' => $item['price'],
@@ -2469,18 +2645,13 @@ class DigiCommerce_Checkout {
 	 *
 	 * @param int    $product_id Product ID.
 	 * @param string $variation_name Name of the option, for a product sold with options.
-	 * @return float|null Null when the product has options and none has this name.
+	 * @param string $variation_id   ID of the option, found before the name.
+	 * @return float|null Null when the product has options and none has this ID or name.
 	 */
-	public function get_product_price( $product_id, $variation_name = '' ) {
+	public function get_product_price( $product_id, $variation_name = '', $variation_id = '' ) {
 		if ( 'variations' === get_post_meta( $product_id, 'digi_price_mode', true ) ) {
-			$variations = get_post_meta( $product_id, 'digi_price_variations', true );
-			$wanted     = sanitize_text_field( wp_unslash( (string) $variation_name ) );
-			foreach ( is_array( $variations ) ? $variations : array() as $variation ) {
-				if ( isset( $variation['name'] ) && sanitize_text_field( (string) $variation['name'] ) === $wanted ) {
-					return $this->pick_price( $variation['price'] ?? 0, $variation['salePrice'] ?? 0 );
-				}
-			}
-			return null;
+			$variation = DigiCommerce_Orders::instance()->find_price( $product_id, $variation_id, wp_unslash( (string) $variation_name ) );
+			return $variation ? $this->pick_price( $variation['price'] ?? 0, $variation['salePrice'] ?? 0 ) : null;
 		}
 
 		return $this->pick_price( get_post_meta( $product_id, 'digi_price', true ), get_post_meta( $product_id, 'digi_sale_price', true ) );
@@ -2683,7 +2854,9 @@ class DigiCommerce_Checkout {
 	public function cart_fingerprint( $cart_items, $discount, $country, $vat_number ) {
 		$lines = array();
 		foreach ( $cart_items as $item ) {
-			$lines[] = array( (int) $item['product_id'], (string) ( $item['variation_name'] ?? '' ), round( (float) $item['price'], 2 ) );
+			// The price by its ID, which a rename during the payment does not change, else by its name.
+			$price   = ! empty( $item['variation_id'] ) ? (string) $item['variation_id'] : (string) ( $item['variation_name'] ?? '' );
+			$lines[] = array( (int) $item['product_id'], $price, round( (float) $item['price'], 2 ) );
 		}
 		return md5( wp_json_encode( array( $lines, $discount, (string) $country, (string) $vat_number ) ) );
 	}
@@ -2708,11 +2881,17 @@ class DigiCommerce_Checkout {
 				}
 				if ( 'digi_product' === $post->post_type ) {
 					$named = $this->chosen_price( (int) $item['product_id'], $item['chosen_price'] ?? null );
-					$price = $named ? $named['price'] : $this->get_product_price( (int) $item['product_id'], $item['variation_name'] ?? '' );
+					$price = $named ? $named['price'] : $this->get_product_price( (int) $item['product_id'], $item['variation_name'] ?? '', $item['variation_id'] ?? '' );
 					if ( null === $price ) {
 						continue;
 					}
 					$item['price'] = $price;
+					// A price renamed since it was added shows its new name, and an item added before its ID was kept gets it.
+					$variation = ! $named && 'variations' === get_post_meta( (int) $item['product_id'], 'digi_price_mode', true ) ? DigiCommerce_Orders::instance()->item_price( $item ) : null;
+					if ( $variation ) {
+						$item['variation_name'] = sanitize_text_field( (string) ( $variation['name'] ?? '' ) );
+						$item['variation_id']   = (string) ( $variation['id'] ?? '' );
+					}
 				} else {
 					/**
 					 * Current price of a cart item that is not a product, such as a program of DigiCommerce Pro. Null keeps the price set when it was added.
@@ -2770,38 +2949,18 @@ class DigiCommerce_Checkout {
 			return;
 		endif;
 		?>
-		<div id="terms-modal" class="fixed inset-0 z-50 hidden">
-			<!-- Modal Overlay -->
-			<div class="modal-overlay absolute inset-0 bg-black bg-opacity-90 opacity-0 transition-opacity duration-300 ease-in-out"></div>
-			
-			<!-- Modal Content -->
-			<div class="modal-container relative w-full max-w-2xl mx-auto mt-20 opacity-0 translate-y-[-20px] transition-all duration-300 ease-in-out">
-				<div class="bg-white rounded-lg shadow-xl overflow-hidden">
-					<!-- Modal Header -->
-					<div class="flex items-center justify-between p-4 border-0 border-b border-solid border-gray-300">
-						<p class="text-xl font-bold m-0 text-dark-blue">
-							<?php esc_html_e( 'Terms & Conditions', 'digicommerce' ); ?>
-						</p>
-						<button type="button" class="close-modal text-gray-400 hover:text-gray-500 no-background">
-							<span class="sr-only"><?php esc_html_e( 'Close', 'digicommerce' ); ?></span>
-							<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-							</svg>
-						</button>
-					</div>
-					
-					<!-- Modal Body -->
-					<div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-						<?php echo wp_kses_post( DigiCommerce()->get_option( 'modal_terms', '' ) ); ?>
-					</div>
-					
-					<!-- Modal Footer -->
-					<div class="flex pt-4">
-						<button type="button" class="close-modal flex items-center justify-center gap-2 p-4 w-full text-medium font-bold bg-gold text-dark-blue hover:bg-dark-blue hover:text-gold">
-							<?php esc_html_e( 'Place order', 'digicommerce' ); ?>
-							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-						</button>
-					</div>
+		<div id="terms-modal" class="dc dc-modal" hidden>
+			<div class="modal-overlay dc-scrim"></div>
+			<div class="modal-container dc-modal-box" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" tabindex="-1">
+				<div class="dc-modal-head">
+					<h2 id="terms-modal-title"><?php esc_html_e( 'Terms and conditions', 'digicommerce' ); ?></h2>
+					<button type="button" class="close-modal dc-link-button"><?php esc_html_e( 'Close', 'digicommerce' ); ?></button>
+				</div>
+				<div class="dc-modal-body">
+					<?php echo wp_kses_post( DigiCommerce()->get_option( 'modal_terms', '' ) ); ?>
+				</div>
+				<div class="dc-modal-foot">
+					<button type="button" class="close-modal dc-button is-block"><?php esc_html_e( 'Back to the checkout', 'digicommerce' ); ?></button>
 				</div>
 			</div>
 		</div>

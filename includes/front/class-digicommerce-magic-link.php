@@ -23,6 +23,7 @@ class DigiCommerce_Magic_Link {
 	 */
 	const LIFETIME = 900;
 
+
 	/**
 	 * Hooks, when the shop turned the feature on.
 	 */
@@ -45,12 +46,14 @@ class DigiCommerce_Magic_Link {
 		if ( ! DigiCommerce()->get_option( 'magic_link_login' ) ) {
 			return '';
 		}
+		// Folded under the log in form, opened by its "Email me a sign in link instead" button.
 		return sprintf(
-			'<form id="digicommerce-magic-link-form" class="digi__form w-full mt-6"><p class="text-sm text-dark-blue m-0 mb-2">%1$s</p><div class="field relative"><input type="email" id="magic_link_email" name="email" class="default-transition" autocomplete="email" required><label for="magic_link_email">%2$s</label></div><input type="hidden" name="nonce" value="%3$s"><button type="submit" class="digi__button w-full flex items-center justify-center gap-2 bg-dark-blue hover:bg-gold text-gold hover:text-dark-blue py-3 px-6 rounded-md default-transition"><span class="text">%4$s</span></button><div id="magic-link-message" class="text-sm mt-2" role="status"></div></form>',
-			esc_html__( 'Or sign in without a password: we email you a link.', 'digicommerce' ),
+			'<form id="digicommerce-magic-link-form" class="dc-auth-more" hidden><h2>%1$s</h2><div class="dc-field"><label for="magic_link_email">%2$s</label><input type="email" id="magic_link_email" name="email" autocomplete="email" placeholder="%5$s" required></div><input type="hidden" name="nonce" value="%3$s"><button type="submit" class="dc-button-secondary"><span class="text">%4$s</span></button><div id="magic-link-message" class="dc-note" role="status" hidden></div></form>',
+			esc_html__( 'Sign in with a link', 'digicommerce' ),
 			esc_html__( 'Email', 'digicommerce' ),
 			esc_attr( wp_create_nonce( 'digicommerce_magic_link' ) ),
-			esc_html__( 'Email me a sign in link', 'digicommerce' )
+			esc_html__( 'Email me a sign in link', 'digicommerce' ),
+			esc_attr__( 'you@example.com', 'digicommerce' )
 		);
 	}
 
@@ -116,28 +119,24 @@ class DigiCommerce_Magic_Link {
 		}
 		$account = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
 		$account = $account ? $account : home_url( '/' );
-		$invalid = sprintf(
-			'%s <a href="%s">%s</a>',
-			esc_html__( 'This sign in link is invalid or has expired.', 'digicommerce' ),
-			esc_url( $account ),
-			esc_html__( 'Ask for a new one', 'digicommerce' )
-		);
+		// Already signed in: the link has nothing left to do.
+		if ( is_user_logged_in() ) {
+			wp_safe_redirect( $account );
+			exit;
+		}
 
 		$pending = $user_id ? get_user_meta( $user_id, self::META, true ) : array();
 		if ( ! is_array( $pending ) || empty( $pending['hash'] ) || time() > (int) $pending['expires'] || ! hash_equals( $pending['hash'], self::hash( $token ) ) ) {
-			wp_die( wp_kses_post( $invalid ), esc_html__( 'Sign in', 'digicommerce' ), array( 'response' => 403 ) );
+			self::page( array( 'invalid' => true ), 403 );
 		}
 
 		if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) {
-			$form = sprintf(
-				'<form method="post"><p>%1$s</p><input type="hidden" name="digicommerce_magic" value="%2$s"><input type="hidden" name="u" value="%3$d">%4$s<p><button type="submit" class="button button-primary">%5$s</button></p></form>',
-				esc_html__( 'Sign in to your account with this link.', 'digicommerce' ),
-				esc_attr( $token ),
-				$user_id,
-				wp_nonce_field( 'digicommerce_magic_use', '_wpnonce', true, false ),
-				esc_html__( 'Sign in', 'digicommerce' )
+			self::page(
+				array(
+					'token' => $token,
+					'user'  => $user_id,
+				)
 			);
-			wp_die( $form, esc_html__( 'Sign in', 'digicommerce' ), array( 'response' => 200 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts.
 		}
 
 		check_admin_referer( 'digicommerce_magic_use' );
@@ -146,7 +145,7 @@ class DigiCommerce_Magic_Link {
 		delete_user_meta( $user_id, self::META );
 		$user = get_userdata( $user_id );
 		if ( ! $user || ! self::allowed( $user ) ) {
-			wp_die( wp_kses_post( $invalid ), esc_html__( 'Sign in', 'digicommerce' ), array( 'response' => 403 ) );
+			self::page( array( 'invalid' => true ), 403 );
 		}
 
 		wp_set_current_user( $user->ID );
@@ -154,6 +153,68 @@ class DigiCommerce_Magic_Link {
 		// Sign in logs and other plugins see it as any login.
 		do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The WordPress login action, fired as any login fires it.
 		wp_safe_redirect( $account );
+		exit;
+	}
+
+	/**
+	 * The page a sign in link opens: the button that signs in, or the note of an invalid link. It is a page of its own,
+	 * in the shop's look, without the scripts of the theme and never cached, as its address holds the token.
+	 *
+	 * @param array $state token and user, or invalid.
+	 * @param int   $status HTTP status.
+	 */
+	private static function page( $state, $status = 200 ) {
+		$account = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
+		$account = $account ? $account : home_url( '/' );
+
+		if ( ! empty( $state['invalid'] ) ) {
+			$body = '<div class="dc-auth-head"><h1>' . esc_html__( 'Sign in', 'digicommerce' ) . '</h1></div>'
+				. '<p class="dc-note is-error" role="alert">' . esc_html__( 'This sign in link is invalid or has expired.', 'digicommerce' ) . '</p>'
+				. '<p><a class="dc-button-secondary" href="' . esc_url( $account ) . '">' . esc_html__( 'Ask for a new one', 'digicommerce' ) . '</a></p>';
+		} else {
+			$body = '<form method="post"><div class="dc-auth-head"><h1>' . esc_html__( 'Sign in', 'digicommerce' ) . '</h1>'
+				. '<p>' . esc_html__( 'Sign in to your account with this link.', 'digicommerce' ) . '</p></div>'
+				. '<input type="hidden" name="digicommerce_magic" value="' . esc_attr( $state['token'] ) . '">'
+				. '<input type="hidden" name="u" value="' . (int) $state['user'] . '">'
+				. wp_nonce_field( 'digicommerce_magic_use', '_wpnonce', true, false )
+				. '<button type="submit" class="dc-button is-block">' . esc_html__( 'Sign in', 'digicommerce' ) . '</button></form>';
+		}
+
+		$logo_id = get_theme_mod( 'custom_logo' );
+		$logo    = $logo_id ? wp_get_attachment_image( $logo_id, 'full', false, array( 'alt' => get_bloginfo( 'name' ) ) ) : '<span>' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
+
+		// Never stored by a page cache, never sent to another site as the referrer.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+		status_header( $status );
+		header( 'Referrer-Policy: no-referrer' );
+		header( 'X-Robots-Tag: noindex, nofollow' );
+
+		wp_register_style( 'digicommerce-shop', DIGICOMMERCE_PLUGIN_URL . 'assets/css/shop.css', array(), DIGICOMMERCE_VERSION );
+		DigiCommerce()->custom_colors();
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title><?php echo esc_html( __( 'Sign in', 'digicommerce' ) . ' | ' . get_bloginfo( 'name' ) ); ?></title>
+	<?php wp_print_styles( array( 'digicommerce-shop', 'digicommerce-theme-vars' ) ); ?>
+	<style>body{margin:0;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}</style>
+</head>
+<body>
+	<div class="dc">
+		<div class="dc-auth is-centered">
+			<p class="dc-auth-logo"><?php echo wp_kses_post( $logo ); ?></p>
+			<?php echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above. ?>
+		</div>
+	</div>
+</body>
+</html>
+		<?php
 		exit;
 	}
 

@@ -2,7 +2,7 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "digicommerce/product-button",
-    "title": "Product Button",
+    "title": "Product button",
     "category": "digicommerce",
     "description": "Display a button that links to a product or checkout.",
     "keywords": ["product", "button", "link", "shop", "checkout"],
@@ -14,7 +14,7 @@
         },
         "buttonText": {
             "type": "string",
-            "default": "View Product"
+            "default": "View product"
         },
         "actionType": {
             "type": "string",
@@ -108,7 +108,7 @@
     },
     "example": {
         "attributes": {
-            "buttonText": "Buy Now",
+            "buttonText": "Buy now",
             "showPrice": true
         }
     },

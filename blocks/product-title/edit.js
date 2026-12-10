@@ -26,7 +26,7 @@ const DigiCommerceProductTitleEdit = ({ attributes, setAttributes }) => {
 
     const TagName = tagName || 'h1';
 
-    const blockProps = useBlockProps();
+    const blockProps = useBlockProps({ className: 'dc-product-title' });
 
     // Toolbar controls for heading level
     const toolbarControls = HEADING_LEVELS.map((level) => ({
@@ -41,7 +41,7 @@ const DigiCommerceProductTitleEdit = ({ attributes, setAttributes }) => {
                 <ToolbarGroup>
                     <ToolbarDropdownMenu
                         icon="heading"
-                        label={__('Heading Level', 'digicommerce')}
+                        label={__('Heading level', 'digicommerce')}
                         controls={toolbarControls}
                     />
                 </ToolbarGroup>
@@ -56,7 +56,7 @@ const DigiCommerceProductTitleEdit = ({ attributes, setAttributes }) => {
 					</div>
                     
                     <SelectControl
-                        label={__('HTML Tag', 'digicommerce')}
+                        label={__('HTML tag', 'digicommerce')}
                         value={tagName}
                         options={HEADING_LEVELS}
                         onChange={(value) => setAttributes({ tagName: value })}
@@ -65,7 +65,7 @@ const DigiCommerceProductTitleEdit = ({ attributes, setAttributes }) => {
             </InspectorControls>
 
             <TagName {...blockProps}>
-                Premium Digital Product
+                {__('Photo basics workbook', 'digicommerce')}
             </TagName>
         </>
     );

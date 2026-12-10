@@ -33,7 +33,7 @@ class DigiCommerce_Product_Features_Block {
 	}
 
 	/**
-	 * Render the block
+	 * Render the block: the features of the product, a name and a value per ruled line.
 	 *
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content Block content.
@@ -41,96 +41,61 @@ class DigiCommerce_Product_Features_Block {
 	 * @return string Rendered block.
 	 */
 	public static function render_block( $attributes, $content, $block ) {
-		// Get current product ID
 		$product_id = self::get_current_product_id( $block );
-		
 		if ( ! $product_id ) {
 			return '';
 		}
 
-		// Get product features
 		$features = get_post_meta( $product_id, 'digi_features', true );
-		
 		if ( empty( $features ) || ! is_array( $features ) ) {
 			return '';
 		}
 
-		// Prepare attributes
-		$show_title = isset( $attributes['showTitle'] ) ? $attributes['showTitle'] : true;
-		$title = isset( $attributes['title'] ) && ! empty( $attributes['title'] ) 
-			? $attributes['title'] 
-			: esc_html__( 'Features', 'digicommerce' );
-		$show_borders = isset( $attributes['showBorders'] ) ? $attributes['showBorders'] : true;
-		$alternate_rows = isset( $attributes['alternateRows'] ) ? $attributes['alternateRows'] : true;
-
-		// Build CSS classes
-		$css_classes = array();
-		if ( $show_borders ) {
-			$css_classes[] = 'digicommerce-features-bordered';
+		$show_title = isset( $attributes['showTitle'] ) ? (bool) $attributes['showTitle'] : true;
+		$title      = isset( $attributes['title'] ) && '' !== trim( (string) $attributes['title'] ) ? $attributes['title'] : __( 'What you get', 'digicommerce' );
+		$classes    = array( 'dc', 'dc-product-facts' );
+		if ( isset( $attributes['showBorders'] ) && ! $attributes['showBorders'] ) {
+			$classes[] = 'is-plain';
 		}
-		if ( $alternate_rows ) {
-			$css_classes[] = 'digicommerce-features-striped';
+		if ( ! empty( $attributes['alternateRows'] ) ) {
+			$classes[] = 'is-striped';
 		}
 
-		// Get block wrapper attributes
-		$wrapper_attributes = get_block_wrapper_attributes(
-			array( 'class' => implode( ' ', $css_classes ) )
-		);
-
-		// Generate features HTML
-		$features_html = self::generate_features_html( $features, $show_title, $title );
-
-		if ( empty( $features_html ) ) {
+		$list = self::features_html( $features );
+		if ( '' === $list ) {
 			return '';
 		}
 
+		if ( class_exists( 'DigiCommerce_Add_To_Cart_Block' ) ) {
+			DigiCommerce_Add_To_Cart_Block::enqueue_shop_style();
+		}
+
+		$html  = '<section class="dc-section">';
+		$html .= $show_title ? '<h2 class="digicommerce-product-features__title">' . esc_html( $title ) . '</h2>' : '';
+		$html .= $list . '</section>';
+
 		return sprintf(
 			'<div %s>%s</div>',
-			$wrapper_attributes,
-			$features_html
+			get_block_wrapper_attributes( array( 'class' => implode( ' ', $classes ) ) ),
+			$html
 		);
 	}
 
 	/**
-	 * Generate features HTML
+	 * The features as a list of facts.
 	 *
-	 * @param array  $features Product features.
-	 * @param bool   $show_title Show title.
-	 * @param string $title Features title.
-	 * @return string Features HTML.
+	 * @param array $features Product features, each with a name and a text.
+	 * @return string HTML, empty when no feature has a name.
 	 */
-	private static function generate_features_html( $features, $show_title, $title ) {
-		$html = '';
-
-		if ( $show_title ) {
-			$html .= '<h3 class="digicommerce-product-features__title">' . esc_html( $title ) . '</h3>';
-		}
-
-		$html .= '<table class="digicommerce-product-features__table">';
-		$html .= '<tbody>';
-
-		foreach ( $features as $index => $feature ) {
+	public static function features_html( $features ) {
+		$rows = '';
+		foreach ( (array) $features as $feature ) {
 			if ( empty( $feature['name'] ) ) {
 				continue;
 			}
-
-			$row_class = 'digicommerce-product-features__row';
-			if ( 0 === $index % 2 ) {
-				$row_class .= ' digicommerce-product-features__row-even';
-			} else {
-				$row_class .= ' digicommerce-product-features__row-odd';
-			}
-
-			$html .= '<tr class="' . esc_attr( $row_class ) . '">';
-			$html .= '<td class="digicommerce-product-features__name">' . esc_html( $feature['name'] ) . '</td>';
-			$html .= '<td class="digicommerce-product-features__value">' . esc_html( $feature['text'] ?? '' ) . '</td>';
-			$html .= '</tr>';
+			$rows .= '<dt>' . esc_html( $feature['name'] ) . '</dt><dd>' . esc_html( $feature['text'] ?? '' ) . '</dd>';
 		}
-
-		$html .= '</tbody>';
-		$html .= '</table>';
-
-		return $html;
+		return '' === $rows ? '' : '<dl class="dc-facts">' . $rows . '</dl>';
 	}
 
 	/**
