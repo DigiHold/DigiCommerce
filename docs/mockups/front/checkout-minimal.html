@@ -3,168 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DigiCommerce checkout, minimal layout (mockup)</title>
+<title>DigiCommerce minimal checkout (mockup)</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="front.css">
 <link rel="stylesheet" href="pages.css">
-<link rel="stylesheet" href="commerce.css">
+<link rel="stylesheet" href="minimal.css">
 </head>
 <body>
 <header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
 
 <main class="theme-main">
 	<div class="dc">
-		<div class="dc-one">
-			<div class="dc-checkout-head">
-				<h1>Checkout</h1>
-				<p>Paid through Stripe or PayPal. Your card number never reaches this site.</p>
+		<form class="dc-till" action="thanks.html">
+			<div class="dc-till-head">
+				<p class="dc-till-shop">Pay DigiHold</p>
+				<p class="dc-price-hero">$93.60</p>
+				<p class="dc-till-next">Then <strong>$70.80 a year</strong> for DigiFlash Pro, from December 10, 2027.</p>
 			</div>
 
-			<p class="dc-login-line"><button type="button" class="dc-link-button" id="login-toggle" aria-expanded="false">Log in</button> to fill in your details from your account.</p>
+			<ul class="dc-till-lines">
+				<li><span class="dc-line-name">DigiFlash Pro</span><span class="dc-line-amount">$59.00</span><span class="dc-line-meta">1 site, every year</span><button type="button" class="dc-till-remove" aria-label="Remove DigiFlash Pro">Remove</button></li>
+				<li><span class="dc-line-name">Photo basics workbook</span><span class="dc-line-amount">$19.00</span><span class="dc-line-meta">PDF, 64 pages</span><button type="button" class="dc-till-remove" aria-label="Remove Photo basics workbook">Remove</button></li>
+			</ul>
+			<dl class="dc-totals dc-till-totals">
+				<dt>Subtotal</dt><dd>$78.00</dd>
+				<dt>VAT 20%</dt><dd>$15.60</dd>
+				<dt class="is-total">Total</dt><dd class="is-total">$93.60</dd>
+			</dl>
+			<p class="dc-till-links"><button type="button" class="dc-quiet-link" data-open="coupon">Add a coupon</button><a class="dc-quiet-link" href="login.html">Log in to fill in your details</a></p>
+			<div class="dc-coupon-row" id="coupon" hidden>
+				<div class="dc-field"><input type="text" aria-label="Coupon code" placeholder="Code"></div>
+				<button type="button" class="dc-button-secondary">Apply</button>
+			</div>
 
-			<form class="dc-login" id="login-form" hidden>
+			<div class="dc-express">
+				<button type="button" class="dc-express-button" aria-label="Apple Pay"><svg class="dc-mark" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9-1.8 0-3.4 1-4.3 2.6-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.6-1-2.6-4.2zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Pay</button>
+				<button type="button" class="dc-express-button" aria-label="Link"><svg class="dc-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#00d66f"/><path d="m8 6 4 4-4 4" fill="none" stroke="#011e0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>link</button>
+			</div>
+
+			<div class="dc-till-form">
+				<div class="dc-field">
+					<label for="email">Email</label>
+					<input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+				</div>
 				<div class="dc-fields">
-					<div class="dc-field"><label for="username">Email or username</label><input type="text" id="username" autocomplete="username"></div>
-					<div class="dc-field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password"></div>
+					<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name"></div>
+					<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name"></div>
 				</div>
-				<button type="submit" class="dc-button-secondary">Log in</button>
-			</form>
+				<div class="dc-field">
+					<label for="country">Country</label>
+					<select id="country"><option>France</option><option>Germany</option><option>United States</option></select>
+				</div>
+				<p><button type="button" class="dc-quiet-link" data-open="company">Buying for a company</button></p>
+				<div class="dc-fields" id="company" hidden>
+					<div class="dc-field"><label for="company-name">Company</label><input type="text" id="company-name" autocomplete="organization"></div>
+					<div class="dc-field"><label for="vat">VAT number</label><input type="text" id="vat" placeholder="FR12345678901"></div>
+				</div>
 
-			<aside class="dc-checkout-side" id="checkout-side">
-				<button type="button" class="dc-order-toggle" id="order-toggle" aria-expanded="false"><span>Show the order</span><span class="dc-figure" id="toggle-total">$93.60</span></button>
-				<div class="dc-receipt">
-					<h2>Your order</h2>
-					<ul class="dc-lines" id="order-lines">
-						<li data-amount="59">
-							<div class="dc-line-thumb"><img src="img/shop-licenses.jpg" alt=""><div><p class="dc-line-name">DigiFlash Pro</p><p class="dc-line-meta">1 site, renews every year</p><button type="button" class="dc-line-remove">Remove</button></div></div>
-							<p class="dc-line-amount">$59.00</p>
-						</li>
-						<li data-amount="19">
-							<div class="dc-line-thumb"><img src="img/shop-orders.jpg" alt=""><div><p class="dc-line-name">Photo basics workbook</p><p class="dc-line-meta">PDF, 64 pages</p><button type="button" class="dc-line-remove">Remove</button></div></div>
-							<p class="dc-line-amount">$19.00</p>
-						</li>
-					</ul>
-					<dl class="dc-totals">
-						<dt>Subtotal</dt><dd id="subtotal">$78.00</dd>
-						<dt>VAT 20%</dt><dd id="vat">$15.60</dd>
-						<dt class="is-total">Due today</dt><dd class="is-total" id="total">$93.60</dd>
-					</dl>
-					<p class="dc-receipt-next" id="renewal">Then <strong>$70.80 a year</strong> for DigiFlash Pro, from December 10, 2027.</p>
-					<div class="dc-coupon">
-						<button type="button" class="dc-link-button" id="coupon-toggle" aria-expanded="false">Add a coupon</button>
-						<div class="dc-coupon-row" id="coupon-row" hidden>
-							<div class="dc-field"><input type="text" aria-label="Coupon code" placeholder="Code"></div>
-							<button type="button" class="dc-button-secondary">Apply</button>
-						</div>
+				<div class="dc-field">
+					<label for="card">Card</label>
+					<div class="dc-card-box">
+						<input type="text" id="card" inputmode="numeric" placeholder="1234 1234 1234 1234" aria-label="Card number">
+						<input type="text" placeholder="MM / YY" aria-label="Expiry">
+						<input type="text" placeholder="CVC" aria-label="Security code">
 					</div>
 				</div>
-			</aside>
+				<p><button type="button" class="dc-quiet-link">Pay with PayPal instead</button></p>
 
-			<form class="dc-checkout-form" action="thanks.html">
-				<section class="dc-section">
-					<p class="dc-express-label">Express checkout</p>
-					<div class="dc-express">
-						<button type="button" class="dc-express-button" aria-label="Apple Pay"><svg class="dc-mark" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9-1.8 0-3.4 1-4.3 2.6-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.6-1-2.6-4.2zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Pay</button>
-						<button type="button" class="dc-express-button" aria-label="Link"><svg class="dc-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#00d66f"/><path d="m8 6 4 4-4 4" fill="none" stroke="#011e0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>link</button>
-					</div>
-				</section>
+				<label class="dc-check"><input type="checkbox"><span>Send me the news of DigiHold by email, about once a month.</span></label>
+			</div>
 
-				<section class="dc-section">
-					<h2>Your details</h2>
-					<div class="dc-fields">
-						<div class="dc-field is-full">
-							<label for="email">Email</label>
-							<input type="email" id="email" autocomplete="email" placeholder="you@example.com">
-							<p class="dc-help">Your receipt, your downloads and your license key go there.</p>
-						</div>
-						<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name"></div>
-						<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name"></div>
-						<div class="dc-field is-full"><label for="country">Country</label><select id="country" autocomplete="country-name"><option>France</option><option>Germany</option><option>United States</option></select></div>
-						<div class="dc-field"><label for="company">Company <span class="dc-optional">optional</span></label><input type="text" id="company" autocomplete="organization"></div>
-						<div class="dc-field" id="vat-field"><label for="vat-number">VAT number <span class="dc-optional">optional</span></label><input type="text" id="vat-number" placeholder="FR12345678901"></div>
-					</div>
-				</section>
-
-				<section class="dc-section">
-					<h2>Payment</h2>
-					<ul class="dc-methods">
-						<li>
-							<label><input type="radio" name="method" checked><span>Card</span><span class="dc-cards">Visa, Mastercard, Amex</span></label>
-							<div class="dc-method-body">
-								<div class="dc-card-fields">
-									<div class="dc-field is-full"><label for="card">Card number</label><input type="text" id="card" inputmode="numeric" placeholder="1234 1234 1234 1234"></div>
-									<div class="dc-field"><label for="exp">Expiry</label><input type="text" id="exp" placeholder="MM / YY"></div>
-									<div class="dc-field"><label for="cvc">Security code</label><input type="text" id="cvc" placeholder="CVC"></div>
-								</div>
-							</div>
-						</li>
-						<li><label><input type="radio" name="method"><span>PayPal</span><span class="dc-cards">Pay from your PayPal account</span></label></li>
-					</ul>
-				</section>
-
-				<section class="dc-section">
-					<label class="dc-check"><input type="checkbox"><span>Send me the news of DigiHold by email, about once a month.</span></label>
-				</section>
-
-				<section class="dc-section dc-pay">
-					<p class="dc-pay-sum"><span>Due today</span><strong id="pay-sum">$93.60</strong><span class="dc-muted" id="pay-then">then $70.80 a year</span></p>
-					<button class="dc-button is-block" type="submit">Pay now</button>
-					<p class="dc-terms">By paying you accept the <a href="#">terms of sale</a>.</p>
-				</section>
-			</form>
-		</div>
+			<button class="dc-button is-block" type="submit">Pay $93.60</button>
+			<p class="dc-terms">By paying you accept the <a href="#">terms of sale</a>. Paid through Stripe, your card number never reaches this site.</p>
+		</form>
 	</div>
 </main>
 
 <footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
 
 <script>
-// Log in fills the details from the account: the form shows on demand.
-document.getElementById('login-toggle').addEventListener('click', function () {
-	var form = document.getElementById('login-form');
-	form.hidden = !form.hidden;
-	this.setAttribute('aria-expanded', form.hidden ? 'false' : 'true');
-});
-
-// On phones the order folds behind its total.
-document.getElementById('order-toggle').addEventListener('click', function () {
-	var side = document.getElementById('checkout-side');
-	var open = side.classList.toggle('is-open');
-	this.setAttribute('aria-expanded', open ? 'true' : 'false');
-	this.firstElementChild.textContent = open ? 'Hide the order' : 'Show the order';
-});
-
-// The coupon field shows on demand.
-document.getElementById('coupon-toggle').addEventListener('click', function () {
-	var row = document.getElementById('coupon-row');
-	row.hidden = !row.hidden;
-	this.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
-});
-
-// Remove takes the product out of the order; the totals, the toggle and the button follow. The last line goes to the empty cart.
-document.querySelectorAll('.dc-line-remove').forEach(function (button) {
+// Coupon and company fields open on demand.
+document.querySelectorAll('[data-open]').forEach(function (button) {
 	button.addEventListener('click', function () {
-		var line = button.closest('li');
-		if (line.querySelector('.dc-line-name').textContent === 'DigiFlash Pro') {
-			document.getElementById('renewal').hidden = true;
-			document.getElementById('pay-then').hidden = true;
-		}
-		line.remove();
-		var lines = document.querySelectorAll('#order-lines > li');
-		if (!lines.length) {
-			window.location.href = 'checkout-empty.html';
-			return;
-		}
-		var subtotal = 0;
-		lines.forEach(function (item) { subtotal += parseFloat(item.getAttribute('data-amount')); });
-		var vat = Math.round(subtotal * 20) / 100;
-		var total = '$' + (subtotal + vat).toFixed(2);
-		document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
-		document.getElementById('vat').textContent = '$' + vat.toFixed(2);
-		document.getElementById('total').textContent = total;
-		document.getElementById('toggle-total').textContent = total;
-		document.getElementById('pay-sum').textContent = total;
+		var target = document.getElementById(button.getAttribute('data-open'));
+		target.hidden = !target.hidden;
 	});
+});
+// Remove takes the line out (the totals of the real page follow).
+document.querySelectorAll('.dc-till-remove').forEach(function (button) {
+	button.addEventListener('click', function () { button.closest('li').remove(); });
 });
 </script>
 </body>

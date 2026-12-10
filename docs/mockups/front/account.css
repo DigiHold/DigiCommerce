@@ -388,3 +388,34 @@
 .dc-section[hidden] + .dc-section {
     margin-top: 0;
 }
+
+
+/* Social sign in: the logo of each service and its name, two a line. */
+.dc-social {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dc-social-button {
+    gap: 10px;
+}
+
+.dc-social-logo {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+
+/* The words between the social buttons and the password form, without the framing lines. */
+.dc-auth .dc-or {
+    display: block;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    &::before,
+    &::after {
+        display: none;
+    }
+}
