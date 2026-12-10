@@ -209,8 +209,6 @@ const DigiStripe = {
 			excludedPaymentMethodTypes: digicommerceVars.stripeExcluded || [],
 			appearance: this.appearance()
 		};
-		const fonts = this.fonts();
-		if (fonts.length) options.fonts = fonts;
 		if ('payment' === this.mode) {
 			options.amount = this.toMinor(quote.total);
 			if (quote.hasSubscription) options.setupFutureUsage = 'off_session';
@@ -272,38 +270,6 @@ const DigiStripe = {
 			variables: Object.assign({}, own.variables, given.variables || {}),
 			rules: Object.assign({}, own.rules, given.rules || {})
 		});
-	},
-
-	// The font files of the theme's font, for the frames of Stripe when the site lets them load.
-	fonts() {
-		const scope = this.form?.closest('.dc') || document.body;
-		const family = (getComputedStyle(scope).fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
-		const sources = [];
-		if (!family) return sources;
-		Array.from(document.styleSheets).forEach(sheet => {
-			let rules = [];
-			try {
-				rules = Array.from(sheet.cssRules || []);
-			} catch (e) {
-				return;
-			}
-			rules.forEach(rule => {
-				if (!(rule instanceof CSSFontFaceRule) || sources.length >= 4) return;
-				if (rule.style.getPropertyValue('font-family').replace(/["']/g, '').trim() !== family) return;
-				const url = (rule.style.getPropertyValue('src').match(/url\(["']?([^"')]+)["']?\)/) || [])[1];
-				if (!url) return;
-				// Stripe loads font files over HTTPS only: any other address would leave its fields blank.
-				const href = new URL(url, sheet.href || window.location.href).href;
-				if (!href.startsWith('https://')) return;
-				sources.push({
-					family,
-					src: `url(${href})`,
-					weight: rule.style.getPropertyValue('font-weight') || '400',
-					style: rule.style.getPropertyValue('font-style') || 'normal'
-				});
-			});
-		});
-		return sources;
 	},
 
 	expressBox() {
