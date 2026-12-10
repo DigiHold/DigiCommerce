@@ -157,6 +157,9 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// The shop's own pages print their title, so the theme's one is left out there.
 			add_action( 'wp', array( $this, 'hide_theme_title' ) );
 
+			// Pages that show a buyer's cart, order or account are never stored by a page cache.
+			add_action( 'wp', array( $this, 'no_page_cache' ), 1 );
+
 			// Admin protection if enabled and setup wizard.
 			add_action( 'admin_init', array( $this, 'admin_init' ) );
 			add_filter( 'show_admin_bar', array( $this, 'handle_admin_bar' ), 20, 1 );
@@ -1006,6 +1009,32 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				$this->is_affiliate_page() ||
 				is_singular( 'digi_product' ) ||
 				is_singular( 'digi_order' );
+		}
+
+		/**
+		 * The checkout, account, reset password, thank you and affiliate pages show what belongs to one visitor: page
+		 * caches such as WP Rocket must never store them and serve them to the next visitor.
+		 */
+		public function no_page_cache() {
+			$pages = array_filter(
+				array_map(
+					'intval',
+					array(
+						$this->get_option( 'checkout_page_id' ),
+						$this->get_option( 'account_page_id' ),
+						$this->get_option( 'reset_password_page_id' ),
+						$this->get_option( 'payment_success_page_id' ),
+						$this->get_option( 'affiliate_account_page_id' ),
+					)
+				)
+			);
+			if ( ! $pages || ! is_page( $pages ) ) {
+				return;
+			}
+			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true );
+			}
+			nocache_headers();
 		}
 
 		/**

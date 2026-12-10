@@ -364,6 +364,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: Parent categories show the number of their products instead of 0.
 * Fixed: The add to cart block works on any page, and a product without a default price selects its first price.
 * Fixed: The review notice shows only to administrators, and only they can dismiss it.
+* Fixed: Page caches such as WP Rocket no longer store the checkout, account, thank you, password and affiliate pages, so a buyer never gets an empty cart or the cart of another visitor.
 * Fixed: When the answer of the shop is lost after 3D Secure, pressing Pay again finishes the order instead of charging the card a second time.
 * Fixed: Two quick clicks on Remove at checkout remove the right product, and a reload after Remove no longer puts the product back.
 * Fixed: A refused download shows its reason next to the file instead of nothing.
