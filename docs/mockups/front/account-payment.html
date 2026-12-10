@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce payment methods (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html" aria-current="page">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<section class="dc-section">
+					<div class="dc-section-head">
+						<h1>Payment methods</h1>
+						<button type="button" class="dc-button-secondary" id="add-open" aria-expanded="false" aria-controls="add-card">Add a card</button>
+					</div>
+					<table class="dc-table">
+						<thead>
+							<tr><th>Card</th><th>Expires</th><th>Default</th><th class="is-end" aria-label="Action"></th></tr>
+						</thead>
+						<tbody>
+							<tr><td>Visa ending in 4242</td><td class="dc-figure">12/2028</td><td><span class="dc-status is-quiet">Default</span></td><td class="is-end"></td></tr>
+							<tr id="card-mc"><td>Mastercard ending in 4444</td><td class="dc-figure">08/2027</td><td><button type="button" class="dc-link-button">Make default</button></td><td class="is-end"><button type="button" class="dc-link-button" id="remove-open">Remove</button></td></tr>
+						</tbody>
+					</table>
+					<p class="dc-help">Subscriptions renew with the default card, and Stripe keeps the card numbers.</p>
+					<div class="dc-confirm" id="remove-confirm" hidden>
+						<p>Remove the Mastercard ending in 4444 from your account? The default card cannot be removed.</p>
+						<div class="dc-actions">
+							<button type="button" class="dc-button-secondary is-alert" id="remove-yes">Remove the card</button>
+							<button type="button" class="dc-link-button" id="remove-no">Keep it</button>
+						</div>
+					</div>
+				</section>
+
+				<form class="dc-add-card" id="add-card" hidden>
+					<h2>Add a card</h2>
+					<div class="dc-card-fields">
+						<div class="dc-field is-full"><label for="card">Card number</label><input type="text" id="card" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234"></div>
+						<div class="dc-field"><label for="exp">Expiry</label><input type="text" id="exp" autocomplete="cc-exp" placeholder="MM / YY"></div>
+						<div class="dc-field"><label for="cvc">Security code</label><input type="text" id="cvc" autocomplete="cc-csc" placeholder="CVC"></div>
+					</div>
+					<div class="dc-form-foot">
+						<button class="dc-button" type="submit">Save the card</button>
+						<button type="button" class="dc-link-button" id="add-cancel">Cancel</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// Add a card opens the card fields under the list; ?view=add opens them at once.
+var addOpen = document.getElementById('add-open');
+var addCard = document.getElementById('add-card');
+function toggleAdd(open) {
+	addCard.hidden = !open;
+	addOpen.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+toggleAdd(new URLSearchParams(location.search).get('view') === 'add');
+addOpen.addEventListener('click', function () { toggleAdd(addCard.hidden); });
+document.getElementById('add-cancel').addEventListener('click', function () { toggleAdd(false); });
+addCard.addEventListener('submit', function (event) { event.preventDefault(); toggleAdd(false); });
+
+// Remove asks once, under the list.
+var removeConfirm = document.getElementById('remove-confirm');
+document.getElementById('remove-open').addEventListener('click', function () { removeConfirm.hidden = false; });
+document.getElementById('remove-no').addEventListener('click', function () { removeConfirm.hidden = true; });
+document.getElementById('remove-yes').addEventListener('click', function () {
+	document.getElementById('card-mc').remove();
+	removeConfirm.hidden = true;
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

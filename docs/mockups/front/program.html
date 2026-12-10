@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce program (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-mock" aria-label="Mockup states">
+			<span>Mockup state</span>
+			<button type="button" data-state="paid">Visitor, paid program</button>
+			<button type="button" data-state="free">Visitor, free program</button>
+			<button type="button" data-state="full">Program full</button>
+			<button type="button" data-state="student">Enrolled student</button>
+		</div>
+
+		<p class="dc-crumbs"><a href="programs.html">Programs</a> / Photography</p>
+
+		<div class="dc-program-head">
+			<h1>Photo basics</h1>
+			<p>Clear photos and screen captures of what you sell, taken with a phone and a window.</p>
+		</div>
+
+		<div class="dc-program">
+			<div class="dc-program-body">
+				<section class="dc-section">
+					<h2>What you learn</h2>
+					<div class="dc-prose">
+						<p>Photo basics teaches you to take clear pictures of what you sell with the phone you already own. You light a product with a window, frame it so the buyer sees what matters, then export files that load fast on a product page.</p>
+						<p>The second section covers screen captures, for plugins, themes and apps. Each lesson ends with a short exercise and each section with a quiz. Finish the program to get your certificate.</p>
+					</div>
+				</section>
+
+				<!-- Outline for a visitor: one preview lesson, the rest locked. -->
+				<section class="dc-section" data-show="paid free full">
+					<h2>Program outline</h2>
+					<p data-show="paid full">Light and exposure is free to watch before you buy.</p>
+					<p data-show="free" hidden>Light and exposure is free to watch before you enroll.</p>
+					<div class="dc-outline">
+						<div>
+							<div class="dc-outline-head"><h3>Light</h3><span>3 lessons, 7 steps</span></div>
+							<p class="dc-outline-desc">How much light a photo needs, and where to find it at home.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title"><a href="lesson.html">Light and exposure</a></span><a class="dc-outline-state" href="lesson.html">Preview</a><span class="dc-outline-time">12 min</span></li>
+								<li><span class="dc-outline-title is-locked">Window light at home</span><span class="dc-outline-state"></span><span class="dc-outline-time">9 min</span></li>
+								<li><span class="dc-outline-title is-locked">White balance</span><span class="dc-outline-state"></span><span class="dc-outline-time">8 min</span></li>
+								<li><span class="dc-outline-title is-locked">Light check</span><span class="dc-outline-state"></span><span class="dc-outline-time">10 min</span><span class="dc-outline-note">Quiz, 5 questions</span></li>
+							</ul>
+						</div>
+						<div>
+							<div class="dc-outline-head"><h3>Framing</h3><span>3 lessons, 7 steps</span></div>
+							<p class="dc-outline-desc">What to keep in the frame, then the files the shop needs.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title is-locked">Framing a subject</span><span class="dc-outline-state"></span><span class="dc-outline-time">14 min</span></li>
+								<li><span class="dc-outline-title is-locked">Capturing a screen</span><span class="dc-outline-state"></span><span class="dc-outline-time">10 min</span></li>
+								<li><span class="dc-outline-title is-locked">Export for the web</span><span class="dc-outline-state"></span><span class="dc-outline-time">7 min</span></li>
+								<li><span class="dc-outline-title is-locked">Framing check</span><span class="dc-outline-state"></span><span class="dc-outline-time">10 min</span><span class="dc-outline-note">Quiz, 5 questions</span></li>
+							</ul>
+						</div>
+						<div>
+							<div class="dc-outline-head"><h3>Program quizzes</h3><span>1 quiz</span></div>
+							<p class="dc-outline-desc">One last quiz on the whole program, once every lesson is done.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title is-locked">Photo basics final check</span><span class="dc-outline-state"></span><span class="dc-outline-time">20 min</span><span class="dc-outline-note">Quiz, 10 questions</span></li>
+							</ul>
+						</div>
+					</div>
+				</section>
+
+				<!-- Outline for an enrolled student: completed lessons, the current one, the quizzes still closed. -->
+				<section class="dc-section" data-show="student" hidden>
+					<h2>Program outline</h2>
+					<div class="dc-outline">
+						<div>
+							<div class="dc-outline-head"><h3>Light</h3><span>3 of 3 lessons</span></div>
+							<p class="dc-outline-desc">How much light a photo needs, and where to find it at home.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title"><a href="lesson.html">Light and exposure</a></span><span class="dc-outline-state">Completed</span><span class="dc-outline-time">12 min</span></li>
+								<li><span class="dc-outline-title"><a href="lesson.html">Window light at home</a></span><span class="dc-outline-state">Completed</span><span class="dc-outline-time">9 min</span></li>
+								<li><span class="dc-outline-title"><a href="lesson.html">White balance</a></span><span class="dc-outline-state">Completed</span><span class="dc-outline-time">8 min</span></li>
+								<li><span class="dc-outline-title"><a href="quiz.html">Light check</a></span><span class="dc-outline-state"></span><span class="dc-outline-time">10 min</span><span class="dc-outline-note">Quiz, 5 questions</span></li>
+							</ul>
+						</div>
+						<div>
+							<div class="dc-outline-head"><h3>Framing</h3><span>0 of 3 lessons</span></div>
+							<p class="dc-outline-desc">What to keep in the frame, then the files the shop needs.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title"><a href="lesson.html">Framing a subject</a></span><span class="dc-outline-state is-now">1 of 3 steps</span><span class="dc-outline-time">14 min</span></li>
+								<li><span class="dc-outline-title"><a href="lesson.html">Capturing a screen</a></span><span class="dc-outline-state"></span><span class="dc-outline-time">10 min</span></li>
+								<li><span class="dc-outline-title"><a href="lesson.html">Export for the web</a></span><span class="dc-outline-state"></span><span class="dc-outline-time">7 min</span></li>
+								<li><span class="dc-outline-title is-locked">Framing check</span><span class="dc-outline-state">Locked</span><span class="dc-outline-time">10 min</span><span class="dc-outline-note">Quiz, 5 questions, opens after the 3 lessons of Framing (0 of 3 done)</span></li>
+							</ul>
+						</div>
+						<div>
+							<div class="dc-outline-head"><h3>Program quizzes</h3><span>1 quiz</span></div>
+							<p class="dc-outline-desc">One last quiz on the whole program, once every lesson is done.</p>
+							<ul class="dc-outline-list">
+								<li><span class="dc-outline-title is-locked">Photo basics final check</span><span class="dc-outline-state">Locked</span><span class="dc-outline-time">20 min</span><span class="dc-outline-note">Quiz, 10 questions, opens after all 6 lessons (3 of 6 done)</span></li>
+							</ul>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<aside class="dc-buy dc-receipt">
+				<p class="dc-price-hero" data-show="paid full">$39<small>paid once</small></p>
+				<p class="dc-price-hero" data-show="free" hidden>Free</p>
+				<div class="dc-progress-figure" data-show="student" hidden>
+					<p class="dc-price-hero">50%<small>3 of 6 lessons completed</small></p>
+					<div class="dc-progress" role="progressbar" aria-label="Progress in Photo basics" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span style="width: 50%"></span></div>
+				</div>
+
+				<a class="dc-button is-block" href="checkout.html" data-show="paid">Buy the program</a>
+				<button class="dc-button is-block" type="button" data-show="free" hidden>Enroll now</button>
+				<a class="dc-button is-block" href="lesson.html" data-show="student" hidden>Continue where you left off</a>
+				<p class="dc-note" data-show="full" hidden>This program is full, enrollment is closed for now.</p>
+
+				<p class="dc-buy-after" data-show="paid">The lessons open as soon as the payment goes through.</p>
+				<p class="dc-buy-after" data-show="free" hidden>Enrolling is free, and the lessons open at once.</p>
+				<p class="dc-buy-after" data-show="student" hidden>You stopped at Framing a subject, 1 of 3 steps done.</p>
+
+				<dl class="dc-facts dc-small">
+					<dt>Length</dt><dd>1 hour</dd>
+					<dt>Lessons</dt><dd>6, in 2 sections</dd>
+					<dt>Quizzes</dt><dd>3</dd>
+					<dt>Students</dt><dd>17</dd>
+				</dl>
+			</aside>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// Mockup only: one state of the page at a time, also opened from the address (#paid, #free, #full, #student).
+function showState(state) {
+	document.querySelectorAll('[data-show]').forEach(function (element) {
+		element.hidden = element.getAttribute('data-show').split(' ').indexOf(state) === -1;
+	});
+	document.querySelectorAll('.dc-mock button').forEach(function (button) {
+		button.setAttribute('aria-pressed', button.getAttribute('data-state') === state ? 'true' : 'false');
+	});
+}
+document.querySelectorAll('.dc-mock button').forEach(function (button) {
+	button.addEventListener('click', function () { showState(button.getAttribute('data-state')); });
+});
+showState(['paid', 'free', 'full', 'student'].indexOf(location.hash.slice(1)) > -1 ? location.hash.slice(1) : 'paid');
+</script>
+</body>
+</html>

@@ -1,0 +1,578 @@
+/* Buyer pages of the shop (mockup): shop grid, one price product, side cart, minimal checkout, empty cart, thanks.
+   Loaded after front.css and pages.css; uses their tokens only. */
+
+/* Mockup only: switches the state a page shows. Never shipped. */
+
+.dc-mock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    align-items: center;
+    max-width: 1120px;
+    margin: 0 auto 28px;
+    padding: 10px 14px;
+    border: 1px dashed var(--dc-line-strong);
+    border-radius: var(--dc-radius);
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    label {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--dc-text);
+        cursor: pointer;
+    }
+
+    input {
+        margin: 0;
+        accent-color: var(--dc-ink);
+    }
+}
+
+/* Shop: the categories on the left, the order on the right, then the products. */
+
+.dc-shop {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-shop-bar {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 40px;
+}
+
+.dc-filter {
+    min-width: 0;
+
+    ul {
+        display: flex;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+        }
+
+        &[aria-current="true"] {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+    }
+
+    .dc-count {
+        color: var(--dc-muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+    }
+}
+
+.dc-field.dc-sort {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    > label {
+        color: var(--dc-muted);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    select {
+        width: auto;
+        min-width: 220px;
+    }
+}
+
+/* A grid of products: the image, the name and its price on one line, one line about it. No card around it. */
+
+.dc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dc-tile {
+    display: grid;
+    gap: 16px;
+    color: inherit;
+    text-decoration: none;
+
+    img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+    }
+
+    h2 {
+        color: var(--dc-ink);
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    &:hover h2 {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        border-radius: var(--dc-radius);
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 4px;
+    }
+}
+
+.dc-tile-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-items: baseline;
+}
+
+.dc-tile-price {
+    color: var(--dc-ink);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+
+    span {
+        color: var(--dc-muted);
+        font-weight: 400;
+    }
+}
+
+.dc-tile-line {
+    grid-column: 1 / -1;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-grid-empty {
+    color: var(--dc-muted);
+}
+
+/* An amount the buyer types, the currency inside the field. */
+
+.dc-amount {
+    position: relative;
+
+    > span {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        color: var(--dc-muted);
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+}
+
+.dc-field .dc-amount input {
+    padding-left: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-help.is-alert {
+    color: var(--dc-alert);
+}
+
+.dc-buy-form {
+    display: grid;
+    gap: 18px;
+}
+
+.dc-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Side cart: a panel from the right over a dimmed page, the whole width on phones. The page stays still behind it. */
+
+html.dc-locked,
+html.dc-locked body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.dc-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--dc-ink) 40%, transparent);
+}
+
+.dc-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    width: min(440px, 100%);
+    overflow-y: auto;
+    background: var(--dc-panel);
+    border-left: 1px solid var(--dc-line);
+}
+
+.dc-drawer-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 26px 28px 20px;
+    border-bottom: 1px solid var(--dc-line);
+
+    h2 span {
+        margin-left: 6px;
+        color: var(--dc-muted);
+        font-weight: 500;
+    }
+}
+
+.dc-drawer-body {
+    display: grid;
+    gap: 20px;
+    padding: 22px 28px 8px;
+}
+
+.dc-drawer-foot {
+    display: grid;
+    gap: 12px;
+    padding: 0 28px 28px;
+
+    .dc-totals {
+        margin: 0;
+        padding-top: 18px;
+    }
+
+    .dc-totals .is-total {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .dc-receipt-note {
+        margin: 0 0 6px;
+    }
+}
+
+.dc .dc-cart-added {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--dc-line);
+    color: var(--dc-ink);
+    font-weight: 600;
+}
+
+.dc-line-remove {
+    margin-top: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dc-muted);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--dc-ink);
+    }
+}
+
+.dc-lines .dc-line-thumb {
+    align-items: start;
+}
+
+/* Checkout in one column (the minimal layout): the order on top, then the form. */
+
+.dc-one {
+    max-width: 640px;
+    margin: 0 auto;
+
+    .dc-checkout-head {
+        margin-bottom: 20px;
+    }
+
+    .dc-checkout-side {
+        position: static;
+        margin-bottom: 44px;
+    }
+}
+
+.dc .dc-login-line {
+    margin-bottom: 28px;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-login {
+    display: grid;
+    gap: 18px;
+    margin-bottom: 36px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--dc-line);
+
+    .dc-button-secondary {
+        justify-self: start;
+    }
+}
+
+/* Empty cart. */
+
+.dc-empty {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-empty-message {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    max-width: 560px;
+
+    > p:not(.dc-small) {
+        font-size: 17px;
+    }
+
+    .dc-button {
+        margin-top: 8px;
+    }
+
+    .dc-small {
+        margin-top: 4px;
+    }
+}
+
+.dc-empty-more {
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--dc-line);
+}
+
+/* Thanks: the files first, the receipt on the side, the billing under the files. */
+
+.dc-thanks {
+    display: grid;
+    grid-template-areas:
+        "files side"
+        "billing side";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-thanks-files {
+    display: grid;
+    grid-area: files;
+    gap: 44px;
+}
+
+.dc-thanks-files > .dc-section + .dc-section {
+    margin-top: 0;
+}
+
+.dc-thanks-side {
+    position: sticky;
+    top: 32px;
+    display: grid;
+    grid-area: side;
+    gap: 32px;
+}
+
+.dc-thanks-billing {
+    grid-area: billing;
+}
+
+.dc-receipt-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+
+    h2 {
+        margin: 0;
+    }
+}
+
+.dc-file-get {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    .dc-field select {
+        min-width: 150px;
+        min-height: 44px;
+        font-size: 15px;
+    }
+}
+
+.dc-license {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+
+    .dc-copy {
+        justify-self: stretch;
+    }
+}
+
+.dc-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+
+    h3 {
+        margin-bottom: 6px;
+        color: var(--dc-muted);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+
+    address {
+        color: var(--dc-ink);
+        font-style: normal;
+        line-height: 1.65;
+    }
+}
+
+.dc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+}
+
+/* The offer after a purchase: its own ruled block under the receipt, one quiet button. */
+
+.dc-offer {
+    display: grid;
+    gap: 16px;
+    padding-top: 22px;
+    border-top: 2px solid var(--dc-ink);
+
+    h2 {
+        font-size: 17px;
+    }
+
+    .dc-lines {
+        padding: 14px 0;
+        border-top: 1px solid var(--dc-line);
+        border-bottom: 1px solid var(--dc-line);
+    }
+
+    .dc-button-secondary {
+        justify-self: start;
+    }
+}
+
+/* Tablet and phone. */
+
+@media (max-width: 960px) {
+    .dc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 40px 24px;
+    }
+
+    .dc-shop-bar {
+        flex-direction: column;
+        align-items: stretch;
+        margin: 20px 0 32px;
+    }
+
+    .dc-filter {
+        overflow-x: auto;
+        margin: 0 -16px;
+        padding: 0 16px;
+        -webkit-overflow-scrolling: touch;
+
+        ul {
+            width: max-content;
+        }
+    }
+
+    .dc-field.dc-sort select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .dc-thanks {
+        grid-template-areas:
+            "files"
+            "side"
+            "billing";
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 44px;
+    }
+
+    .dc-thanks-side {
+        position: static;
+    }
+
+    .dc-one .dc-checkout-side {
+        margin-bottom: 36px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dc-drawer {
+        border-left: 0;
+    }
+
+    .dc-drawer-head,
+    .dc-drawer-body,
+    .dc-drawer-foot {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .dc-file-list li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .dc-file-get .dc-field {
+        flex: 1;
+    }
+
+    .dc-parties {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

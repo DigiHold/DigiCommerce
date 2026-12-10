@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce account (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html" aria-current="page">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<section class="dc-section">
+					<h1>Orders</h1>
+					<table class="dc-table">
+						<thead>
+							<tr><th>Order</th><th>Product</th><th class="is-hide-phone">Date</th><th>Status</th><th class="is-figure">Total</th></tr>
+						</thead>
+						<tbody>
+							<tr><td><a href="account-order.html">#0046</a></td><td>DigiCommerce Pro, Business</td><td class="is-hide-phone">December 10, 2026</td><td><span class="dc-status">Free trial until December 24, 2026</span></td><td class="is-figure">$0.00</td></tr>
+							<tr><td><a href="account-order.html">#0045</a></td><td>Photo basics</td><td class="is-hide-phone">December 9, 2026</td><td><span class="dc-status is-quiet">Completed</span></td><td class="is-figure">$39.00</td></tr>
+							<tr><td><a href="account-order.html">#0031</a></td><td>Consultation, 60 min</td><td class="is-hide-phone">November 18, 2026</td><td><span class="dc-status is-quiet">Completed</span></td><td class="is-figure">$80.00</td></tr>
+							<tr><td><a href="account-order.html">#0012</a></td><td>DigiFlash Pro</td><td class="is-hide-phone">October 2, 2026</td><td><span class="dc-status is-quiet">Refunded</span></td><td class="is-figure"><s>$59.00</s></td></tr>
+						</tbody>
+					</table>
+				</section>
+
+				<section class="dc-section">
+					<h2>Downloads</h2>
+					<ul class="dc-lines">
+						<li><div><p class="dc-line-name">digicommerce-pro.zip</p><p class="dc-line-meta">DigiCommerce Pro, version 1.4.0, 6.4 MB</p></div><a class="dc-button-secondary" href="#">Download</a></li>
+						<li><div><p class="dc-line-name">photo-basics-workbook.pdf</p><p class="dc-line-meta">Photo basics, 2.1 MB</p></div><a class="dc-button-secondary" href="#">Download</a></li>
+					</ul>
+				</section>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

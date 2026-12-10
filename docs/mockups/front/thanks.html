@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce payment success (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="commerce.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-checkout-head">
+			<h1>Payment received</h1>
+			<p>Order #0047 of December 10, 2026. The receipt and the download links also went to marie.durand@example.com.</p>
+		</div>
+
+		<div class="dc-thanks">
+			<div class="dc-thanks-files">
+				<section class="dc-section">
+					<h2>Downloads</h2>
+					<ul class="dc-lines dc-file-list">
+						<li>
+							<div><p class="dc-line-name">digiflash-pro.zip</p><p class="dc-line-meta">DigiFlash Pro, version 1.2.0, 4.8 MB</p></div>
+							<div class="dc-file-get">
+								<div class="dc-field">
+									<select aria-label="Version of DigiFlash Pro">
+										<option>Version 1.2.0</option>
+										<option>Version 1.1.0</option>
+										<option>Version 1.0.0</option>
+									</select>
+								</div>
+								<a class="dc-button-secondary" href="#">Download</a>
+							</div>
+						</li>
+						<li>
+							<div><p class="dc-line-name">photo-basics-workbook.pdf</p><p class="dc-line-meta">Photo basics workbook, 2.1 MB</p></div>
+							<div class="dc-file-get"><a class="dc-button-secondary" href="#">Download</a></div>
+						</li>
+					</ul>
+				</section>
+
+				<section class="dc-section">
+					<h2>License key</h2>
+					<div class="dc-license">
+						<p class="dc-line-name">DigiFlash Pro, 1 site</p>
+						<div class="dc-copy"><code id="license-key">DGFL-7K2Q-91XC-4M8P</code><button type="button" id="copy-key">Copy</button></div>
+						<p class="dc-help">Enter it on your site to receive the updates of DigiFlash Pro.</p>
+						<a class="dc-small" href="account-licenses.html">Manage your licenses</a>
+					</div>
+				</section>
+			</div>
+
+			<div class="dc-thanks-side">
+				<div class="dc-receipt">
+					<div class="dc-receipt-head">
+						<h2>Order #0047</h2>
+						<span class="dc-status">Completed</span>
+					</div>
+					<ul class="dc-lines">
+						<li>
+							<div class="dc-line-thumb"><img src="img/shop-licenses.jpg" alt=""><div><p class="dc-line-name">DigiFlash Pro</p><p class="dc-line-meta">1 site, renews every year</p></div></div>
+							<p class="dc-line-amount">$59.00</p>
+						</li>
+						<li>
+							<div class="dc-line-thumb"><img src="img/shop-orders.jpg" alt=""><div><p class="dc-line-name">Photo basics workbook</p><p class="dc-line-meta">PDF, 64 pages</p></div></div>
+							<p class="dc-line-amount">$19.00</p>
+						</li>
+					</ul>
+					<dl class="dc-totals">
+						<dt>Subtotal</dt><dd>$78.00</dd>
+						<dt>VAT 20%</dt><dd>$15.60</dd>
+						<dt class="is-total">Total paid</dt><dd class="is-total">$93.60</dd>
+					</dl>
+					<p class="dc-receipt-next">Then <strong>$70.80 a year</strong> for DigiFlash Pro, from December 10, 2027.</p>
+				</div>
+
+				<section class="dc-offer" id="offer">
+					<h2>Add to your order</h2>
+					<ul class="dc-lines">
+						<li>
+							<div class="dc-line-thumb"><img src="img/shop-programs.jpg" alt=""><div><p class="dc-line-name">Photo basics</p><p class="dc-line-meta">The online course, VAT included</p></div></div>
+							<p class="dc-line-amount">$34.80</p>
+						</li>
+					</ul>
+					<p>Pay with the card of this order in one click, for the next 30 minutes.</p>
+					<button type="button" class="dc-button-secondary" id="offer-add">Add to my order</button>
+					<p class="dc-note is-success" id="offer-done" role="status" hidden>It's added to your order, and the email with the files is on its way.</p>
+				</section>
+			</div>
+
+			<section class="dc-section dc-thanks-billing">
+				<h2>Invoice #0047</h2>
+				<div class="dc-parties">
+					<div>
+						<h3>Billed to</h3>
+						<address>Marie Durand<br>14 rue des Lilas<br>75011 Paris<br>France</address>
+					</div>
+					<div>
+						<h3>Sold by</h3>
+						<address>DigiHold<br>Nantua<br>France<br>VAT FR12345678901</address>
+					</div>
+				</div>
+				<div class="dc-actions">
+					<a class="dc-button-secondary" href="#">Download the invoice</a>
+					<a class="dc-small" href="account-order.html">See this order in your account</a>
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// Copy puts the license key on the clipboard and says so for a moment.
+document.getElementById('copy-key').addEventListener('click', function () {
+	var button = this;
+	var key = document.getElementById('license-key').textContent;
+	if (navigator.clipboard) {
+		navigator.clipboard.writeText(key).catch(function () {});
+	}
+	button.textContent = 'Copied';
+	setTimeout(function () { button.textContent = 'Copy'; }, 1600);
+});
+
+// The offer is paid with the card of the order; the answer replaces the button.
+document.getElementById('offer-add').addEventListener('click', function () {
+	this.hidden = true;
+	document.getElementById('offer-done').hidden = false;
+});
+</script>
+</body>
+</html>

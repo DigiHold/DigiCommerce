@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce product page (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<p class="dc-crumbs"><a href="shop.html">Shop</a> / Plugins</p>
+
+		<div class="dc-product">
+			<div>
+				<img class="dc-gallery-main" id="main-image" src="img/orders.jpg" alt="Orders in DigiCommerce">
+				<ul class="dc-gallery-thumbs">
+					<li><button type="button" aria-current="true" data-src="img/orders.jpg"><img src="img/orders.jpg" alt="Orders"></button></li>
+					<li><button type="button" data-src="img/reports.jpg"><img src="img/reports.jpg" alt="Reports"></button></li>
+					<li><button type="button" data-src="img/subscriptions.jpg"><img src="img/subscriptions.jpg" alt="Subscriptions"></button></li>
+					<li><button type="button" data-src="img/licenses.jpg"><img src="img/licenses.jpg" alt="Licenses"></button></li>
+				</ul>
+			</div>
+
+			<form class="dc-buy" action="checkout.html">
+				<div>
+					<h1>DigiCommerce Pro</h1>
+					<p class="dc-buy-lead">Subscriptions, license keys, affiliates and courses for your DigiCommerce shop, in one plugin.</p>
+				</div>
+
+				<p class="dc-price-hero" id="price-hero">$99<small>a year</small></p>
+
+				<fieldset class="dc-fieldset">
+					<legend class="dc-legend">Choose a license</legend>
+					<ul class="dc-choices">
+						<li><label><input type="radio" name="price" value="starter"><span class="dc-line-name">Starter</span><span class="dc-line-amount">$59</span><span class="dc-choice-terms">1 site, renews every year</span></label></li>
+						<li><label><input type="radio" name="price" value="business" checked><span class="dc-line-name">Business</span><span class="dc-line-amount">$99</span><span class="dc-choice-terms">5 sites, 14 days free, then every year</span></label></li>
+						<li><label><input type="radio" name="price" value="agency"><span class="dc-line-name">Agency</span><span class="dc-line-amount"><s>$199</s>$149</span><span class="dc-choice-terms">Unlimited sites, renews every year</span></label></li>
+					</ul>
+				</fieldset>
+
+				<button class="dc-button is-block" type="submit" id="buy-button">Start the free trial</button>
+				<p class="dc-buy-after" id="buy-after">Nothing to pay for 14 days, then $99 a year. Cancel any time from your account.</p>
+			</form>
+		</div>
+
+		<div class="dc-product-more">
+			<section class="dc-section">
+				<h2>About this plugin</h2>
+				<div class="dc-prose">
+					<p>DigiCommerce Pro adds what a shop of digital products needs after its first sales. Subscriptions renew through Stripe and PayPal, license keys unlock updates for your plugins and themes, and an affiliate program pays the people who send you buyers.</p>
+					<p>It works with the free DigiCommerce plugin and keeps every order, customer and setting you already have. Courses, quizzes and certificates come with it, and so do bookings for calls and rooms.</p>
+				</div>
+			</section>
+
+			<section class="dc-section">
+				<h2>What you get</h2>
+				<dl class="dc-facts">
+					<dt>Delivery</dt><dd>Download and license key at once</dd>
+					<dt>Sites</dt><dd>1, 5 or unlimited</dd>
+					<dt>Updates</dt><dd>As long as the license runs</dd>
+					<dt>Support</dt><dd>By email, within a day</dd>
+					<dt>Refund</dt><dd>Within 14 days</dd>
+				</dl>
+			</section>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// The chosen price becomes the number of the page, and the line under the button follows it.
+var prices = {
+	starter: { hero: '$59<small>a year</small>', button: 'Buy now', after: 'Paid once a year. Cancel any time from your account.' },
+	business: { hero: '$99<small>a year</small>', button: 'Start the free trial', after: 'Nothing to pay for 14 days, then $99 a year. Cancel any time from your account.' },
+	agency: { hero: '$149<small>the first year</small>', button: 'Buy now', after: '$199 a year after the first year. Cancel any time from your account.' }
+};
+document.querySelectorAll('input[name="price"]').forEach(function (radio) {
+	radio.addEventListener('change', function () {
+		var p = prices[radio.value];
+		document.getElementById('price-hero').innerHTML = p.hero;
+		document.getElementById('buy-button').textContent = p.button;
+		document.getElementById('buy-after').textContent = p.after;
+	});
+});
+
+// Gallery: a thumbnail shows its image in the large frame.
+document.querySelectorAll('.dc-gallery-thumbs button').forEach(function (button) {
+	button.addEventListener('click', function () {
+		document.getElementById('main-image').src = button.getAttribute('data-src');
+		document.querySelectorAll('.dc-gallery-thumbs button').forEach(function (other) { other.removeAttribute('aria-current'); });
+		button.setAttribute('aria-current', 'true');
+	});
+});
+</script>
+</body>
+</html>

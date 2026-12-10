@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce booking (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-checkout-head">
+			<h1>Consultation</h1>
+			<p>A video call with DigiHold about your shop, for 1 to 3 people.</p>
+		</div>
+
+		<div class="dc-checkout">
+			<form class="dc-checkout-form dc-booking" action="account-bookings.html">
+				<section class="dc-section">
+					<h2>Pick a day</h2>
+					<div class="dc-calendar">
+						<div class="dc-calendar-head">
+							<h3>December 2026</h3>
+							<div>
+								<button type="button" class="dc-button-secondary" aria-label="Previous month" disabled>&lsaquo;</button>
+								<button type="button" class="dc-button-secondary" aria-label="Next month">&rsaquo;</button>
+							</div>
+						</div>
+							<ul class="dc-days" id="days">
+								<li class="dc-weekday" aria-hidden="true">Mon</li>
+								<li class="dc-weekday" aria-hidden="true">Tue</li>
+								<li class="dc-weekday" aria-hidden="true">Wed</li>
+								<li class="dc-weekday" aria-hidden="true">Thu</li>
+								<li class="dc-weekday" aria-hidden="true">Fri</li>
+								<li class="dc-weekday" aria-hidden="true">Sat</li>
+								<li class="dc-weekday" aria-hidden="true">Sun</li>
+								<li></li>
+								<li><button type="button" class="dc-day" data-day="1" aria-label="Tuesday, December 1" disabled>1</button></li>
+								<li><button type="button" class="dc-day" data-day="2" aria-label="Wednesday, December 2" disabled>2</button></li>
+								<li><button type="button" class="dc-day" data-day="3" aria-label="Thursday, December 3" disabled>3</button></li>
+								<li><button type="button" class="dc-day" data-day="4" aria-label="Friday, December 4" disabled>4</button></li>
+								<li><button type="button" class="dc-day" data-day="5" aria-label="Saturday, December 5" disabled>5</button></li>
+								<li><button type="button" class="dc-day" data-day="6" aria-label="Sunday, December 6" disabled>6</button></li>
+								<li><button type="button" class="dc-day" data-day="7" aria-label="Monday, December 7" disabled>7</button></li>
+								<li><button type="button" class="dc-day" data-day="8" aria-label="Tuesday, December 8" disabled>8</button></li>
+								<li><button type="button" class="dc-day" data-day="9" aria-label="Wednesday, December 9" disabled>9</button></li>
+								<li><button type="button" class="dc-day" data-day="10" aria-label="Thursday, December 10" disabled>10</button></li>
+								<li><button type="button" class="dc-day" data-day="11" aria-label="Friday, December 11" aria-pressed="false">11</button></li>
+								<li><button type="button" class="dc-day" data-day="12" aria-label="Saturday, December 12" disabled>12</button></li>
+								<li><button type="button" class="dc-day" data-day="13" aria-label="Sunday, December 13" disabled>13</button></li>
+								<li><button type="button" class="dc-day" data-day="14" aria-label="Monday, December 14" aria-pressed="false">14</button></li>
+								<li><button type="button" class="dc-day" data-day="15" aria-label="Tuesday, December 15" disabled>15</button></li>
+								<li><button type="button" class="dc-day" data-day="16" aria-label="Wednesday, December 16" aria-pressed="true">16</button></li>
+								<li><button type="button" class="dc-day" data-day="17" aria-label="Thursday, December 17" aria-pressed="false">17</button></li>
+								<li><button type="button" class="dc-day" data-day="18" aria-label="Friday, December 18" aria-pressed="false">18</button></li>
+								<li><button type="button" class="dc-day" data-day="19" aria-label="Saturday, December 19" disabled>19</button></li>
+								<li><button type="button" class="dc-day" data-day="20" aria-label="Sunday, December 20" disabled>20</button></li>
+								<li><button type="button" class="dc-day" data-day="21" aria-label="Monday, December 21" aria-pressed="false">21</button></li>
+								<li><button type="button" class="dc-day" data-day="22" aria-label="Tuesday, December 22" disabled>22</button></li>
+								<li><button type="button" class="dc-day" data-day="23" aria-label="Wednesday, December 23" aria-pressed="false">23</button></li>
+								<li><button type="button" class="dc-day" data-day="24" aria-label="Thursday, December 24" disabled>24</button></li>
+								<li><button type="button" class="dc-day" data-day="25" aria-label="Friday, December 25" disabled>25</button></li>
+								<li><button type="button" class="dc-day" data-day="26" aria-label="Saturday, December 26" disabled>26</button></li>
+								<li><button type="button" class="dc-day" data-day="27" aria-label="Sunday, December 27" disabled>27</button></li>
+								<li><button type="button" class="dc-day" data-day="28" aria-label="Monday, December 28" aria-pressed="false">28</button></li>
+								<li><button type="button" class="dc-day" data-day="29" aria-label="Tuesday, December 29" aria-pressed="false">29</button></li>
+								<li><button type="button" class="dc-day" data-day="30" aria-label="Wednesday, December 30" aria-pressed="false">30</button></li>
+								<li><button type="button" class="dc-day" data-day="31" aria-label="Thursday, December 31" disabled>31</button></li>
+							</ul>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<fieldset class="dc-fieldset">
+						<legend class="dc-legend" id="times-legend">Free times on Wednesday, December 16</legend>
+						<ul class="dc-times">
+							<li><label><input type="radio" name="time" value="9:00 AM"><span>9:00 AM</span></label></li>
+							<li><label><input type="radio" name="time" value="10:00 AM" checked><span>10:00 AM</span></label></li>
+							<li><label><input type="radio" name="time" value="11:00 AM"><span>11:00 AM</span></label></li>
+							<li><label><input type="radio" name="time" value="2:00 PM"><span>2:00 PM</span></label></li>
+							<li><label><input type="radio" name="time" value="4:00 PM"><span>4:00 PM</span></label></li>
+							<li><label><input type="radio" name="time" value="5:00 PM"><span>5:00 PM</span></label></li>
+						</ul>
+					</fieldset>
+					<p class="dc-help">Calls run on weekdays from tomorrow, for 60 minutes, in Paris time.</p>
+					<div class="dc-field dc-half">
+						<label for="people">Number of people</label>
+						<select id="people"><option>1</option><option selected>2</option><option>3</option></select>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Your details</h2>
+					<div class="dc-fields">
+						<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name" value="Marie"></div>
+						<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name" value="Durand"></div>
+						<div class="dc-field"><label for="email">Email</label><input type="email" id="email" autocomplete="email" value="marie.durand@example.com"></div>
+						<div class="dc-field"><label for="phone">Phone <span class="dc-optional">optional</span></label><input type="tel" id="phone" autocomplete="tel"></div>
+						<div class="dc-field is-full"><label for="topic">What the call is about</label><select id="topic"><option value="">Please select</option><option selected>Setting up DigiCommerce</option><option>Moving from another shop plugin</option><option>Something else</option></select></div>
+						<div class="dc-field is-full"><label for="site">Your website <span class="dc-optional">optional</span></label><input type="text" id="site" inputmode="url" placeholder="https://"></div>
+						<div class="dc-field is-full"><label for="notes">Special requests <span class="dc-optional">optional</span></label><textarea id="notes"></textarea></div>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Payment</h2>
+					<ul class="dc-methods">
+						<li>
+							<label><input type="radio" name="method" checked><span>Card</span><span class="dc-cards">Visa, Mastercard, Amex</span></label>
+							<div class="dc-method-body">
+								<div class="dc-card-fields">
+									<div class="dc-field is-full"><label for="card">Card number</label><input type="text" id="card" inputmode="numeric" placeholder="1234 1234 1234 1234"></div>
+									<div class="dc-field"><label for="exp">Expiry</label><input type="text" id="exp" placeholder="MM / YY"></div>
+									<div class="dc-field"><label for="cvc">Security code</label><input type="text" id="cvc" placeholder="CVC"></div>
+								</div>
+							</div>
+						</li>
+						<li><label><input type="radio" name="method"><span>PayPal</span><span class="dc-cards">Pay from your PayPal account</span></label></li>
+					</ul>
+				</section>
+
+				<section class="dc-section dc-pay">
+					<p class="dc-pay-sum"><span>Due today</span><strong>$40.00</strong><span class="dc-muted">50% of $80.00</span></p>
+					<button class="dc-button is-block" type="submit">Confirm and pay</button>
+					<p class="dc-terms">By paying you accept the <a href="#">terms of sale</a>.</p>
+				</section>
+			</form>
+
+			<aside class="dc-checkout-side" id="checkout-side">
+				<button type="button" class="dc-order-toggle" id="order-toggle" aria-expanded="false"><span>Show the booking</span><span>$40.00 today</span></button>
+				<div class="dc-receipt">
+					<h2>Your booking</h2>
+					<ul class="dc-lines">
+						<li>
+							<div><p class="dc-line-name">Consultation</p><p class="dc-line-meta" id="summary-day">Wednesday, December 16, 2026</p><p class="dc-line-meta"><span id="summary-time">10:00 AM to 11:00 AM</span>, <span id="summary-people">2 people</span></p></div>
+							<p class="dc-line-amount">$80.00</p>
+						</li>
+					</ul>
+					<dl class="dc-totals">
+						<dt>Left to pay later</dt><dd>$40.00</dd>
+						<dt class="is-total">Due today, 50%</dt><dd class="is-total">$40.00</dd>
+					</dl>
+				</div>
+			</aside>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// On phones the booking folds behind its amount.
+document.getElementById('order-toggle').addEventListener('click', function () {
+	var side = document.getElementById('checkout-side');
+	var open = side.classList.toggle('is-open');
+	this.setAttribute('aria-expanded', open ? 'true' : 'false');
+	this.firstElementChild.textContent = open ? 'Hide the booking' : 'Show the booking';
+});
+
+// A day, a time and the number of people fill the receipt.
+var ends = { '9:00 AM': '10:00 AM', '10:00 AM': '11:00 AM', '11:00 AM': '12:00 PM', '2:00 PM': '3:00 PM', '4:00 PM': '5:00 PM', '5:00 PM': '6:00 PM' };
+document.querySelectorAll('.dc-day:not(:disabled)').forEach(function (day) {
+	day.addEventListener('click', function () {
+		document.querySelectorAll('.dc-day[aria-pressed]').forEach(function (other) { other.setAttribute('aria-pressed', 'false'); });
+		day.setAttribute('aria-pressed', 'true');
+		var name = new Date(2026, 11, +day.getAttribute('data-day')).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+		document.getElementById('times-legend').textContent = 'Free times on ' + name;
+		document.getElementById('summary-day').textContent = name + ', 2026';
+	});
+});
+document.querySelectorAll('.dc-times input').forEach(function (input) {
+	input.addEventListener('change', function () {
+		document.getElementById('summary-time').textContent = input.value + ' to ' + ends[input.value];
+	});
+});
+document.getElementById('people').addEventListener('change', function () {
+	document.getElementById('summary-people').textContent = this.value + (this.value === '1' ? ' person' : ' people');
+});
+</script>
+</body>
+</html>

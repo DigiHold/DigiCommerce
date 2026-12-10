@@ -1,0 +1,1047 @@
+/* Programs, lessons, quizzes, the certificate and bookings (mockup). Uses the tokens of front.css only. */
+
+/* Mockup only: the switch between the states of one page. Not a piece of the design. */
+
+.dc-mock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    max-width: 1120px;
+    margin: 0 auto 32px;
+    padding: 10px 12px;
+    border: 1px dashed var(--dc-line-strong);
+    border-radius: var(--dc-radius);
+    color: var(--dc-muted);
+    font-size: 13px;
+
+    button {
+        min-height: 32px;
+        padding: 0 12px;
+        background: var(--dc-panel);
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            border-color: var(--dc-ink);
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+    }
+}
+
+/* Head of a page: the title, a line under it, an action or a control on the right. */
+
+.dc-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    align-items: end;
+    justify-content: space-between;
+    max-width: 1120px;
+    margin: 0 auto 36px;
+
+    > div:first-child {
+        max-width: 680px;
+    }
+
+    p {
+        color: var(--dc-muted);
+        font-size: 17px;
+    }
+}
+
+.dc-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Progress: a thin ink line on the line colour, the words carry the figure. */
+
+.dc-progress {
+    height: 3px;
+    overflow: hidden;
+    background: var(--dc-line);
+    border-radius: 3px;
+
+    span {
+        display: block;
+        height: 100%;
+        background: var(--dc-ink);
+    }
+}
+
+/* Programs archive: one ruled row per program, the price or the progress on the right. */
+
+.dc-sort {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    label {
+        color: var(--dc-muted);
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    select {
+        min-width: 200px;
+    }
+}
+
+.dc-programs {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    > li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px 170px;
+        gap: 10px 40px;
+        align-items: center;
+        padding: 28px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+
+    h2 a {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.dc-program-lead {
+    margin-top: 4px;
+    color: var(--dc-text);
+}
+
+.dc-program-meta {
+    margin-top: 8px;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    .dc-status {
+        margin-right: 6px;
+        color: var(--dc-ink);
+    }
+}
+
+.dc-program-price {
+    color: var(--dc-ink);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+
+    s {
+        margin-right: 8px;
+        color: var(--dc-muted);
+        font-size: 16px;
+        font-weight: 400;
+    }
+}
+
+.dc-program-progress {
+    display: grid;
+    gap: 8px;
+    color: var(--dc-ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dc-program-action {
+    display: grid;
+
+    > * {
+        width: 100%;
+    }
+}
+
+.dc-pagination {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    max-width: 1120px;
+    margin: 28px auto 0;
+    font-size: 15px;
+
+    a,
+    span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-ink);
+        text-decoration: none;
+    }
+
+    a:hover {
+        background: var(--dc-ground);
+    }
+
+    [aria-current="page"] {
+        font-weight: 700;
+    }
+}
+
+/* One program: the outline on the left, the enrolment on the right. */
+
+.dc-program-head {
+    max-width: 1120px;
+    margin: 0 auto 44px;
+
+    p {
+        max-width: 680px;
+        color: var(--dc-text);
+        font-size: 18px;
+    }
+}
+
+.dc-program {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-program-body {
+    display: grid;
+    gap: 56px;
+    min-width: 0;
+
+    > .dc-section + .dc-section {
+        margin-top: 0;
+    }
+}
+
+.dc-progress-figure {
+    display: grid;
+    gap: 12px;
+}
+
+/* The outline: sections, then one ruled row per lesson or quiz with its state and its length. */
+
+.dc-outline {
+    display: grid;
+    gap: 40px;
+}
+
+.dc-outline-head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    justify-content: space-between;
+
+    h3 {
+        font-size: 17px;
+    }
+
+    span {
+        color: var(--dc-ink);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+}
+
+.dc-outline-desc {
+    margin-top: 4px;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-outline-list {
+    margin: 12px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 64px;
+        gap: 2px 20px;
+        align-items: baseline;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+}
+
+.dc-outline-title {
+    color: var(--dc-ink);
+    font-weight: 600;
+
+    a {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &.is-locked {
+        color: var(--dc-text);
+        font-weight: 500;
+    }
+}
+
+.dc-outline-state {
+    color: var(--dc-muted);
+    font-size: 14px;
+    text-align: right;
+    white-space: nowrap;
+
+    &.is-now {
+        color: var(--dc-ink);
+        font-weight: 600;
+    }
+}
+
+.dc-outline-time {
+    color: var(--dc-muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.dc-outline-note {
+    grid-column: 1 / -1;
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+/* Lesson and quiz: the outline of the program beside the page. */
+
+.dc-course {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-course-nav {
+    position: sticky;
+    top: 32px;
+}
+
+.dc-course-toggle {
+    display: none;
+}
+
+.dc-course-list {
+    display: grid;
+    gap: 22px;
+}
+
+.dc-course-program {
+    display: grid;
+    gap: 8px;
+
+    a {
+        color: var(--dc-ink);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    p {
+        color: var(--dc-muted);
+        font-size: 14px;
+    }
+}
+
+.dc-course-section {
+    h3 {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        padding: 0 10px;
+        font-size: 14px;
+
+        span {
+            color: var(--dc-text);
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+        }
+    }
+
+    ul {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 8px 10px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        line-height: 1.35;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+        }
+
+        &[aria-current="page"] {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+
+        span + span {
+            color: var(--dc-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+    }
+}
+
+.dc-course-main {
+    display: grid;
+    gap: 40px;
+    min-width: 0;
+    max-width: 640px;
+
+    .dc-prose {
+        max-width: none;
+    }
+
+    > .dc-section + .dc-section {
+        margin-top: 0;
+    }
+}
+
+.dc-course-main .dc-crumbs {
+    margin-bottom: 14px;
+}
+
+.dc-lesson-meta {
+    margin-top: 10px;
+    color: var(--dc-muted);
+    font-size: 15px;
+}
+
+.dc-lesson-figure {
+    margin: 8px 0;
+
+    img {
+        width: 100%;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+    }
+
+    figcaption {
+        margin-top: 10px;
+        color: var(--dc-muted);
+        font-size: 14px;
+    }
+}
+
+/* Steps of a lesson: one ruled row per step, the box on the left. */
+
+.dc-steps {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    li {
+        padding: 16px 0;
+        border-bottom: 1px solid var(--dc-line);
+    }
+
+    strong {
+        display: block;
+        color: var(--dc-ink);
+        font-weight: 600;
+    }
+
+    .dc-check span span {
+        color: var(--dc-muted);
+        font-size: 14px;
+    }
+}
+
+.dc-lesson-reset {
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    align-items: center;
+}
+
+/* Previous and next: two links on one ruled line. */
+
+.dc-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--dc-line);
+
+    a {
+        display: grid;
+        gap: 2px;
+        color: var(--dc-ink);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover span + span {
+            text-decoration: underline;
+        }
+
+        span:first-child {
+            color: var(--dc-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+    }
+
+    a + a,
+    .is-next {
+        text-align: right;
+    }
+}
+
+/* Quiz: the counter and the time left, the answers as ruled choices, the result as one figure. */
+
+.dc-quiz-bar {
+    display: grid;
+    gap: 10px;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        color: var(--dc-ink);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .dc-figure {
+        color: var(--dc-text);
+        font-weight: 500;
+    }
+}
+
+.dc-question {
+    display: grid;
+    gap: 18px;
+
+    h2 {
+        font-size: 24px;
+        line-height: 1.3;
+    }
+}
+
+.dc-question legend {
+    margin-bottom: 8px;
+    padding: 0;
+}
+
+.dc-explanation strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--dc-ink);
+}
+
+.dc-answers {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid var(--dc-line);
+    }
+
+    label {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        padding: 16px 0;
+        color: var(--dc-ink);
+        cursor: pointer;
+    }
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--dc-ink);
+    }
+
+    input:disabled + span {
+        cursor: default;
+    }
+
+    li:has(input:checked) label {
+        font-weight: 700;
+    }
+}
+
+.dc-answer-mark {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &.is-right {
+        color: var(--dc-success);
+    }
+
+    &.is-wrong {
+        color: var(--dc-alert);
+    }
+}
+
+.dc-hint p {
+    margin-top: 8px;
+    color: var(--dc-text);
+    font-size: 15px;
+}
+
+.dc-quiz-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--dc-line);
+
+    div {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+    }
+}
+
+.dc-quiz-result {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+
+    .dc-row-actions {
+        margin-top: 14px;
+    }
+}
+
+/* Certificate: a sheet on the receipt ground, left aligned, one ruled row per fact. */
+
+.dc-cert-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-cert {
+    display: grid;
+    gap: 28px;
+    max-width: 720px;
+    padding: 40px;
+
+    h2 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.1;
+    }
+
+    .dc-facts {
+        font-size: 17px;
+    }
+}
+
+.dc-cert-site {
+    color: var(--dc-ink);
+    font-weight: 700;
+}
+
+.dc-cert-sign {
+    display: grid;
+    gap: 2px;
+
+    strong {
+        color: var(--dc-ink);
+        font-size: 17px;
+    }
+}
+
+.dc-cert-verify {
+    color: var(--dc-muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Booking: a month to pick a day, the free times as boxes, the receipt beside. */
+
+.dc-calendar {
+    padding: 14px 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+}
+
+.dc-calendar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+
+    h3 {
+        font-size: 17px;
+    }
+
+    div {
+        display: flex;
+        gap: 6px;
+    }
+
+    button {
+        min-width: 48px;
+        padding: 0;
+    }
+}
+
+.dc-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.dc-weekday {
+    padding-bottom: 6px;
+    color: var(--dc-muted);
+    font-size: 13px;
+}
+
+.dc-day {
+    width: 100%;
+    min-height: 46px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--dc-radius);
+    color: var(--dc-ink);
+    font: inherit;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--dc-ground);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        background: none;
+        color: var(--dc-line-strong);
+        font-weight: 500;
+        cursor: default;
+    }
+
+    &.is-between {
+        background: var(--dc-ground);
+        border-radius: 0;
+    }
+
+    &[aria-pressed="true"],
+    &.is-start,
+    &.is-end {
+        background: var(--dc-ink);
+        color: var(--dc-panel);
+    }
+}
+
+.dc-times {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    label {
+        display: block;
+        cursor: pointer;
+    }
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+        color: var(--dc-ink);
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    label:hover span {
+        background: var(--dc-ground);
+    }
+
+    input:checked + span {
+        background: var(--dc-ink);
+        border-color: var(--dc-ink);
+        color: var(--dc-panel);
+    }
+
+    input:focus-visible + span {
+        outline: 3px solid var(--dc-ring);
+        outline-offset: 2px;
+    }
+}
+
+.dc-half {
+    max-width: calc(50% - 8px);
+}
+
+/* A date range: the two ends of the stay with the hours set by the owner. */
+
+.dc-stay {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--dc-line-strong);
+
+    > div {
+        display: grid;
+        gap: 2px;
+        padding: 14px 0;
+    }
+
+    > div + div {
+        padding-left: 20px;
+        border-left: 1px solid var(--dc-line);
+    }
+
+    span {
+        color: var(--dc-muted);
+        font-size: 14px;
+    }
+
+    strong {
+        color: var(--dc-ink);
+        font-weight: 600;
+    }
+}
+
+.dc-booking .dc-methods {
+    border: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+    border-radius: 0;
+
+    > li > label {
+        padding: 16px 0;
+    }
+
+    .dc-method-body {
+        padding: 0 0 18px 36px;
+    }
+}
+
+.dc-totals > dt.is-total:first-child,
+.dc-totals > dt.is-total:first-child + dd.is-total {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* Phone. */
+
+@media (max-width: 960px) {
+    .dc-program,
+    .dc-course {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .dc-program .dc-buy {
+        order: -1;
+    }
+
+    .dc-course-nav {
+        position: static;
+    }
+
+    .dc-course-toggle {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        padding: 16px 0;
+        background: none;
+        border: 0;
+        border-top: 2px solid var(--dc-ink);
+        border-bottom: 1px solid var(--dc-line);
+        border-radius: 0;
+        color: var(--dc-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+
+        span + span {
+            color: var(--dc-muted);
+            font-weight: 500;
+        }
+    }
+
+    .dc-course-nav:not(.is-open) .dc-course-list {
+        display: none;
+    }
+
+    .dc-course-nav.is-open .dc-course-list {
+        padding-top: 20px;
+    }
+}
+
+@media (max-width: 782px) {
+    .dc-page-head {
+        margin-bottom: 28px;
+    }
+
+    .dc-sort {
+        width: 100%;
+
+        select {
+            min-width: 0;
+        }
+
+        .dc-field {
+            flex: 1;
+        }
+    }
+
+    .dc-programs > li {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px 20px;
+        padding: 24px 0;
+
+        > :first-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .dc-program-price {
+        text-align: left;
+    }
+
+    .dc-program-action > * {
+        width: auto;
+    }
+
+    .dc-program-body .dc-section-head,
+    .dc-course-main .dc-section-head,
+    .dc-checkout-form .dc-section-head {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .dc-outline-list li {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        .dc-outline-time {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .dc-outline-state {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .dc-outline-note {
+            grid-column: 1;
+            grid-row: 2;
+        }
+    }
+
+    .dc-question h2 {
+        font-size: 21px;
+    }
+
+    .dc-quiz-nav {
+        flex-direction: column-reverse;
+        align-items: stretch;
+
+        > .dc-button {
+            width: 100%;
+        }
+    }
+
+    .dc-cert {
+        padding: 24px 20px;
+
+        h2 {
+            font-size: 26px;
+        }
+    }
+
+    .dc-cert .dc-facts {
+        font-size: 15px;
+    }
+
+    .dc-day {
+        min-height: 42px;
+    }
+
+    .dc-times {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dc-half {
+        max-width: none;
+    }
+
+    .dc-stay {
+        grid-template-columns: minmax(0, 1fr);
+
+        > div + div {
+            padding-left: 0;
+            border-top: 1px solid var(--dc-line);
+            border-left: 0;
+        }
+    }
+}

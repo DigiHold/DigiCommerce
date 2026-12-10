@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce certificate (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<p class="dc-crumbs"><a href="account.html">My account</a> / <a href="account-programs.html">Programs</a> / Photo basics</p>
+
+		<div class="dc-page-head">
+			<div>
+				<h1>Your certificate</h1>
+				<p>Keep it as a PDF, or share the address at the bottom so anyone can check it.</p>
+			</div>
+			<div class="dc-page-actions">
+				<a class="dc-button" href="#" download>Download as PDF</a>
+				<button type="button" class="dc-button-secondary" id="print">Print</button>
+			</div>
+		</div>
+
+		<div class="dc-cert-wrap">
+			<div class="dc-cert dc-receipt">
+				<p class="dc-cert-site">DigiHold</p>
+				<h2>Certificate of completion</h2>
+				<dl class="dc-facts">
+					<dt>Student</dt><dd>Marie Durand</dd>
+					<dt>Program</dt><dd>Photo basics</dd>
+					<dt>Issued on</dt><dd>December 20, 2026</dd>
+					<dt>Certificate ID</dt><dd class="dc-figure">CERT-2026-12-42-7KQ3</dd>
+				</dl>
+				<div class="dc-cert-sign"><strong>Léa Martin</strong><span>Program director</span></div>
+				<p class="dc-cert-verify">Verify this certificate at digihold.me/certificate/verify/CERT-2026-12-42-7KQ3</p>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// Print opens the browser's print dialog on the sheet.
+document.getElementById('print').addEventListener('click', function () { window.print(); });
+</script>
+</body>
+</html>

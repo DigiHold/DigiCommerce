@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce reset password (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-auth">
+			<!-- Step 1: the email of the account. -->
+			<form id="ask" data-state="ask">
+				<div class="dc-auth-head">
+					<h1>Reset password</h1>
+					<p>Enter the email of your account. We send you a link to choose a new password.</p>
+				</div>
+				<div class="dc-field">
+					<label for="email">Email</label>
+					<input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+				</div>
+				<button class="dc-button is-block" type="submit">Email me a reset link</button>
+				<p class="dc-note is-success" id="ask-sent" role="status" hidden>If an account uses this address, a reset link is on its way, and it works for one hour.</p>
+				<p class="dc-help">This form is protected by reCAPTCHA, and the Google <a href="#">privacy policy</a> and <a href="#">terms</a> apply.</p>
+				<p><a href="login.html">Back to log in</a></p>
+			</form>
+
+			<!-- Step 2: the page the link opens (?state=new). -->
+			<form id="choose" data-state="new" hidden>
+				<div class="dc-auth-head">
+					<h1>New password</h1>
+				</div>
+				<div class="dc-field">
+					<label for="new-password">Password</label>
+					<div class="dc-password">
+						<input type="password" id="new-password" autocomplete="new-password" required>
+						<button type="button" aria-controls="new-password">Show</button>
+					</div>
+					<p class="dc-help" id="strength" aria-live="polite">Strength: <span class="dc-status is-quiet">not set yet</span></p>
+				</div>
+				<ul class="dc-rules" id="rules">
+					<li data-rule="length">At least 8 characters</li>
+					<li data-rule="upper">One uppercase letter</li>
+					<li data-rule="lower">One lowercase letter</li>
+					<li data-rule="number">One number</li>
+					<li data-rule="special">One special character</li>
+				</ul>
+				<button class="dc-button is-block" type="submit">Save the new password</button>
+				<p class="dc-note is-success" id="choose-saved" role="status" hidden>Your new password is saved, so you can <a href="login.html">log in</a> with it now.</p>
+			</form>
+
+			<!-- A link that was used or is too old (?state=expired). -->
+			<div class="dc-auth-head" data-state="expired" hidden>
+				<h1>Reset password</h1>
+				<p class="dc-note is-error">This reset link is invalid or has expired. <a href="reset.html">Ask for a new link</a></p>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// Each state of the reset has its own address, as the email link opens the second one.
+var state = new URLSearchParams(location.search).get('state') || 'ask';
+document.querySelectorAll('[data-state]').forEach(function (el) {
+	el.hidden = el.getAttribute('data-state') !== state;
+});
+
+document.getElementById('ask').addEventListener('submit', function (event) {
+	event.preventDefault();
+	document.getElementById('ask-sent').hidden = false;
+});
+
+document.getElementById('choose').addEventListener('submit', function (event) {
+	event.preventDefault();
+	document.getElementById('choose-saved').hidden = false;
+});
+
+// Show or hide the typed password.
+document.querySelectorAll('.dc-password button').forEach(function (button) {
+	button.addEventListener('click', function () {
+		var input = document.getElementById(button.getAttribute('aria-controls'));
+		input.type = input.type === 'password' ? 'text' : 'password';
+		button.textContent = input.type === 'password' ? 'Show' : 'Hide';
+	});
+});
+
+// The rules turn green as the password meets them, and the strength is a word.
+var tests = { length: /.{8,}/, upper: /[A-Z]/, lower: /[a-z]/, number: /[0-9]/, special: /[^A-Za-z0-9]/ };
+document.getElementById('new-password').addEventListener('input', function () {
+	var value = this.value, met = 0;
+	document.querySelectorAll('#rules li').forEach(function (li) {
+		var ok = tests[li.getAttribute('data-rule')].test(value);
+		li.classList.toggle('is-met', ok);
+		met += ok ? 1 : 0;
+	});
+	var word = value === '' ? 'not set yet' : met < 3 ? 'weak' : met < 5 ? 'medium' : 'strong';
+	document.querySelector('#strength span').textContent = word;
+	document.querySelector('#strength span').className = 'dc-status' + (word === 'weak' ? ' is-alert' : word === 'not set yet' ? ' is-quiet' : '');
+});
+</script>
+</body>
+</html>

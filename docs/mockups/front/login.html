@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce log in (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-auth">
+			<!-- Log in: what My account shows to a visitor. -->
+			<form id="login-form" action="account.html">
+				<div class="dc-auth-head">
+					<h1>Log in</h1>
+					<p><a href="?form=register" data-show="register">Create an account</a></p>
+				</div>
+
+				<div class="dc-social">
+					<a class="dc-button-secondary" href="#">Continue with Google</a>
+					<a class="dc-button-secondary" href="#">Continue with GitHub</a>
+				</div>
+				<p class="dc-or">or with your password</p>
+
+				<div class="dc-field">
+					<label for="username">Email or username</label>
+					<input type="text" id="username" autocomplete="username" required>
+				</div>
+				<div class="dc-field">
+					<label for="password">Password</label>
+					<div class="dc-password">
+						<input type="password" id="password" autocomplete="current-password" required>
+						<button type="button" aria-controls="password">Show</button>
+					</div>
+				</div>
+				<div class="dc-auth-row">
+					<label class="dc-check"><input type="checkbox"><span>Remember me</span></label>
+					<a href="reset.html">Forgot your password?</a>
+				</div>
+				<button class="dc-button is-block" type="submit">Log in</button>
+				<p><button type="button" class="dc-link-button" id="magic-open" aria-expanded="false" aria-controls="magic-form">Email me a sign in link instead</button></p>
+				<p class="dc-help">This form is protected by reCAPTCHA, and the Google <a href="#">privacy policy</a> and <a href="#">terms</a> apply.</p>
+			</form>
+
+			<!-- Create an account: shown when the shop allows sign up. -->
+			<form id="register-form" action="account.html" hidden>
+				<div class="dc-auth-head">
+					<h1>Create an account</h1>
+					<p><a href="login.html" data-show="login">Log in to an existing account</a></p>
+				</div>
+
+				<div class="dc-social">
+					<a class="dc-button-secondary" href="#">Continue with Google</a>
+					<a class="dc-button-secondary" href="#">Continue with GitHub</a>
+				</div>
+				<p class="dc-or">or with a password</p>
+
+				<div class="dc-field">
+					<label for="reg-username">Username</label>
+					<input type="text" id="reg-username" autocomplete="username" required>
+				</div>
+				<div class="dc-field">
+					<label for="reg-email">Email</label>
+					<input type="email" id="reg-email" autocomplete="email" placeholder="you@example.com" required>
+				</div>
+				<div class="dc-field">
+					<label for="reg-password">Password</label>
+					<div class="dc-password">
+						<input type="password" id="reg-password" autocomplete="new-password" required>
+						<button type="button" aria-controls="reg-password">Show</button>
+					</div>
+				</div>
+				<div class="dc-field">
+					<label for="reg-repeat">Repeat the password</label>
+					<div class="dc-password">
+						<input type="password" id="reg-repeat" autocomplete="new-password" required>
+						<button type="button" aria-controls="reg-repeat">Show</button>
+					</div>
+				</div>
+				<button class="dc-button is-block" type="submit">Create the account</button>
+				<p class="dc-help">This form is protected by reCAPTCHA, and the Google <a href="#">privacy policy</a> and <a href="#">terms</a> apply.</p>
+			</form>
+
+			<!-- Sign in with a link: offered when the shop turns it on, folded behind its text link. -->
+			<form class="dc-auth-more" id="magic-form" hidden>
+				<h2>Sign in with a link</h2>
+				<div class="dc-field">
+					<label for="magic-email">Email</label>
+					<input type="email" id="magic-email" autocomplete="email" placeholder="you@example.com" required>
+				</div>
+				<button class="dc-button-secondary" type="submit">Email me a sign in link</button>
+				<p class="dc-note is-success" id="magic-sent" role="status" hidden>If an account uses this address, a sign in link is on its way. It works once, for 15 minutes.</p>
+			</form>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// Log in and Create an account swap in place, as today; ?form=register opens the second one.
+function showForm(name) {
+	document.getElementById('login-form').hidden = name === 'register';
+	document.getElementById('register-form').hidden = name !== 'register';
+	if (name === 'register') { toggleMagic(false); }
+}
+
+// The sign in link opens under the log in form; ?form=link opens it at once.
+function toggleMagic(open) {
+	document.getElementById('magic-form').hidden = !open;
+	document.getElementById('magic-open').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.getElementById('magic-open').addEventListener('click', function () {
+	toggleMagic(document.getElementById('magic-form').hidden);
+	if (!document.getElementById('magic-form').hidden) { document.getElementById('magic-email').focus(); }
+});
+toggleMagic(new URLSearchParams(location.search).get('form') === 'link');
+showForm(new URLSearchParams(location.search).get('form'));
+document.querySelectorAll('[data-show]').forEach(function (link) {
+	link.addEventListener('click', function (event) {
+		event.preventDefault();
+		showForm(link.getAttribute('data-show'));
+	});
+});
+
+// Show or hide the typed password.
+document.querySelectorAll('.dc-password button').forEach(function (button) {
+	button.addEventListener('click', function () {
+		var input = document.getElementById(button.getAttribute('aria-controls'));
+		input.type = input.type === 'password' ? 'text' : 'password';
+		button.textContent = input.type === 'password' ? 'Show' : 'Hide';
+	});
+});
+
+// The sign in link: the same answer whether the address has an account or not.
+document.getElementById('magic-form').addEventListener('submit', function (event) {
+	event.preventDefault();
+	document.getElementById('magic-sent').hidden = false;
+});
+</script>
+</body>
+</html>

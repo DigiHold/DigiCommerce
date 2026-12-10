@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce profile (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html" aria-current="page">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<form id="profile-form">
+					<section class="dc-section">
+						<h1>Profile</h1>
+						<div class="dc-fields">
+							<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name" value="Marie"></div>
+							<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name" value="Durand"></div>
+							<div class="dc-field"><label for="email">Email</label><input type="email" id="email" autocomplete="email" value="marie.durand@example.com"></div>
+							<div class="dc-field"><label for="phone">Phone <span class="dc-optional">optional</span></label><input type="tel" id="phone" autocomplete="tel" value="+33 6 12 34 56 78"></div>
+						</div>
+					</section>
+
+					<section class="dc-section">
+						<h2>Billing details</h2>
+						<p class="dc-help">New invoices use these details, and past invoices keep theirs.</p>
+						<div class="dc-fields">
+							<div class="dc-field"><label for="company">Company <span class="dc-optional">optional</span></label><input type="text" id="company" autocomplete="organization" value="Studio Durand"></div>
+							<div class="dc-field"><label for="vat">VAT number <span class="dc-optional">optional</span></label><input type="text" id="vat" value="FR12345678901"></div>
+							<div class="dc-field is-full"><label for="country">Country</label><select id="country" autocomplete="country-name"><option>France</option><option>Germany</option><option>United States</option></select></div>
+							<div class="dc-field is-full"><label for="address">Address</label><input type="text" id="address" autocomplete="street-address" value="8 rue des Lilas"></div>
+							<div class="dc-field"><label for="postal">Postal code</label><input type="text" id="postal" autocomplete="postal-code" value="69003"></div>
+							<div class="dc-field"><label for="city">City</label><input type="text" id="city" autocomplete="address-level2" value="Lyon"></div>
+							<div class="dc-field"><label for="state">State or region <span class="dc-optional">optional</span></label><input type="text" id="state" autocomplete="address-level1"></div>
+						</div>
+					</section>
+
+					<section class="dc-section">
+						<div class="dc-form-foot">
+							<button class="dc-button" type="submit">Save changes</button>
+							<p class="dc-status is-quiet" id="profile-saved" role="status" hidden>Saved, and your next invoices use these details.</p>
+						</div>
+					</section>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// Save shows its result next to the button.
+document.getElementById('profile-form').addEventListener('submit', function (event) {
+	event.preventDefault();
+	document.getElementById('profile-saved').hidden = false;
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

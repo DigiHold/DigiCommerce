@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce stay booking (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-checkout-head">
+			<h1>Mountain room</h1>
+			<p>A quiet double room under the roof, with a view of the mountains.</p>
+		</div>
+
+		<div class="dc-checkout">
+			<form class="dc-checkout-form dc-booking" action="account-bookings.html">
+				<section class="dc-section">
+					<h2>Pick your dates</h2>
+					<div class="dc-stay">
+						<div><span>Check in</span><strong id="check-in">Saturday, December 26</strong><span>from 3:00 PM</span></div>
+						<div><span>Check out</span><strong id="check-out">Monday, December 28</strong><span>by 11:00 AM</span></div>
+					</div>
+					<div class="dc-calendar">
+						<div class="dc-calendar-head">
+							<h3>December 2026</h3>
+							<div>
+								<button type="button" class="dc-button-secondary" aria-label="Previous month" disabled>&lsaquo;</button>
+								<button type="button" class="dc-button-secondary" aria-label="Next month">&rsaquo;</button>
+							</div>
+						</div>
+							<ul class="dc-days" id="days">
+								<li class="dc-weekday" aria-hidden="true">Mon</li>
+								<li class="dc-weekday" aria-hidden="true">Tue</li>
+								<li class="dc-weekday" aria-hidden="true">Wed</li>
+								<li class="dc-weekday" aria-hidden="true">Thu</li>
+								<li class="dc-weekday" aria-hidden="true">Fri</li>
+								<li class="dc-weekday" aria-hidden="true">Sat</li>
+								<li class="dc-weekday" aria-hidden="true">Sun</li>
+								<li></li>
+								<li><button type="button" class="dc-day" data-day="1" aria-label="Tuesday, December 1" disabled>1</button></li>
+								<li><button type="button" class="dc-day" data-day="2" aria-label="Wednesday, December 2" disabled>2</button></li>
+								<li><button type="button" class="dc-day" data-day="3" aria-label="Thursday, December 3" disabled>3</button></li>
+								<li><button type="button" class="dc-day" data-day="4" aria-label="Friday, December 4" disabled>4</button></li>
+								<li><button type="button" class="dc-day" data-day="5" aria-label="Saturday, December 5" disabled>5</button></li>
+								<li><button type="button" class="dc-day" data-day="6" aria-label="Sunday, December 6" disabled>6</button></li>
+								<li><button type="button" class="dc-day" data-day="7" aria-label="Monday, December 7" disabled>7</button></li>
+								<li><button type="button" class="dc-day" data-day="8" aria-label="Tuesday, December 8" disabled>8</button></li>
+								<li><button type="button" class="dc-day" data-day="9" aria-label="Wednesday, December 9" disabled>9</button></li>
+								<li><button type="button" class="dc-day" data-day="10" aria-label="Thursday, December 10" disabled>10</button></li>
+								<li><button type="button" class="dc-day" data-day="11" aria-label="Friday, December 11">11</button></li>
+								<li><button type="button" class="dc-day" data-day="12" aria-label="Saturday, December 12">12</button></li>
+								<li><button type="button" class="dc-day" data-day="13" aria-label="Sunday, December 13">13</button></li>
+								<li><button type="button" class="dc-day" data-day="14" aria-label="Monday, December 14">14</button></li>
+								<li><button type="button" class="dc-day" data-day="15" aria-label="Tuesday, December 15">15</button></li>
+								<li><button type="button" class="dc-day" data-day="16" aria-label="Wednesday, December 16">16</button></li>
+								<li><button type="button" class="dc-day" data-day="17" aria-label="Thursday, December 17">17</button></li>
+								<li><button type="button" class="dc-day" data-day="18" aria-label="Friday, December 18">18</button></li>
+								<li><button type="button" class="dc-day" data-day="19" aria-label="Saturday, December 19" disabled>19</button></li>
+								<li><button type="button" class="dc-day" data-day="20" aria-label="Sunday, December 20" disabled>20</button></li>
+								<li><button type="button" class="dc-day" data-day="21" aria-label="Monday, December 21">21</button></li>
+								<li><button type="button" class="dc-day" data-day="22" aria-label="Tuesday, December 22">22</button></li>
+								<li><button type="button" class="dc-day" data-day="23" aria-label="Wednesday, December 23">23</button></li>
+								<li><button type="button" class="dc-day" data-day="24" aria-label="Thursday, December 24">24</button></li>
+								<li><button type="button" class="dc-day" data-day="25" aria-label="Friday, December 25">25</button></li>
+								<li><button type="button" class="dc-day" data-day="26" aria-label="Saturday, December 26">26</button></li>
+								<li><button type="button" class="dc-day" data-day="27" aria-label="Sunday, December 27">27</button></li>
+								<li><button type="button" class="dc-day" data-day="28" aria-label="Monday, December 28">28</button></li>
+								<li><button type="button" class="dc-day" data-day="29" aria-label="Tuesday, December 29">29</button></li>
+								<li><button type="button" class="dc-day" data-day="30" aria-label="Wednesday, December 30">30</button></li>
+								<li><button type="button" class="dc-day" data-day="31" aria-label="Thursday, December 31" disabled>31</button></li>
+							</ul>
+					</div>
+					<p class="dc-help">Two nights at least, and the price is for the room whatever the number of people.</p>
+					<div class="dc-field dc-half">
+						<label for="people">Number of people</label>
+						<select id="people"><option>1</option><option selected>2</option></select>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Your details</h2>
+					<div class="dc-fields">
+						<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name" value="Marie"></div>
+						<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name" value="Durand"></div>
+						<div class="dc-field"><label for="email">Email</label><input type="email" id="email" autocomplete="email" value="marie.durand@example.com"></div>
+						<div class="dc-field"><label for="phone">Phone <span class="dc-optional">optional</span></label><input type="tel" id="phone" autocomplete="tel"></div>
+						<div class="dc-field is-full"><label for="notes">Special requests <span class="dc-optional">optional</span></label><textarea id="notes"></textarea></div>
+					</div>
+				</section>
+
+				<section class="dc-section dc-pay">
+					<p class="dc-pay-sum"><span>Charged online today</span><strong>$0.00</strong></p>
+					<button class="dc-button is-block" type="submit">Confirm the booking</button>
+				</section>
+			</form>
+
+			<aside class="dc-checkout-side" id="checkout-side">
+				<button type="button" class="dc-order-toggle" id="order-toggle" aria-expanded="false"><span>Show the stay</span><span id="toggle-total">$240.00</span></button>
+				<div class="dc-receipt">
+					<h2>Your stay</h2>
+					<ul class="dc-lines" id="nights">
+						<li><div><p class="dc-line-name">Night of Saturday, December 26</p></div><p class="dc-line-amount">$120.00</p></li>
+						<li><div><p class="dc-line-name">Night of Sunday, December 27</p></div><p class="dc-line-amount">$120.00</p></li>
+					</ul>
+					<dl class="dc-totals">
+						<dt class="is-total" id="total-label">Total, 2 nights</dt><dd class="is-total" id="total">$240.00</dd>
+					</dl>
+				</div>
+			</aside>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// On phones the stay folds behind its total.
+document.getElementById('order-toggle').addEventListener('click', function () {
+	var side = document.getElementById('checkout-side');
+	var open = side.classList.toggle('is-open');
+	this.setAttribute('aria-expanded', open ? 'true' : 'false');
+	this.firstElementChild.textContent = open ? 'Hide the stay' : 'Show the stay';
+});
+
+// The first day picked is the check in, the second the check out; the nights and the total follow.
+var start = 26, end = 28, minNights = 2, price = 120;
+function dayName(day) {
+	return new Date(2026, 11, day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function isFree(from, to) {
+	for (var night = from; night < to; night++) {
+		if (document.querySelector('.dc-day[data-day="' + night + '"]').disabled) return false;
+	}
+	return true;
+}
+function render() {
+	document.querySelectorAll('.dc-day').forEach(function (day) {
+		var value = +day.getAttribute('data-day');
+		day.classList.toggle('is-start', value === start);
+		day.classList.toggle('is-end', value === end);
+		day.classList.toggle('is-between', end !== null && value > start && value < end);
+	});
+	document.getElementById('check-in').textContent = dayName(start);
+	document.getElementById('check-out').textContent = end ? dayName(end) : 'Pick a day';
+	var nights = end ? end - start : 0, lines = '';
+	for (var night = start; night < start + nights; night++) {
+		lines += '<li><div><p class="dc-line-name">Night of ' + dayName(night) + '</p></div><p class="dc-line-amount">$' + price + '.00</p></li>';
+	}
+	document.getElementById('nights').innerHTML = lines;
+	document.getElementById('total-label').textContent = 'Total, ' + nights + (nights === 1 ? ' night' : ' nights');
+	document.getElementById('total').textContent = '$' + (nights * price) + '.00';
+	document.getElementById('toggle-total').textContent = '$' + (nights * price) + '.00';
+}
+document.querySelectorAll('.dc-day:not(:disabled)').forEach(function (day) {
+	day.addEventListener('click', function () {
+		var value = +day.getAttribute('data-day');
+		if (end === null && value - start >= minNights && isFree(start, value)) {
+			end = value;
+		} else {
+			start = value;
+			end = null;
+		}
+		render();
+	});
+});
+render();
+</script>
+</body>
+</html>

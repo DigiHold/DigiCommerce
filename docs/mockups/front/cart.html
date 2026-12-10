@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" class="dc-locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce side cart (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="commerce.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a><a href="checkout-minimal.html" id="cart-open">Cart <span id="cart-count">2</span></a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<p class="dc-crumbs"><a href="shop.html">Shop</a> / <a href="shop.html?product_cat=ebooks">Ebooks</a></p>
+
+		<div class="dc-product">
+			<div>
+				<img class="dc-gallery-main" src="img/shop-orders.jpg" alt="Orders of the Photo basics workbook">
+			</div>
+
+			<div class="dc-buy">
+				<div>
+					<h1>Photo basics workbook</h1>
+					<p class="dc-buy-lead">A PDF workbook to practice light and exposure with the camera you already own.</p>
+				</div>
+				<p class="dc-price-hero">$19<small>paid once</small></p>
+				<form class="dc-buy-form" id="buy-form">
+					<button class="dc-button is-block" type="submit">Add to cart</button>
+					<p class="dc-buy-after">The download link arrives by email right after payment.</p>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<div class="dc">
+	<div class="dc-scrim" id="cart-scrim"></div>
+
+	<aside class="dc-drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+		<div class="dc-drawer-head">
+			<h2 id="cart-title">Your cart <span id="cart-head-count">2 products</span></h2>
+			<button type="button" class="dc-link-button" id="cart-close">Close</button>
+		</div>
+
+		<div class="dc-drawer-body">
+			<p class="dc-cart-added" id="cart-added" role="status">Photo basics workbook is now in your cart.</p>
+
+			<ul class="dc-lines" id="cart-lines">
+				<li data-amount="59">
+					<div class="dc-line-thumb"><img src="img/shop-licenses.jpg" alt=""><div><p class="dc-line-name">DigiFlash Pro</p><p class="dc-line-meta">1 site, renews every year</p><button type="button" class="dc-line-remove">Remove</button></div></div>
+					<p class="dc-line-amount">$59.00</p>
+				</li>
+				<li data-amount="19">
+					<div class="dc-line-thumb"><img src="img/shop-orders.jpg" alt=""><div><p class="dc-line-name">Photo basics workbook</p><p class="dc-line-meta">PDF, 64 pages</p><button type="button" class="dc-line-remove">Remove</button></div></div>
+					<p class="dc-line-amount">$19.00</p>
+				</li>
+			</ul>
+
+			<p class="dc-muted" id="cart-empty" hidden>There's nothing in your cart yet.</p>
+		</div>
+
+		<div class="dc-drawer-foot" id="cart-foot">
+			<dl class="dc-totals">
+				<dt class="is-total">Subtotal</dt><dd class="is-total" id="cart-total">$78.00</dd>
+			</dl>
+			<p class="dc-receipt-note">VAT is added at checkout, once your country is known.</p>
+			<a class="dc-button is-block" id="cart-checkout" href="checkout-minimal.html">Checkout</a>
+			<button type="button" class="dc-button-secondary" id="cart-continue">Continue shopping</button>
+		</div>
+	</aside>
+</div>
+
+<script>
+// The side cart opens after Add to cart and from the cart link of the menu; Close, the dimmed page and Escape close it.
+var cart = document.getElementById('cart');
+var scrim = document.getElementById('cart-scrim');
+function openCart() {
+	cart.hidden = false;
+	scrim.hidden = false;
+	document.documentElement.classList.add('dc-locked');
+	document.getElementById('cart-close').focus();
+}
+function closeCart() {
+	cart.hidden = true;
+	scrim.hidden = true;
+	document.documentElement.classList.remove('dc-locked');
+	document.getElementById('cart-added').hidden = true;
+}
+document.getElementById('cart-close').addEventListener('click', closeCart);
+document.getElementById('cart-continue').addEventListener('click', closeCart);
+scrim.addEventListener('click', closeCart);
+document.addEventListener('keydown', function (event) {
+	if (event.key === 'Escape' && !cart.hidden) {
+		closeCart();
+	}
+});
+document.getElementById('cart-open').addEventListener('click', function (event) {
+	event.preventDefault();
+	openCart();
+});
+document.getElementById('buy-form').addEventListener('submit', function (event) {
+	event.preventDefault();
+	openCart();
+});
+
+// Remove takes the line out and the subtotal follows; an empty cart keeps only Continue shopping.
+document.querySelectorAll('.dc-line-remove').forEach(function (button) {
+	button.addEventListener('click', function () {
+		button.closest('li').remove();
+		var lines = document.querySelectorAll('#cart-lines > li');
+		var total = 0;
+		lines.forEach(function (line) { total += parseFloat(line.getAttribute('data-amount')); });
+		document.getElementById('cart-total').textContent = '$' + total.toFixed(2);
+		document.getElementById('cart-count').textContent = lines.length;
+		document.getElementById('cart-head-count').textContent = lines.length === 1 ? '1 product' : lines.length + ' products';
+		document.getElementById('cart-added').hidden = true;
+		if (!lines.length) {
+			document.getElementById('cart-empty').hidden = false;
+			document.getElementById('cart-head-count').textContent = '';
+			document.querySelector('#cart-foot .dc-totals').hidden = true;
+			document.querySelector('#cart-foot .dc-receipt-note').hidden = true;
+			document.getElementById('cart-checkout').hidden = true;
+		}
+	});
+});
+</script>
+</body>
+</html>

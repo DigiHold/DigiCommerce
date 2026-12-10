@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce licenses (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html" aria-current="page">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<section class="dc-section" data-view="list">
+					<h1>Licenses</h1>
+					<ul class="dc-entries">
+						<li>
+							<div class="dc-entry-head"><h2>DigiCommerce Pro, Business</h2><span class="dc-status is-quiet">Active</span></div>
+							<div class="dc-copy"><code>DCP-7F3K-92QX-LM4T-8WZA</code><button type="button">Copy</button></div>
+							<p class="dc-muted">2 of 5 live sites and 1 development site, renews on December 24, 2026</p>
+							<div class="dc-actions">
+								<a class="dc-button-secondary" href="checkout.html">Upgrade to Agency for $50.00</a>
+								<a href="?view=dcp">Manage the sites</a>
+							</div>
+						</li>
+						<li class="is-muted">
+							<div class="dc-entry-head"><h2>DigiFlash Pro</h2><span class="dc-status is-quiet">Expired</span></div>
+							<div class="dc-copy"><code>DFP-2M8R-QK41-7XHD-C3NV</code><button type="button">Copy</button></div>
+							<p>Ended on October 2, 2026, when the order was refunded.</p>
+						</li>
+					</ul>
+				</section>
+
+				<div class="dc-view" data-view="dcp" hidden>
+					<div class="dc-view-head">
+						<p class="dc-crumbs"><a href="account-licenses.html">Licenses</a> / DigiCommerce Pro, Business</p>
+						<h1>DigiCommerce Pro, Business</h1>
+						<p class="dc-view-meta"><span class="dc-status is-quiet">Active</span><span>Renews on December 24, 2026</span></p>
+					</div>
+
+					<section class="dc-section">
+						<h2>License key</h2>
+						<div class="dc-copy"><code>DCP-7F3K-92QX-LM4T-8WZA</code><button type="button">Copy</button></div>
+					</section>
+
+					<section class="dc-section">
+						<div class="dc-section-head">
+							<h2>Live sites</h2>
+							<p class="dc-figure" id="live-count">2 of 5 used</p>
+						</div>
+						<table class="dc-table dc-sites">
+							<thead>
+								<tr><th>Site</th><th class="is-hide-phone">Activated</th><th class="is-hide-phone">Last check</th><th class="is-end" aria-label="Action"></th></tr>
+							</thead>
+							<tbody id="live-rows">
+								<tr><td>studio-durand.fr</td><td class="is-hide-phone">December 10, 2026</td><td class="is-hide-phone">December 10, 2026</td><td class="is-end"><button type="button" class="dc-link-button" data-site="studio-durand.fr">Deactivate</button></td></tr>
+								<tr><td>shop.studio-durand.fr</td><td class="is-hide-phone">December 10, 2026</td><td class="is-hide-phone">December 10, 2026</td><td class="is-end"><button type="button" class="dc-link-button" data-site="shop.studio-durand.fr">Deactivate</button></td></tr>
+							</tbody>
+						</table>
+					</section>
+
+					<section class="dc-section">
+						<h2>Development sites</h2>
+						<p class="dc-help">Development sites never count toward the limit of 5.</p>
+						<table class="dc-table dc-sites">
+							<thead>
+								<tr><th>Site</th><th class="is-hide-phone">Activated</th><th class="is-hide-phone">Last check</th><th class="is-end" aria-label="Action"></th></tr>
+							</thead>
+							<tbody>
+								<tr><td>studio-durand.local</td><td class="is-hide-phone">December 10, 2026</td><td class="is-hide-phone">December 10, 2026</td><td class="is-end"><button type="button" class="dc-link-button" data-site="studio-durand.local">Deactivate</button></td></tr>
+							</tbody>
+						</table>
+					</section>
+
+					<div class="dc-confirm" id="site-confirm" role="alertdialog" aria-labelledby="site-question" hidden>
+						<p id="site-question">If you deactivate <strong id="site-name"></strong>, it stops getting updates until it is activated again.</p>
+						<div class="dc-actions">
+							<button type="button" class="dc-button-secondary is-alert" id="site-yes">Deactivate</button>
+							<button type="button" class="dc-link-button" id="site-no">Keep it</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// An opened item has its own address (?view=), as today; without one the list shows.
+var view = new URLSearchParams(location.search).get('view') || 'list';
+if (!document.querySelector('[data-view="' + view + '"]')) { view = 'list'; }
+document.querySelectorAll('[data-view]').forEach(function (el) {
+	el.hidden = el.getAttribute('data-view') !== view;
+});
+
+// Copy puts the key on the clipboard and says so for two seconds.
+document.querySelectorAll('.dc-copy button').forEach(function (button) {
+	button.addEventListener('click', function () {
+		var key = button.parentNode.querySelector('code').textContent;
+		if (navigator.clipboard) { navigator.clipboard.writeText(key).catch(function () {}); }
+		button.textContent = 'Copied';
+		setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+	});
+});
+
+// Deactivate asks once, under the table of the row, then the row goes and the count follows.
+var pendingRow = null;
+var siteConfirm = document.getElementById('site-confirm');
+document.querySelectorAll('[data-site]').forEach(function (button) {
+	button.addEventListener('click', function () {
+		pendingRow = button.closest('tr');
+		button.closest('table').after(siteConfirm);
+		document.getElementById('site-name').textContent = button.getAttribute('data-site');
+		siteConfirm.hidden = false;
+		document.getElementById('site-yes').focus();
+	});
+});
+document.getElementById('site-no').addEventListener('click', function () {
+	siteConfirm.hidden = true;
+});
+document.getElementById('site-yes').addEventListener('click', function () {
+	pendingRow.remove();
+	siteConfirm.hidden = true;
+	document.getElementById('live-count').textContent = document.getElementById('live-rows').children.length + ' of 5 used';
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

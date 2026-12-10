@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce checkout (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-checkout-head">
+			<h1>Checkout</h1>
+			<p>Paid through Stripe or PayPal. Your card number never reaches this site.</p>
+		</div>
+
+		<div class="dc-checkout">
+			<form class="dc-checkout-form" action="thanks.html">
+				<section class="dc-section">
+					<p class="dc-express-label">Express checkout</p>
+					<div class="dc-express">
+						<button type="button" class="dc-express-button" aria-label="Apple Pay"><svg class="dc-mark" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9-1.8 0-3.4 1-4.3 2.6-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.6-1-2.6-4.2zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Pay</button>
+						<button type="button" class="dc-express-button" aria-label="Link"><svg class="dc-mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#00d66f"/><path d="m8 6 4 4-4 4" fill="none" stroke="#011e0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>link</button>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Contact</h2>
+					<div class="dc-field">
+						<label for="email">Email</label>
+						<input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+						<p class="dc-help">Your receipt, your downloads and your license key go there.</p>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Billing details</h2>
+					<div class="dc-fields">
+						<div class="dc-field"><label for="first">First name</label><input type="text" id="first" autocomplete="given-name"></div>
+						<div class="dc-field"><label for="last">Last name</label><input type="text" id="last" autocomplete="family-name"></div>
+						<div class="dc-field is-full"><label for="country">Country</label><select id="country"><option>France</option><option>Germany</option><option>United States</option></select></div>
+						<div class="dc-field is-full"><label for="address">Address</label><input type="text" id="address" autocomplete="street-address"></div>
+						<div class="dc-field"><label for="postal">Postal code</label><input type="text" id="postal" autocomplete="postal-code"></div>
+						<div class="dc-field"><label for="city">City</label><input type="text" id="city" autocomplete="address-level2"></div>
+						<div class="dc-field"><label for="company">Company <span class="dc-optional">optional</span></label><input type="text" id="company" autocomplete="organization"></div>
+						<div class="dc-field"><label for="vat">VAT number <span class="dc-optional">optional</span></label><input type="text" id="vat" placeholder="FR12345678901"></div>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Payment</h2>
+					<ul class="dc-methods">
+						<li>
+							<label><input type="radio" name="method" checked><span>Card</span><span class="dc-cards">Visa, Mastercard, Amex</span></label>
+							<div class="dc-method-body">
+								<div class="dc-card-fields">
+									<div class="dc-field is-full"><label for="card">Card number</label><input type="text" id="card" inputmode="numeric" placeholder="1234 1234 1234 1234"></div>
+									<div class="dc-field"><label for="exp">Expiry</label><input type="text" id="exp" placeholder="MM / YY"></div>
+									<div class="dc-field"><label for="cvc">Security code</label><input type="text" id="cvc" placeholder="CVC"></div>
+								</div>
+							</div>
+						</li>
+						<li><label><input type="radio" name="method"><span>PayPal</span><span class="dc-cards">Pay from your PayPal account</span></label></li>
+					</ul>
+				</section>
+
+				<section class="dc-section">
+					<label class="dc-check"><input type="checkbox"><span>Send me the news of DigiHold by email, about once a month.</span></label>
+				</section>
+
+				<section class="dc-section dc-pay">
+					<p class="dc-pay-sum"><span>Due today</span><strong>$0.00</strong><span class="dc-muted">then $118.80 a year</span></p>
+					<button class="dc-button is-block" type="submit">Start the free trial</button>
+					<p class="dc-terms">By paying you accept the <a href="#">terms of sale</a>.</p>
+				</section>
+			</form>
+
+			<aside class="dc-checkout-side" id="checkout-side">
+				<button type="button" class="dc-order-toggle" id="order-toggle" aria-expanded="false"><span>Show the order</span><span>$0.00 today</span></button>
+				<div class="dc-receipt">
+					<h2>Your order</h2>
+					<ul class="dc-lines">
+						<li>
+							<div class="dc-line-thumb"><img src="img/reports.jpg" alt=""><div><p class="dc-line-name">DigiCommerce Pro</p><p class="dc-line-meta">Business, 5 sites, every year</p></div></div>
+							<p class="dc-line-amount">$99.00</p>
+						</li>
+					</ul>
+					<dl class="dc-totals">
+						<dt>Subtotal</dt><dd>$99.00</dd>
+						<dt>VAT 20%</dt><dd>$19.80</dd>
+						<dt>Free trial, 14 days</dt><dd class="is-discount">&minus;$118.80</dd>
+						<dt class="is-total">Due today</dt><dd class="is-total">$0.00</dd>
+					</dl>
+					<p class="dc-receipt-next">Then <strong>$118.80 a year</strong> from December 24, 2026. Cancel before that day and nothing is charged.</p>
+					<div class="dc-coupon">
+						<button type="button" class="dc-link-button" id="coupon-toggle" aria-expanded="false">Add a coupon</button>
+						<div class="dc-coupon-row" id="coupon-row" hidden>
+							<div class="dc-field"><input type="text" aria-label="Coupon code" placeholder="Code"></div>
+							<button type="button" class="dc-button-secondary">Apply</button>
+						</div>
+					</div>
+				</div>
+			</aside>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// On phones the order folds behind its total.
+document.getElementById('order-toggle').addEventListener('click', function () {
+	var side = document.getElementById('checkout-side');
+	var open = side.classList.toggle('is-open');
+	this.setAttribute('aria-expanded', open ? 'true' : 'false');
+	this.firstElementChild.textContent = open ? 'Hide the order' : 'Show the order';
+});
+
+// The coupon field shows on demand.
+document.getElementById('coupon-toggle').addEventListener('click', function () {
+	var row = document.getElementById('coupon-row');
+	row.hidden = !row.hidden;
+	this.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
+});
+</script>
+</body>
+</html>

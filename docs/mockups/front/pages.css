@@ -1,0 +1,455 @@
+/* Layouts of the buyer pages (mockup): product, checkout, account. Uses the tokens of front.css. */
+
+/* Product. */
+
+.dc-product,
+.dc-product-more,
+.dc .dc-crumbs {
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.dc-product {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: start;
+}
+
+.dc .dc-crumbs {
+    margin-bottom: 28px;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    a {
+        color: var(--dc-muted);
+        text-decoration: none;
+    }
+}
+
+.dc-gallery-main {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--dc-line);
+    border-radius: var(--dc-radius);
+}
+
+.dc-gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+
+    button {
+        display: block;
+        width: 100%;
+        padding: 0;
+        background: none;
+        border: 1px solid var(--dc-line);
+        border-radius: var(--dc-radius);
+        overflow: hidden;
+        cursor: pointer;
+
+        &[aria-current="true"] {
+            border-color: var(--dc-ink);
+            box-shadow: 0 0 0 1px var(--dc-ink);
+        }
+    }
+
+    img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+}
+
+.dc-buy {
+    position: sticky;
+    top: 32px;
+    display: grid;
+    gap: 22px;
+}
+
+.dc-buy-lead {
+    color: var(--dc-text);
+    font-size: 17px;
+}
+
+.dc-buy-after {
+    margin-top: -8px;
+    color: var(--dc-muted);
+    font-size: 15px;
+}
+
+.dc-product-more {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--dc-line);
+}
+
+.dc-product-more > .dc-section {
+    margin-top: 0;
+}
+
+.dc-prose {
+    display: grid;
+    gap: 16px;
+    max-width: 640px;
+    color: var(--dc-text);
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.dc-share {
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    a {
+        margin-left: 10px;
+        color: var(--dc-text);
+    }
+}
+
+/* Checkout. */
+
+.dc-checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-checkout-head {
+    max-width: 1120px;
+    margin: 0 auto 36px;
+
+    p {
+        margin-top: 8px;
+        color: var(--dc-muted);
+    }
+}
+
+.dc-express {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.dc-express-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--dc-radius);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+
+    /* Express payments stay quiet: the accent is for the main button only. */
+    background: var(--dc-panel);
+    border: 1px solid var(--dc-line-strong);
+    color: var(--dc-ink);
+
+    &:hover {
+        border-color: var(--dc-ink);
+    }
+}
+
+.dc-or {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 14px;
+    align-items: center;
+    color: var(--dc-muted);
+    font-size: 14px;
+
+    &::before,
+    &::after {
+        content: "";
+        height: 1px;
+        background: var(--dc-line);
+    }
+}
+
+.dc-methods {
+    /* Payment methods are ruled lines, like the price choices. */
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--dc-line-strong);
+    border-bottom: 1px solid var(--dc-line-strong);
+    list-style: none;
+
+    > li + li {
+        border-top: 1px solid var(--dc-line);
+    }
+
+    > li > label {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        padding: 16px 0;
+        color: var(--dc-ink);
+        font-weight: 600;
+        cursor: pointer;
+
+        input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--dc-ink);
+        }
+    }
+
+    .dc-method-body {
+        padding: 0 0 18px 36px;
+    }
+}
+
+.dc-cards {
+    color: var(--dc-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dc-card-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    .is-full {
+        grid-column: 1 / -1;
+    }
+}
+
+.dc-pay {
+    display: grid;
+    gap: 14px;
+}
+
+.dc-terms {
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+.dc-pay-sum {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    color: var(--dc-text);
+
+    strong {
+        color: var(--dc-ink);
+        font-size: 22px;
+    }
+}
+
+.dc-mark {
+    width: auto;
+    height: 18px;
+    margin-right: 4px;
+}
+
+.dc-express-label {
+    color: var(--dc-muted);
+    font-size: 14px;
+}
+
+/* On phones the receipt folds above the form, behind its total. */
+.dc-order-toggle {
+    display: none;
+}
+
+.dc-checkout-side {
+    position: sticky;
+    top: 32px;
+}
+
+.dc-coupon {
+    margin-top: 16px;
+}
+
+.dc-coupon-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* Account. */
+
+.dc-account {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.dc-account-head {
+    max-width: 1120px;
+    margin: 0 auto 40px;
+
+    p {
+        margin-top: 6px;
+        color: var(--dc-muted);
+    }
+}
+
+.dc-account-nav {
+    position: sticky;
+    top: 32px;
+
+    ul {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: var(--dc-radius);
+        color: var(--dc-text);
+        font-size: 15px;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--dc-ground);
+            color: var(--dc-ink);
+        }
+
+        &[aria-current="page"] {
+            color: var(--dc-ink);
+            font-weight: 700;
+        }
+    }
+
+    .dc-count {
+        display: inline-block;
+        color: var(--dc-muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+        text-decoration: none;
+    }
+
+    .dc-account-out {
+        margin: 14px 0 0 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--dc-line);
+
+        a {
+            margin-left: -12px;
+        }
+    }
+}
+
+.dc-account-main {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+}
+
+/* Phone. */
+
+@media (max-width: 960px) {
+    .dc-product,
+    .dc-product-more,
+    .dc-checkout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+    }
+
+    .dc-buy,
+    .dc-checkout-side {
+        position: static;
+    }
+
+    .dc-checkout-side {
+        order: -1;
+    }
+
+    .dc-order-toggle {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        padding: 16px 0;
+        background: none;
+        border: 0;
+        border-top: 2px solid var(--dc-ink);
+        border-bottom: 1px solid var(--dc-line);
+        border-radius: 0;
+        color: var(--dc-ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .dc-checkout-side:not(.is-open) .dc-receipt {
+        display: none;
+    }
+
+    .dc-checkout-side.is-open .dc-receipt {
+        border-top: 0;
+    }
+
+    .dc-account {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .dc-account-nav {
+        position: static;
+        overflow-x: auto;
+        margin: 0 -16px;
+        padding: 0 16px;
+        -webkit-overflow-scrolling: touch;
+
+        ul {
+            display: flex;
+            gap: 4px;
+            width: max-content;
+        }
+
+        a {
+            white-space: nowrap;
+        }
+
+        .dc-account-out {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+    }
+}
+
+@media (max-width: 782px) {
+    .dc-gallery-thumbs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .dc-card-fields {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .dc-express {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

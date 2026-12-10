@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce programs (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html" aria-current="page">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<h1>Programs</h1>
+
+				<section class="dc-section" data-state="going">
+					<div class="dc-section-head">
+						<h2><a href="program.html">Photo basics</a></h2>
+						<span class="dc-figure">3 of 6 lessons, 50%</span>
+					</div>
+					<div>
+						<p>Enrolled on December 9, 2026, and the next lesson is Framing a subject.</p>
+						<p class="dc-muted">You get a certificate when you finish the 6 lessons.</p>
+					</div>
+					<div class="dc-actions">
+						<a class="dc-button" href="lesson.html">Continue</a>
+						<a href="account-order.html">Order #0045</a>
+					</div>
+				</section>
+
+				<section class="dc-section" data-state="done" hidden>
+					<div class="dc-section-head">
+						<h2><a href="program.html">Photo basics</a></h2>
+						<span class="dc-status is-quiet">Completed</span>
+					</div>
+					<p>6 of 6 lessons, finished on December 20, 2026.</p>
+					<div class="dc-actions">
+						<a class="dc-button-secondary" href="program.html">Review the lessons</a>
+						<a href="account-order.html">Order #0045</a>
+					</div>
+				</section>
+
+				<section class="dc-section" data-state="done" hidden>
+					<h2>Certificates</h2>
+					<ul class="dc-entries">
+						<li>
+							<div class="dc-entry-head"><h2>Photo basics</h2><span class="dc-muted">Issued on December 20, 2026</span></div>
+							<p class="dc-muted">Certificate CERT-2026-12-42-7KQ3</p>
+							<div class="dc-actions">
+								<a class="dc-button-secondary" href="certificate.html">View the certificate</a>
+								<a href="#">Download the PDF</a>
+							</div>
+						</li>
+					</ul>
+				</section>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// ?state=done shows the same program once finished, with its certificate.
+var state = new URLSearchParams(location.search).get('state') === 'done' ? 'done' : 'going';
+document.querySelectorAll('[data-state]').forEach(function (el) {
+	el.hidden = el.getAttribute('data-state') !== state;
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce bookings (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html" aria-current="page">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<section class="dc-section" data-view="list">
+					<h1>Bookings</h1>
+					<table class="dc-table">
+						<thead>
+							<tr><th>Booking</th><th>Service and date</th><th>Status</th><th class="is-figure">Total</th></tr>
+						</thead>
+						<tbody>
+							<tr><td><a href="?view=0052">#0052</a></td><td>Mountain room, 2 nights<span class="dc-cell-meta">December 26 to December 28, 2026</span></td><td><span class="dc-status">Pending</span></td><td class="is-figure">$240.00</td></tr>
+							<tr><td><a href="?view=0031">#0031</a></td><td>Consultation, 60 min<span class="dc-cell-meta">December 18, 2026, 10:00</span></td><td><span class="dc-status is-quiet">Confirmed</span></td><td class="is-figure">$80.00</td></tr>
+						</tbody>
+					</table>
+				</section>
+
+				<div class="dc-view" data-view="0031" hidden>
+					<div class="dc-view-head">
+						<p class="dc-crumbs"><a href="account-bookings.html">Bookings</a> / #0031</p>
+						<h1>Consultation, 60 min</h1>
+						<p class="dc-view-meta"><span>Booking #0031</span><span class="dc-status is-quiet">Confirmed</span></p>
+					</div>
+					<dl class="dc-facts">
+						<dt>Date</dt><dd>Friday, December 18, 2026</dd>
+						<dt>Time</dt><dd>10:00 to 11:00, Paris time</dd>
+						<dt>People</dt><dd>1</dd>
+						<dt>Topic</dt><dd>Selling license keys</dd>
+						<dt>Notes</dt><dd>I sell two WordPress plugins and want yearly licenses.</dd>
+						<dt>Name</dt><dd>Marie Durand</dd>
+						<dt>Email</dt><dd>marie.durand@example.com</dd>
+						<dt>Phone</dt><dd>+33 6 12 34 56 78</dd>
+						<dt>Payment</dt><dd>Paid $80.00 with order <a href="account-order.html">#0031</a></dd>
+					</dl>
+					<p class="dc-help">To move or cancel this booking, <a href="#">write to DigiHold</a> before the day.</p>
+				</div>
+
+				<div class="dc-view" data-view="0052" hidden>
+					<div class="dc-view-head">
+						<p class="dc-crumbs"><a href="account-bookings.html">Bookings</a> / #0052</p>
+						<h1>Mountain room, 2 nights</h1>
+						<p class="dc-view-meta"><span>Booking #0052</span><span class="dc-status">Pending</span></p>
+					</div>
+					<dl class="dc-facts">
+						<dt>Check in</dt><dd>Saturday, December 26, 2026, 15:00</dd>
+						<dt>Check out</dt><dd>Monday, December 28, 2026, 11:00</dd>
+						<dt>Nights</dt><dd>2</dd>
+						<dt>People</dt><dd>2</dd>
+						<dt>Name</dt><dd>Marie Durand</dd>
+						<dt>Email</dt><dd>marie.durand@example.com</dd>
+						<dt>Payment</dt><dd>$240.00, not paid yet</dd>
+					</dl>
+					<p class="dc-help">To move or cancel this booking, <a href="#">write to DigiHold</a> before the day.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// An opened item has its own address (?view=), as today; without one the list shows.
+var view = new URLSearchParams(location.search).get('view') || 'list';
+if (!document.querySelector('[data-view="' + view + '"]')) { view = 'list'; }
+document.querySelectorAll('[data-view]').forEach(function (el) {
+	el.hidden = el.getAttribute('data-view') !== view;
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce order (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-account">
+			<div class="dc-account-side">
+				<p class="dc-account-who">Marie Durand<br>marie.durand@example.com</p>
+				<nav class="dc-account-nav" aria-label="Account">
+					<ul>
+						<li><a href="account.html" aria-current="page">Orders <span class="dc-count">4</span></a></li>
+						<li><a href="account-subscriptions.html">Subscriptions <span class="dc-count">1</span></a></li>
+						<li><a href="account-licenses.html">Licenses <span class="dc-count">2</span></a></li>
+						<li><a href="account-programs.html">Programs <span class="dc-count">1</span></a></li>
+						<li><a href="account-bookings.html">Bookings</a></li>
+						<li><a href="account-payment.html">Payment methods</a></li>
+						<li><a href="account-profile.html">Profile</a></li>
+						<li><a href="account-security.html">Security</a></li>
+						<li class="dc-account-out"><a href="login.html">Log out</a></li>
+					</ul>
+				</nav>
+			</div>
+
+			<div class="dc-account-main">
+				<div class="dc-view-head">
+					<p class="dc-crumbs"><a href="account.html">Orders</a> / #0046</p>
+					<div class="dc-section-head">
+						<h1>Order #0046</h1>
+						<a class="dc-button-secondary" href="#">Download the invoice</a>
+					</div>
+					<p class="dc-view-meta"><span>December 10, 2026</span><span class="dc-status">Free trial until December 24, 2026</span><a href="account-subscriptions.html">Subscription #0046</a></p>
+				</div>
+
+				<section class="dc-section">
+					<div class="dc-receipt">
+						<ul class="dc-lines">
+							<li>
+								<div class="dc-line-thumb"><img src="img/reports.jpg" alt=""><div><p class="dc-line-name">DigiCommerce Pro</p><p class="dc-line-meta">Business, 5 sites, every year</p></div></div>
+								<p class="dc-line-amount">$99.00</p>
+							</li>
+						</ul>
+						<dl class="dc-totals">
+							<dt>Subtotal</dt><dd>$99.00</dd>
+							<dt>VAT 20%</dt><dd>$19.80</dd>
+							<dt>Free trial, 14 days</dt><dd class="is-discount">&minus;$118.80</dd>
+							<dt class="is-total">Total paid</dt><dd class="is-total">$0.00</dd>
+						</dl>
+						<p class="dc-receipt-next">Then <strong>$118.80 a year</strong> from December 24, 2026.</p>
+						<p class="dc-receipt-note">Payment method: Visa ending in 4242</p>
+					</div>
+				</section>
+
+				<section class="dc-section">
+					<h2>Downloads</h2>
+					<ul class="dc-lines">
+						<li><div><p class="dc-line-name">digicommerce-pro.zip</p><p class="dc-line-meta">Version 1.4.0, 6.4 MB</p></div><a class="dc-button-secondary" href="#">Download</a></li>
+					</ul>
+				</section>
+
+				<section class="dc-section">
+					<div class="dc-section-head">
+						<h2>License key</h2>
+						<a href="account-licenses.html?view=dcp">Manage the sites</a>
+					</div>
+					<div class="dc-copy"><code>DCP-7F3K-92QX-LM4T-8WZA</code><button type="button">Copy</button></div>
+					<p class="dc-help">Enter it in the plugin settings to get updates on up to 5 sites.</p>
+				</section>
+
+				<section class="dc-section">
+					<h2>Billing details</h2>
+					<div class="dc-addresses">
+						<div><h3>Billed to</h3><address>Marie Durand<br>Studio Durand<br>8 rue des Lilas<br>69003 Lyon, France<br>VAT FR12345678901</address></div>
+						<div><h3>Sold by</h3><address>DigiHold<br>Nantua, France</address></div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+<script>
+// Copy puts the key on the clipboard and says so for two seconds.
+document.querySelectorAll('.dc-copy button').forEach(function (button) {
+	button.addEventListener('click', function () {
+		var key = button.parentNode.querySelector('code').textContent;
+		if (navigator.clipboard) { navigator.clipboard.writeText(key).catch(function () {}); }
+		button.textContent = 'Copied';
+		setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+	});
+});
+
+// On a phone the nav scrolls sideways: the current section is brought into view.
+var navItem = document.querySelector('.dc-account-nav [aria-current]');
+if (navItem && window.matchMedia('(max-width: 960px)').matches) {
+	var navBox = navItem.closest('.dc-account-nav');
+	navBox.scrollLeft += navItem.getBoundingClientRect().left - navBox.getBoundingClientRect().left - 16;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* Fake WordPress theme around the mockups (Twenty Twenty-Five look). Never shipped: DigiCommerce takes the font,
+   the width and the header of the theme it runs in. */
+
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #111;
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+.theme-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 28px 50px;
+}
+
+.theme-header strong {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.theme-header nav {
+    display: flex;
+    gap: 28px;
+    font-size: 17px;
+}
+
+.theme-header nav a {
+    color: #111;
+    text-decoration: none;
+}
+
+.theme-main {
+    max-width: 1340px;
+    min-height: 60vh;
+    margin: 0 auto;
+    padding: 32px 50px 96px;
+}
+
+.theme-footer {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 40px 50px 56px;
+    border-top: 1px solid #eee;
+    color: #555;
+    font-size: 15px;
+}
+
+@media (max-width: 782px) {
+    .theme-header {
+        padding: 18px 16px;
+    }
+
+    .theme-header nav {
+        display: none;
+    }
+
+    .theme-main {
+        padding: 12px 16px 64px;
+    }
+
+    .theme-footer {
+        padding: 28px 16px 40px;
+    }
+}

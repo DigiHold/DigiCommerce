@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiCommerce shop (mockup)</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="commerce.css">
+</head>
+<body>
+<header class="theme-header"><strong>DigiHold</strong><nav><a href="shop.html">Shop</a><a href="programs.html">Programs</a><a href="booking.html">Book a call</a><a href="account.html">My account</a></nav></header>
+
+<main class="theme-main">
+	<div class="dc">
+		<div class="dc-shop">
+			<h1>Shop</h1>
+
+			<form class="dc-shop-bar" action="shop.html" method="get">
+				<nav class="dc-filter" aria-label="Categories">
+					<ul>
+						<li><a href="shop.html" data-cat="all" aria-current="true">All <span class="dc-count">6</span></a></li>
+						<li><a href="shop.html?product_cat=plugins" data-cat="plugins">Plugins <span class="dc-count">2</span></a></li>
+						<li><a href="shop.html?product_cat=ebooks" data-cat="ebooks">Ebooks <span class="dc-count">1</span></a></li>
+						<li><a href="shop.html?product_cat=courses" data-cat="courses">Courses <span class="dc-count">1</span></a></li>
+						<li><a href="shop.html?product_cat=bookings" data-cat="bookings">Bookings <span class="dc-count">2</span></a></li>
+					</ul>
+				</nav>
+
+				<div class="dc-field dc-sort">
+					<label for="orderby">Sort by</label>
+					<select id="orderby" name="orderby">
+						<option value="date">Latest</option>
+						<option value="date-asc">Oldest</option>
+						<option value="title">Name, A to Z</option>
+						<option value="title-desc">Name, Z to A</option>
+						<option value="price">Price, low to high</option>
+						<option value="price-desc">Price, high to low</option>
+					</select>
+				</div>
+			</form>
+
+			<ul class="dc-grid" id="grid">
+				<li data-cat="plugins">
+					<a class="dc-tile" href="product.html">
+						<img src="img/shop-revenue.jpg" alt="Revenue figures in DigiCommerce Pro">
+						<div class="dc-tile-text">
+							<h2>DigiCommerce Pro</h2>
+							<p class="dc-tile-price"><span>From</span> $59 <span>a year</span></p>
+							<p class="dc-tile-line">Subscriptions, license keys, affiliates and courses.</p>
+						</div>
+					</a>
+				</li>
+				<li data-cat="plugins">
+					<a class="dc-tile" href="product.html">
+						<img src="img/shop-licenses.jpg" alt="License keys of DigiFlash Pro">
+						<div class="dc-tile-text">
+							<h2>DigiFlash Pro</h2>
+							<p class="dc-tile-price">$59 <span>a year</span></p>
+							<p class="dc-tile-line">More layouts and settings for the DigiFlash theme.</p>
+						</div>
+					</a>
+				</li>
+				<li data-cat="ebooks">
+					<a class="dc-tile" href="product-one.html">
+						<img src="img/shop-orders.jpg" alt="Orders of the Photo basics workbook">
+						<div class="dc-tile-text">
+							<h2>Photo basics workbook</h2>
+							<p class="dc-tile-price">$19</p>
+							<p class="dc-tile-line">Exercises on light and exposure, in one PDF.</p>
+						</div>
+					</a>
+				</li>
+				<li data-cat="courses">
+					<a class="dc-tile" href="program.html">
+						<img src="img/shop-programs.jpg" alt="Enrollments in the Photo basics course">
+						<div class="dc-tile-text">
+							<h2>Photo basics</h2>
+							<p class="dc-tile-price">$39</p>
+							<p class="dc-tile-line">An online course in 6 lessons with quizzes.</p>
+						</div>
+					</a>
+				</li>
+				<li data-cat="bookings">
+					<a class="dc-tile" href="booking.html">
+						<img src="img/shop-consultation.jpg" alt="Booked times of the consultation">
+						<div class="dc-tile-text">
+							<h2>Consultation</h2>
+							<p class="dc-tile-price">$80</p>
+							<p class="dc-tile-line">A 60 minute video call about your shop.</p>
+						</div>
+					</a>
+				</li>
+				<li data-cat="bookings">
+					<a class="dc-tile" href="booking-range.html">
+						<img src="img/shop-room.jpg" alt="A booking of the Mountain room">
+						<div class="dc-tile-text">
+							<h2>Mountain room</h2>
+							<p class="dc-tile-price">$120 <span>a night</span></p>
+							<p class="dc-tile-line">A room for two, booked by the night.</p>
+						</div>
+					</a>
+				</li>
+			</ul>
+		</div>
+	</div>
+</main>
+
+<footer class="theme-footer"><span>DigiHold</span><span>Designed with WordPress</span></footer>
+
+<script>
+// A category shows its products at once; on the site the link reloads the archive with that category.
+document.querySelectorAll('.dc-filter a').forEach(function (link) {
+	link.addEventListener('click', function (event) {
+		event.preventDefault();
+		var cat = link.getAttribute('data-cat');
+		document.querySelectorAll('.dc-filter a').forEach(function (other) { other.removeAttribute('aria-current'); });
+		link.setAttribute('aria-current', 'true');
+		document.querySelectorAll('#grid > li').forEach(function (item) {
+			item.hidden = cat !== 'all' && item.getAttribute('data-cat') !== cat;
+		});
+	});
+});
+</script>
+</body>
+</html>
