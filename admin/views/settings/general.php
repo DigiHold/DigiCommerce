@@ -172,6 +172,21 @@ $ui::toggle(
 	)
 );
 
+if ( ! defined( 'DIGICOMMERCE_PRO_VERSION' ) ) :
+	?>
+	<div class="digicommerce-form-row digicommerce-locked">
+		<div class="digicommerce-row-label">
+			<span class="digicommerce-row-title"><?php esc_html_e( 'Social login', 'digicommerce' ); ?> <span class="digicommerce-pro-tag">Pro</span></span>
+			<p class="description"><?php esc_html_e( 'Let customers sign in or register with their social accounts.', 'digicommerce' ); ?></p>
+		</div>
+		<div class="digicommerce-field-wrap">
+			<label class="digicommerce-toggle-switch"><input type="checkbox" disabled aria-label="<?php esc_attr_e( 'Social login', 'digicommerce' ); ?>"><span class="digicommerce-toggle-slider"></span></label>
+			<p class="description"><a href="https://digihold.me/pricing/?utm_source=digicommerce&amp;utm_medium=locked-setting" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Available in DigiBundle', 'digicommerce' ); ?></a></p>
+		</div>
+	</div>
+	<?php
+endif;
+
 $register_shown = array(
 	'when'    => 'register_form',
 	'value'   => '1',

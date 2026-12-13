@@ -29,6 +29,7 @@ class DigiCommerce_Settings {
 		add_action( 'admin_menu', array( $this, 'add_plugin_admin_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'process_form_submission' ) );
+		add_action( 'admin_post_digicommerce_hide_upgrade', array( $this, 'hide_upgrade' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_filter( 'admin_footer_text', array( $this, 'footer_text' ), 99 );
 		add_filter( 'update_footer', array( $this, 'update_footer' ), 99 );
@@ -290,6 +291,19 @@ class DigiCommerce_Settings {
 		// One character, a space included: "1 000" is how many countries write numbers.
 		$input = (string) $input;
 		return '' === trim( $input ) && '' !== $input ? ' ' : mb_substr( trim( $input ), 0, 1 );
+	}
+
+	/**
+	 * Hides the DigiCommerce Pro box of the settings screen for this user, for good.
+	 */
+	public function hide_upgrade() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to change these settings.', 'digicommerce' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'digicommerce_hide_upgrade' );
+		update_user_meta( get_current_user_id(), 'digicommerce_hide_upgrade', 1 );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=digicommerce-settings' ) );
+		exit;
 	}
 
 	/**
