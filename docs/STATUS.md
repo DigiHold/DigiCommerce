@@ -84,6 +84,7 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 
 ## Next
 
+- The 5 fixes found by the redesign of digihold.me on 2026-12-14 (order email, text on the accent colour, name for buyers, account menu on a narrow screen, licence name in Pro), listed with their files in the DigiHold repository, `docs/STATUS.md`, section "DigiCommerce fixes for its next release".
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
 - Decision for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected); a repair tool is possible.
 - Offer the owner: the product editor boxes in the new look.
