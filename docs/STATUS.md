@@ -84,7 +84,7 @@ docker exec wp-env-digicommerce-138356ea-cli-1 wp eval 'global $wpdb; echo wp_js
 
 ## Next
 
-- Release on the owner's yes: the 5 fixes found by the redesign of digihold.me on 2026-12-14 are done and tested (commits `31c86bf` here and `e0f1fdf` in Pro, not pushed) (order email, text on the accent colour, name for buyers, account menu on a narrow screen, licence name in Pro), listed with their files in the DigiHold repository, `docs/STATUS.md`, section "DigiCommerce fixes for its next release".
+- Release on the owner's yes: the 5 fixes found by the redesign of digihold.me on 2026-12-14 are done and tested (commits `31c86bf` here and `e0f1fdf` in Pro, not pushed). The free plugin ships them in 1.4.2, still unreleased, whose changelog in `readme.txt` lists them; set its date on the day of the release. Pro is at 1.4.0 with two unreleased changes, and its next changelog reads: "Added: Resend as a mailing list service, so customers who tick the box at checkout become Resend contacts and join a segment when its ID is set." and "Fixed: A license whose price got a new site limit after the sale is named after the limit it keeps in My account, instead of the new name of the price." (order email, text on the accent colour, name for buyers, account menu on a narrow screen, licence name in Pro), listed with their files in the DigiHold repository, `docs/STATUS.md`, section "DigiCommerce fixes for its next release".
 - A real purchase on digihold.me with a real card, refunded at once, proves the live server path; only the owner can make it.
 - Decision for the owner: past orders of Pro 1.1.1 on new installs without licenses (digihold.me has the column, so it is not affected); a repair tool is possible.
 - Offer the owner: the product editor boxes in the new look.

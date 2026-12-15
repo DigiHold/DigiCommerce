@@ -186,6 +186,10 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Changelog ==
 
 = 1.4.2 - December 10, 2026 =
+* Fixed: The order email and the downloads of My account show the product name under a file only when the file has a name of its own, so a file named after its product no longer shows that name twice.
+* Fixed: Text on the accent color is white or near black, whichever contrasts more, so a light accent like orange gets dark text on its buttons and in emails.
+* Fixed: On a narrow screen, the My account menu wraps onto several lines instead of scrolling sideways with its last label cut in two.
+* Updated: The first file added to a product takes the product name as its name for buyers, instead of the file name in lowercase.
 * Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
 
 = 1.4.1 - December 10, 2026 =
