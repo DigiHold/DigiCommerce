@@ -1564,7 +1564,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		}
 
 		/**
-		 * Whether a colour is dark enough to need white text on it (relative luminance under 0.45).
+		 * Whether white text contrasts more than #111 on a colour (WCAG contrast ratio of each).
 		 *
 		 * @param string $hex Colour like #ccb161.
 		 * @return bool
@@ -1582,7 +1582,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				return $value <= 0.03928 ? $value / 12.92 : pow( ( $value + 0.055 ) / 1.055, 2.4 );
 			};
 			$luminance = 0.2126 * $channel( substr( $hex, 0, 2 ) ) + 0.7152 * $channel( substr( $hex, 2, 2 ) ) + 0.0722 * $channel( substr( $hex, 4, 2 ) );
-			return $luminance < 0.45;
+			// #111 has a relative luminance of 0.0056.
+			return 1.05 / ( $luminance + 0.05 ) > ( $luminance + 0.05 ) / 0.0556;
 		}
 
 		/**

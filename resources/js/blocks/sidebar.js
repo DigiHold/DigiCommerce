@@ -36,6 +36,9 @@
 	// Edited meta of the post, read at the moment of a change that ends after an upload or a request.
 	const freshMeta = () => wp.data.select('core/editor').getEditedPostAttribute('meta') || {};
 
+	// Title of the product being edited, the name for buyers of its first file.
+	const productTitle = () => String(wp.data.select('core/editor').getEditedPostAttribute('title') || '').trim();
+
 	// Name of an uploaded file without its extension, hyphens turned to spaces.
 	const formatFileName = (fileName) => String(fileName || '').replace(/\.[^/.]+$/, '').replace(/-/g, ' ');
 
@@ -602,7 +605,7 @@
 							id: saved.id,
 							type: saved.type,
 							size: saved.size,
-							itemName: formatFileName(saved.name),
+							itemName: !list.length && productTitle() ? productTitle() : formatFileName(saved.name),
 							s3: saved.s3 || false,
 						}]);
 						/* translators: 1: file name, 2: "Amazon S3" or "your server" */

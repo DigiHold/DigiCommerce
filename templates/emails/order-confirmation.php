@@ -35,12 +35,15 @@ $file_line = static function ( $file, $product_name ) use ( $order_id ) {
 			}
 		}
 	}
+	$name = $file['itemName'] ?? $file['name'] ?? __( 'Download', 'digicommerce' );
+	// The grey line names the product only when the file has a name of its own.
+	$same = 0 === strcasecmp( trim( (string) $name ), trim( (string) $product_name ) );
 	return array(
-		'name'   => $file['itemName'] ?? $file['name'] ?? __( 'Download', 'digicommerce' ),
+		'name'   => $name,
 		'meta'   => array(
-			$product_name,
+			$same ? '' : $product_name,
 			/* translators: %s: version number of the file */
-			'' !== $version ? sprintf( __( 'version %s', 'digicommerce' ), $version ) : '',
+			'' !== $version ? ( $same ? sprintf( __( 'Version %s', 'digicommerce' ), $version ) : sprintf( __( 'version %s', 'digicommerce' ), $version ) ) : '',
 			! empty( $file['size'] ) ? size_format( (int) $file['size'] ) : '',
 		),
 		'button' => array( $url, __( 'Download', 'digicommerce' ) ),
