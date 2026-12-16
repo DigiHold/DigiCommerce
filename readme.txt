@@ -155,7 +155,7 @@ You choose between the two layouts and between all fields or fewer fields, add a
 
 == External services ==
 
-DigiCommerce connects to these services only when you set them up in its settings.
+DigiCommerce connects to these services only when you set them up or ask for them.
 
 **Stripe** takes card payments once you add your Stripe keys in the Payments tab. The checkout page loads the Stripe script from js.stripe.com, and your site sends the amount, the currency and the email address of the buyer to the Stripe API to create and confirm each payment. [Terms](https://stripe.com/legal/ssa), [privacy policy](https://stripe.com/privacy).
 
@@ -166,6 +166,10 @@ DigiCommerce connects to these services only when you set them up in its setting
 **VIES**, the VAT number register of the European Commission, only when a buyer in another EU country types a VAT number at checkout. Your site sends the country code and the VAT number to ec.europa.eu to check it's registered, along with your own VAT number when you set one in the General tab. [VIES](https://ec.europa.eu/taxation_customs/vies/), [legal notice](https://commission.europa.eu/legal-notice_en), [privacy policy](https://commission.europa.eu/privacy-policy-websites-managed-european-commission_en).
 
 **digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms/), [privacy policy](https://digihold.me/privacy-policy/).
+
+= DigiHold =
+
+Only when you tick the box of the email offer and click its button, the plugin sends your email address and the name of this plugin to digihold.me, the site of its author, to send you the 5 emails you asked for and the DigiHold newsletter. Nothing about your site is sent, and every email has a link to stop it. [Terms](https://digihold.me/terms-conditions/) and [privacy policy](https://digihold.me/privacy-policy/).
 
 == Credits ==
 

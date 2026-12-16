@@ -653,9 +653,185 @@
     color: var(--dw-ink);
 }
 
+/* Email offer on the last screen: a quiet box under the next steps, in the fields and buttons of the wizard. */
+
+.digicommerce-setup-wizard .digicommerce-optin {
+    width: 100%;
+    padding: 20px 22px;
+    border: 1px solid var(--dw-line);
+    border-radius: 10px;
+    text-align: left;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin[hidden],
+.digicommerce-setup-wizard .digicommerce-optin [hidden] {
+    display: none !important;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin h3 {
+    margin: 0;
+    color: var(--dw-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin p {
+    font-size: 13px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-text p {
+    margin-top: 4px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-form {
+    margin-top: 16px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin input[type='email'] {
+    width: 100%;
+    min-height: 38px;
+    margin: 0;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid var(--dw-field-line);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    color: var(--dw-ink);
+    font-size: 14px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin input[type='email']:focus {
+    border-color: var(--dw-ink);
+    box-shadow: 0 0 0 3px var(--dw-ring);
+    outline: 0;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--dw-ink);
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-consent input[type='checkbox'] {
+    flex: none;
+    margin: 2px 0 0;
+    border-color: #9aa5a2;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-consent input[type='checkbox']:checked {
+    background: var(--dw-accent);
+    border-color: var(--dw-accent);
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-consent input[type='checkbox']:checked::before {
+    filter: brightness(0) invert(1);
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-consent input[type='checkbox']:focus {
+    border-color: var(--dw-ink);
+    box-shadow: 0 0 0 3px var(--dw-ring);
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-button {
+    min-height: 40px;
+    padding: 0 20px;
+    background-color: var(--dw-accent);
+    border: 1px solid var(--dw-accent);
+    border-radius: 8px;
+    color: var(--dw-ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-button:hover {
+    background-color: var(--dw-accent-hover);
+    border-color: var(--dw-accent-hover);
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-button:disabled {
+    background-color: #f2f2f6;
+    border-color: var(--dw-line);
+    color: var(--dw-muted);
+    cursor: default;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-link-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--dw-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-link-button:hover {
+    color: var(--dw-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* The answer sits under the buttons and takes no room while empty. */
+.digicommerce-setup-wizard .digicommerce-optin-status {
+    margin-top: 12px;
+    color: var(--dw-ink);
+    font-weight: 500;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-status:empty,
+.digicommerce-setup-wizard .digicommerce-optin-fields[hidden] + .digicommerce-optin-status {
+    margin-top: 0;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-status.is-error {
+    color: #c62828;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-privacy {
+    margin-top: 12px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin .digicommerce-optin-privacy {
+    font-size: 12px;
+}
+
+.digicommerce-setup-wizard .digicommerce-optin-privacy a {
+    color: var(--dw-ink);
+    text-underline-offset: 3px;
+}
+
 @media (max-width: 600px) {
     .digicommerce-setup-wizard .digicommerce-setup-content {
         padding: 32px 20px;
+    }
+
+    .digicommerce-setup-wizard .digicommerce-optin {
+        padding: 18px 16px;
+    }
+
+    .digicommerce-setup-wizard .digicommerce-optin-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
     }
 
     .digicommerce-setup-wizard .form-fields-wrapper,
