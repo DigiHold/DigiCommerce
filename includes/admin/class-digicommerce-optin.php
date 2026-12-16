@@ -1,6 +1,6 @@
 <?php
 /**
- * Email offer: on the last screen of the setup wizard, then once on the settings screen after a first "No thanks".
+ * Email offer: on the last screen of the setup wizard, then on the settings screen until a signup or a second "No thanks".
  *
  * @package DigiCommerce
  */
@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class DigiCommerce_Optin {
 	/**
-	 * State of the offer: absent until an answer, 'declined' after the first "No thanks", 'closed' for good.
+	 * State of the offer: absent before the wizard ends, 'shown' once it reaches its last screen, 'declined' after
+	 * "No thanks" on the wizard, 'closed' for good after a signup or "No thanks" on the settings screen.
 	 */
 	const OPTION = 'digicommerce_optin';
 
@@ -30,7 +31,7 @@ class DigiCommerce_Optin {
 	}
 
 	/**
-	 * Whether the card of a place shows: the wizard before any answer, the settings after one "No thanks".
+	 * Whether the card of a place shows: the wizard before it ends, the settings once the wizard card was shown.
 	 *
 	 * @param string $place 'wizard' or 'settings'.
 	 * @return bool
@@ -39,7 +40,18 @@ class DigiCommerce_Optin {
 		if ( defined( 'DIGICOMMERCE_PRO_VERSION' ) || ! current_user_can( 'manage_options' ) ) {
 			return false;
 		}
-		return get_option( self::OPTION, '' ) === ( 'wizard' === $place ? '' : 'declined' );
+		$state = get_option( self::OPTION, '' );
+		return 'wizard' === $place ? '' === $state : in_array( $state, array( 'shown', 'declined' ), true );
+	}
+
+	/**
+	 * Records that the wizard reached its last screen, so the settings screen keeps the offer if the card goes unanswered.
+	 * Called when the business step saves: the only way to that screen, and the step that ends the wizard.
+	 */
+	public static function mark_shown() {
+		if ( self::shows( 'wizard' ) ) {
+			update_option( self::OPTION, 'shown', false );
+		}
 	}
 
 	/**
@@ -56,7 +68,7 @@ class DigiCommerce_Optin {
 
 		$id = 'digicommerce-optin-' . $place;
 		?>
-		<section class="digicommerce-optin" aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-digicommerce-optin data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'digicommerce_optin' ) ); ?>" data-error="<?php echo esc_attr( self::unreachable() ); ?>">
+		<section class="digicommerce-optin" aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-digicommerce-optin data-place="<?php echo esc_attr( $place ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'digicommerce_optin' ) ); ?>" data-error="<?php echo esc_attr( self::unreachable() ); ?>">
 			<div class="digicommerce-optin-text">
 				<?php printf( '<%1$s id="%2$s-title">%3$s</%1$s>', 'wizard' === $place ? 'h3' : 'h2', esc_attr( $id ), esc_html__( 'Want help with your first sale?', 'digicommerce' ) ); ?>
 				<p><?php esc_html_e( "Get 5 short emails over 8 days, each with one step that leads to a first sale. You'll also get the DigiHold newsletter, one email when a Digi plugin ships a new version or a guide goes up on the blog.", 'digicommerce' ); ?></p>
@@ -119,11 +131,12 @@ class DigiCommerce_Optin {
 	}
 
 	/**
-	 * First "No thanks" moves the offer to the settings screen, the second one closes it.
+	 * "No thanks" on the wizard leaves the offer to the settings screen, "No thanks" there closes it.
 	 */
 	public static function decline() {
 		self::check();
-		update_option( self::OPTION, '' === get_option( self::OPTION, '' ) ? 'declined' : 'closed', false );
+		$place = isset( $_POST['place'] ) ? sanitize_key( wp_unslash( $_POST['place'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in check().
+		update_option( self::OPTION, 'wizard' === $place ? 'declined' : 'closed', false );
 		wp_send_json_success();
 	}
 

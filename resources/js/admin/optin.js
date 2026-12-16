@@ -49,7 +49,7 @@
 
 		card.querySelector('[data-optin-decline]').addEventListener('click', () => {
 			card.hidden = true;
-			post('digicommerce_optin_decline');
+			post('digicommerce_optin_decline', { place: card.dataset.place });
 		});
 	});
 })();

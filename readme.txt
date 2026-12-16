@@ -165,7 +165,7 @@ DigiCommerce connects to these services only when you set them up or ask for the
 
 **VIES**, the VAT number register of the European Commission, only when a buyer in another EU country types a VAT number at checkout. Your site sends the country code and the VAT number to ec.europa.eu to check it's registered, along with your own VAT number when you set one in the General tab. [VIES](https://ec.europa.eu/taxation_customs/vies/), [legal notice](https://commission.europa.eu/legal-notice_en), [privacy policy](https://commission.europa.eu/privacy-policy-websites-managed-european-commission_en).
 
-**digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms/), [privacy policy](https://digihold.me/privacy-policy/).
+**digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms-conditions/), [privacy policy](https://digihold.me/privacy-policy/).
 
 = DigiHold =
 

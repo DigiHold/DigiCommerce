@@ -412,6 +412,7 @@ class DigiCommerce_Setup_Wizard {
 
 			// Set the completion flag when form is saved successfully.
 			DigiCommerce()->set_flag( 'wizard_completed', true );
+			DigiCommerce_Optin::mark_shown();
 
 			wp_send_json_success();
 
