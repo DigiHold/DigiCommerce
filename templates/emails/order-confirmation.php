@@ -207,7 +207,9 @@ if ( '' !== $first_name ) {
 			echo wp_kses_post( $emails->subheading( $license['product_name'] ) );
 			echo wp_kses_post( $emails->code( $license['license_key'] ) );
 			/* translators: %s: product name */
-			echo wp_kses_post( $emails->note( sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product_name'] ) ) );
+			$note = sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product_name'] );
+			/** This filter is documented in templates/account/sections/view-order.php */
+			echo wp_kses_post( $emails->note( apply_filters( 'digicommerce_license_key_note', $note, $license, 'email' ) ) );
 		}
 		if ( $account_url ) {
 			echo '<p style="margin:12px 0 0;font-size:14px;">' . wp_kses_post( $emails->link( add_query_arg( 'section', 'licenses', $account_url ), __( 'Manage your licenses', 'digicommerce' ) ) ) . '</p>';

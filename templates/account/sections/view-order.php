@@ -378,13 +378,21 @@ $orders_url = add_query_arg( 'section', 'orders', get_permalink() );
 				<p class="dc-help">
 					<?php
 					if ( ! $is_active ) {
-						esc_html_e( 'This license has expired, so the key no longer gets updates.', 'digicommerce' );
+						$note = __( 'This license has expired, so the key no longer gets updates.', 'digicommerce' );
 					} elseif ( $limit <= 0 ) {
-						esc_html_e( 'Enter it in the plugin settings to get updates on unlimited sites.', 'digicommerce' );
+						$note = __( 'Enter it in the plugin settings to get updates on unlimited sites.', 'digicommerce' );
 					} else {
 						/* translators: %d: number of sites the license allows */
-						printf( esc_html( _n( 'Enter it in the plugin settings to get updates on %d site.', 'Enter it in the plugin settings to get updates on up to %d sites.', $limit, 'digicommerce' ) ), (int) $limit );
+						$note = sprintf( _n( 'Enter it in the plugin settings to get updates on %d site.', 'Enter it in the plugin settings to get updates on up to %d sites.', $limit, 'digicommerce' ), $limit );
 					}
+					/**
+					 * Filters the line under a license key, which tells the buyer how to use it.
+					 *
+					 * @param string $note    Line shown.
+					 * @param array  $license License, as the template has it.
+					 * @param string $where   Where it shows: order, thanks or email.
+					 */
+					echo esc_html( apply_filters( 'digicommerce_license_key_note', $note, $license, 'order' ) );
 					?>
 				</p>
 			</section>

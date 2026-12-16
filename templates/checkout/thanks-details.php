@@ -107,8 +107,12 @@ DigiCommerce_Order_Receipt_Block::enqueue_scripts();
 							<?php /* translators: %s: product name */ ?>
 							<button type="button" data-dc-copy="dc-license-<?php echo esc_attr( $index ); ?>" data-copied="<?php echo esc_attr( $copy['copied'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy the license key of %s', 'digicommerce' ), $license['product'] ) ); ?>"><?php echo esc_html( $copy['copy'] ); ?></button>
 						</div>
-						<?php /* translators: %s: product name */ ?>
-						<p class="dc-help"><?php echo esc_html( sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product'] ) ); ?></p>
+						<?php
+						/* translators: %s: product name */
+						$note = sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product'] );
+						?>
+						<?php /** This filter is documented in templates/account/sections/view-order.php */ ?>
+						<p class="dc-help"><?php echo esc_html( apply_filters( 'digicommerce_license_key_note', $note, $license, 'thanks' ) ); ?></p>
 					</div>
 				<?php endforeach; ?>
 			</div>

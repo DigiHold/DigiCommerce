@@ -193,6 +193,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
 * Added: A filter lets DigiCommerce Pro send each buyer a copy of the zip that already holds the license key.
 * Updated: The import screen offers the license key option only with an older DigiCommerce Pro, since DigiCommerce Pro 1.5.0 gets its license from the zip or the Connect button.
+* Added: A filter lets DigiCommerce Pro change the line under a license key on the thank you page, in the order email and on the order page.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.
