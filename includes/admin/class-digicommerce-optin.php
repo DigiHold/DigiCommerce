@@ -71,7 +71,7 @@ class DigiCommerce_Optin {
 		<section class="digicommerce-optin" aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-digicommerce-optin data-place="<?php echo esc_attr( $place ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'digicommerce_optin' ) ); ?>" data-error="<?php echo esc_attr( self::unreachable() ); ?>">
 			<div class="digicommerce-optin-text">
 				<?php printf( '<%1$s id="%2$s-title">%3$s</%1$s>', 'wizard' === $place ? 'h3' : 'h2', esc_attr( $id ), esc_html__( 'Want help with your first sale?', 'digicommerce' ) ); ?>
-				<p><?php esc_html_e( "Get 5 short emails over 8 days, each with one step that leads to a first sale. You'll also get the DigiHold newsletter, one email when a Digi plugin ships a new version or a guide goes up on the blog.", 'digicommerce' ); ?></p>
+				<p><?php esc_html_e( "Get 5 short emails over 8 days, each with one step that leads to a first sale. You'll also get the DigiHold newsletter, the new articles of the blog every Friday and one email when a Digi plugin ships a new version.", 'digicommerce' ); ?></p>
 			</div>
 			<form class="digicommerce-optin-form" novalidate>
 				<div class="digicommerce-optin-fields" data-optin-fields>
