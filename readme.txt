@@ -191,6 +191,8 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: On a narrow screen, the My account menu wraps onto several lines instead of scrolling sideways with its last label cut in two.
 * Updated: The first file added to a product takes the product name as its name for buyers, instead of the file name in lowercase.
 * Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
+* Added: A filter lets DigiCommerce Pro send each buyer a copy of the zip that already holds the license key.
+* Updated: The import screen offers the license key option only with an older DigiCommerce Pro, since DigiCommerce Pro 1.5.0 gets its license from the zip or the Connect button.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.

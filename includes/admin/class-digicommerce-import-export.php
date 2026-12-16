@@ -195,7 +195,10 @@ class DigiCommerce_Import_Export {
 				</div>
 				<div class="digicommerce-checks digicommerce-file-options">
 					<label><input type="checkbox" name="import_settings_overwrite" id="import-settings-overwrite" value="1"> <?php esc_html_e( 'Replace the settings of this site', 'digicommerce' ); ?></label>
-					<label><input type="checkbox" name="import_license" id="import-license" value="1" checked> <?php esc_html_e( 'Import the license key when the file holds one', 'digicommerce' ); ?></label>
+					<?php // A key only travels with the old licence code of DigiCommerce Pro: the shared DigiHold licence connects each site on its own. ?>
+					<?php if ( class_exists( 'DigiCommerce_Pro_Updates' ) ) : ?>
+						<label><input type="checkbox" name="import_license" id="import-license" value="1" checked> <?php esc_html_e( 'Import the license key when the file holds one', 'digicommerce' ); ?></label>
+					<?php endif; ?>
 				</div>
 				<div class="digicommerce-panel-actions">
 					<button type="submit" name="digicommerce_import_submit" class="digicommerce-button"><?php esc_html_e( 'Import the file', 'digicommerce' ); ?></button>
