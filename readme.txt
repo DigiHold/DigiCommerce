@@ -190,6 +190,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Changelog ==
 
 = 1.4.2 - December 10, 2026 =
+* Fixed: With DigiAgent SEO installed and its llms.txt file left off, DigiCommerce serves its own llms.txt with your products again, instead of leaving that address empty.
 * Fixed: The order email and the downloads of My account show the product name under a file only when the file has a name of its own, so a file named after its product no longer shows that name twice.
 * Fixed: Text on the accent color is white or near black, whichever contrasts more, so a light accent like orange gets dark text on its buttons and in emails.
 * Fixed: On a narrow screen, the My account menu wraps onto several lines instead of scrolling sideways with its last label cut in two.
