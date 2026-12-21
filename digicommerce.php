@@ -1663,3 +1663,31 @@ function DigiCommerce() { // phpcs:ignore
 
 // Starting the plugin
 DigiCommerce();
+
+/**
+ * Where Support leads: the WordPress.org forum, or the support space of the digihold.me account while a licence
+ * covers DigiCommerce Pro on this site.
+ *
+ * @return string
+ */
+function digicommerce_support_url() {
+	if ( function_exists( 'digihold_license' ) && did_action( 'plugins_loaded' ) && digihold_license()->can_update( 'digicommerce-pro' ) ) {
+		return 'https://digihold.me/my-account/?section=support';
+	}
+	return 'https://wordpress.org/support/plugin/digicommerce/';
+}
+
+/**
+ * The Support link under the description of the plugin row.
+ *
+ * @param array  $links Links of the row.
+ * @param string $file  Plugin file of the row.
+ * @return array
+ */
+function digicommerce_row_meta( $links, $file ) {
+	if ( DIGICOMMERCE_PLUGIN_BASENAME === $file ) {
+		$links[] = '<a href="' . esc_url( digicommerce_support_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Support', 'digicommerce' ) . '</a>';
+	}
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'digicommerce_row_meta', 10, 2 );
