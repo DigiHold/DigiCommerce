@@ -157,7 +157,7 @@ const DigiStripe = {
 
 	init(form) {
 		this.form = form;
-		this.stripe = Stripe(digicommerceVars.publishableKey);
+		this.stripe = Stripe(digicommerceVars.publishableKey, { locale: digicommerceVars.stripeLocale || 'auto' });
 		this.container = document.getElementById('payment-element') || document.getElementById('card-element');
 		this.setMode(this.quote());
 

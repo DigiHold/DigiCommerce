@@ -60,6 +60,45 @@ class DigiCommerce_PayPal {
 	}
 
 	/**
+	 * Language of the page as PayPal names it, for its buttons. Empty when PayPal does not speak it, and PayPal then follows the browser: its script stops on a name it does not know.
+	 *
+	 * @return string
+	 */
+	public static function locale() {
+		$locale = get_locale();
+		$first  = array(
+			'ar' => 'ar_EG',
+			'cs' => 'cs_CZ',
+			'da' => 'da_DK',
+			'de' => 'de_DE',
+			'el' => 'el_GR',
+			'en' => 'en_US',
+			'es' => 'es_ES',
+			'fi' => 'fi_FI',
+			'fr' => 'fr_FR',
+			'he' => 'he_IL',
+			'hu' => 'hu_HU',
+			'id' => 'id_ID',
+			'it' => 'it_IT',
+			'ja' => 'ja_JP',
+			'ko' => 'ko_KR',
+			'nb' => 'no_NO',
+			'nl' => 'nl_NL',
+			'nn' => 'no_NO',
+			'pl' => 'pl_PL',
+			'pt' => 'pt_PT',
+			'ru' => 'ru_RU',
+			'sk' => 'sk_SK',
+			'sv' => 'sv_SE',
+			'th' => 'th_TH',
+			'tr' => 'tr_TR',
+			'vi' => 'vi_VN',
+			'zh' => 'zh_CN',
+		);
+		return in_array( $locale, array( 'en_AU', 'en_GB', 'fr_CA', 'pt_BR', 'zh_HK', 'zh_TW' ), true ) ? $locale : ( $first[ strtok( $locale, '_' ) ] ?? '' );
+	}
+
+	/**
 	 * Get PayPal API URL
 	 *
 	 * @return string

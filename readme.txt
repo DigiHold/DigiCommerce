@@ -201,6 +201,8 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Added: A filter lets DigiCommerce Pro send each buyer a copy of the zip that already holds the license key.
 * Updated: The import screen offers the license key option only with an older DigiCommerce Pro, since DigiCommerce Pro 1.5.0 gets its license from the zip or the Connect button.
 * Added: A filter lets DigiCommerce Pro change the line under a license key on the thank you page, in the order email and on the order page.
+* Fixed: On a translated checkout, the card fields of Stripe and the buttons of PayPal take the language of the page instead of the one of the browser.
+* Fixed: When a card is refused, the buyer reads why in the language of the page, such as an expired card, a wrong security code or not enough funds. The message came from Stripe in English.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.

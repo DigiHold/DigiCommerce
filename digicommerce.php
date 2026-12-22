@@ -711,6 +711,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 						$localized_vars['stripeEnabled']  = $this->is_stripe_enabled();
 						$localized_vars['publishableKey'] = $stripe_publishable_key;
+						$localized_vars['stripeLocale']   = DigiCommerce_Stripe::locale();
 					}
 				}
 
@@ -755,6 +756,12 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						if ( $this->get_option( 'paypal_sandbox', '0' ) ) {
 							$params['buyer-country'] = 'US';
 							$params['debug']         = 'false';
+						}
+
+						// The buttons speak the language of the page, not the one of the browser.
+						$paypal_locale = DigiCommerce_PayPal::locale();
+						if ( '' !== $paypal_locale ) {
+							$params['locale'] = $paypal_locale;
 						}
 
 						// Enqueue PayPal SDK.
