@@ -2,6 +2,8 @@
 
 > For an agent that executes this plan: use `superpowers:executing-plans`, one task at a time, in order. Tick a step when it is done. When a whole task is finished, delete it from this file and add one line under "Done".
 
+**Released on 2026-12-26:** DigiCommerce 1.4.2 on WordPress.org (SVN r3892509, tag 1.4.2), and Pro 1.5.0 in the shop of digihold.me.
+
 **Goal:** give the settings of DigiCommerce (free) and DigiCommerce Pro the look of DigiSecurity, and fix what the audit of 2026-12-07 found, without changing one stored setting, one order or one page of an existing shop.
 
 **Architecture:** the free plugin owns the header, the settings shell, the stylesheet, a schema of every setting and one saving routine. A tab is its own page load and saves only its own keys. Pro adds tabs to the schema and uses the tokens of the free plugin.
