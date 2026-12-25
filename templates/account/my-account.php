@@ -56,7 +56,8 @@ usort(
 );
 $sections = array_merge( array_flip( $keys ), $sections );
 
-$active_section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : 'orders'; // phpcs:ignore
+// The account opens on the first entry of its nav.
+$active_section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : (string) array_key_first( $sections ); // phpcs:ignore
 
 // Who is signed in, above the nav.
 $who_name  = trim( ( $billing_info['first_name'] ?? '' ) . ' ' . ( $billing_info['last_name'] ?? '' ) );

@@ -200,6 +200,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Updated: The first file added to a product takes the product name as its name for buyers, instead of the file name in lowercase.
 * Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
 * Added: A filter lets DigiCommerce Pro send each buyer a copy of the zip that already holds the license key.
+* Updated: My account opens on the first entry of its menu, so a store that reorders the menu also chooses the page a customer sees first.
 * Updated: The import screen offers the license key option only with an older DigiCommerce Pro, since DigiCommerce Pro 1.5.0 gets its license from the zip or the Connect button.
 * Added: A filter lets DigiCommerce Pro change the line under a license key on the thank you page, in the order email and on the order page.
 * Fixed: On a translated checkout, the card fields of Stripe and the buttons of PayPal take the language of the page instead of the one of the browser.
