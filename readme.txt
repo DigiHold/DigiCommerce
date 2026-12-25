@@ -18,6 +18,8 @@ DigiCommerce is the best ecommerce plugin to sell digital products from your Wor
 
 Sell ebooks, PDF guides, photos, music, videos, templates and software, and with DigiCommerce Pro, subscriptions, license keys, online courses and bookings too. The shop, the product pages, the checkout and the customer accounts live on your own site and follow your design.
 
+The [DigiCommerce page](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) shows the plugin in pictures and compares the free version with Pro in a table.
+
 = Everything you need to sell, in the free plugin =
 
 When you activate DigiCommerce, it creates the pages your store needs and a setup wizard asks for your business details, so you start with all of this:
@@ -109,6 +111,8 @@ When customers tick a box at checkout, they join your list in [Mailchimp, Brevo,
 
 If a customer disputes a payment, [Dispute Defense](https://digihold.me/docs/digicommerce/dispute-defense/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) gathers the proof your store recorded, such as their downloads and license activations, and saves it in the Stripe dispute, ready for you to send.
 
+DigiCommerce Pro comes with [DigiBundle](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi), one license for the Pro version of all 14 Digi products, 12 plugins and 2 themes. You can compare the free version with Pro on the [DigiCommerce page](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
+
 == Installation ==
 
 1. In Plugins > Add New, search for "DigiCommerce", then install and activate it. You can also upload the plugin folder to `/wp-content/plugins/digicommerce`.
@@ -189,7 +193,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 
 == Changelog ==
 
-= 1.4.2 - December 10, 2026 =
+= 1.4.2 =
 * Added: Once a product is online, the settings screen can offer 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.
 * Removed: The notice that asked for a review on WordPress.org.
 * Added: Without DigiCommerce Pro, the settings show a box about DigiBundle that each admin can hide, and the Social login option appears locked with a link to it.
@@ -205,6 +209,11 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Added: A filter lets DigiCommerce Pro change the line under a license key on the thank you page, in the order email and on the order page.
 * Fixed: On a translated checkout, the card fields of Stripe and the buttons of PayPal take the language of the page instead of the one of the browser.
 * Fixed: When a card is refused, the buyer reads why in the language of the page, such as an expired card, a wrong security code or not enough funds. The message came from Stripe in English.
+* Added: DigiCommerce is translated into French, German, Spanish and Italian, in the admin, on your shop pages and in the emails.
+* Updated: Support opens the WordPress.org forum, or the support page of your digihold.me account while a license covers this site. The same link is in the row of the plugin.
+* Fixed: The next payment date of a subscription moves only once Stripe has received the money of the renewal.
+* Fixed: The notes left by a Stripe or PayPal renewal show the date in the format of your site.
+* Fixed: The length of a free trial, the short dates and the default texts of 4 blocks follow the language of the site.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.
