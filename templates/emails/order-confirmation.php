@@ -35,7 +35,7 @@ $file_line = static function ( $file, $product_name ) use ( $order_id ) {
 			}
 		}
 	}
-	$name = $file['itemName'] ?? $file['name'] ?? __( 'Download', 'digicommerce' );
+	$name = $file['itemName'] ?? $file['name'] ?? _x( 'Download', 'name of a file', 'digicommerce' );
 	// The grey line names the product only when the file has a name of its own.
 	$same = 0 === strcasecmp( trim( (string) $name ), trim( (string) $product_name ) );
 	return array(

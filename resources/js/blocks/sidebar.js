@@ -6,7 +6,7 @@
 	const { PanelBody, Slot, Modal } = wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const { useState, useEffect, useRef } = wp.element;
-	const { __, _n, sprintf } = wp.i18n;
+	const { __, _x, _n, sprintf } = wp.i18n;
 
 	const vars = window.digicommerceVars || {};
 	const symbol = vars.currency_symbol || '$';
@@ -778,7 +778,7 @@
 								min="0"
 								step="0.01"
 								inputMode="decimal"
-								placeholder={__('None', 'digicommerce')}
+								placeholder={_x('None', 'sale price', 'digicommerce')}
 								aria-invalid={tooHigh || cleared}
 								onValue={(raw) => {
 									setCleared(false);
@@ -1492,9 +1492,9 @@
 		const gallerySum = gallery.length ? sprintf(_n('%d image', '%d images', gallery.length, 'digicommerce'), gallery.length) : __('No image', 'digicommerce');
 		const writtenSum = (value) => (value && String(value).trim() ? __('Written', 'digicommerce') : __('Empty', 'digicommerce'));
 		/* translators: %d: number of features */
-		const featuresSum = features.length ? sprintf(_n('%d feature', '%d features', features.length, 'digicommerce'), features.length) : __('None', 'digicommerce');
+		const featuresSum = features.length ? sprintf(_n('%d feature', '%d features', features.length, 'digicommerce'), features.length) : _x('None', 'product features', 'digicommerce');
 		/* translators: %d: number of upgrade paths */
-		const pathsSum = paths.length ? sprintf(_n('%d path', '%d paths', paths.length, 'digicommerce'), paths.length) : __('None', 'digicommerce');
+		const pathsSum = paths.length ? sprintf(_n('%d path', '%d paths', paths.length, 'digicommerce'), paths.length) : _x('None', 'upgrade paths', 'digicommerce');
 		/* translators: %s: WordPress version */
 		const apiSum = apiData.requires ? sprintf(__('WordPress %s', 'digicommerce'), apiData.requires) : (Object.keys(apiData).length ? __('Written', 'digicommerce') : __('Empty', 'digicommerce'));
 		const bundleCount = bundle.filter(Boolean).length;

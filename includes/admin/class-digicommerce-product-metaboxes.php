@@ -277,7 +277,7 @@ class DigiCommerce_Product_Metaboxes {
 										'id'          => 'digi_sale_price',
 										'name'        => 'digi_sale_price',
 										'value'       => $sale_price,
-										'placeholder' => __( 'None', 'digicommerce' ),
+										'placeholder' => _x( 'None', 'sale price', 'digicommerce' ),
 									)
 								);
 								?>
@@ -448,7 +448,7 @@ class DigiCommerce_Product_Metaboxes {
 										'id'          => $key . '-sale',
 										'name'        => $base . '[salePrice]',
 										'value'       => $variation['salePrice'] ?? '',
-										'placeholder' => __( 'None', 'digicommerce' ),
+										'placeholder' => _x( 'None', 'sale price', 'digicommerce' ),
 										'data'        => 'data-dc-field="sale"',
 									)
 								);
