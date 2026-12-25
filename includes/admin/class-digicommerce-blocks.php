@@ -318,6 +318,7 @@ class DigiCommerce_Blocks {
 						DIGICOMMERCE_VERSION,
 						true
 					);
+					wp_set_script_translations( $script_handle, 'digicommerce', DIGICOMMERCE_PLUGIN_DIR . 'languages' );
 				}
 			}
 		}

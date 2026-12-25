@@ -53,7 +53,7 @@ if ( '' !== $current_page && ! isset( $screens[ $current_page ] ) ) {
 	</nav>
 	<div class="digicommerce-header-help">
 		<a href="https://digihold.me/docs/digicommerce/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'digicommerce' ); ?></a>
-		<a href="https://digihold.me/contact/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'digicommerce' ); ?></a>
+		<a href="<?php echo esc_url( digicommerce_support_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'digicommerce' ); ?></a>
 	</div>
 </header>
 <?php if ( empty( $list_screen ) ) : // A list of WordPress prints its own end of header, after its title. ?>

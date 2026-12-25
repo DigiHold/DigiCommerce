@@ -1045,7 +1045,7 @@ class DigiCommerce_PayPal_Webhook {
 						'meta_value'      => sprintf( // phpcs:ignore
 							// translators: %s is the next payment date.
 							esc_html__( 'Subscription payment received. License expiration extended to %s', 'digicommerce' ),
-							$next_payment
+							wp_date( get_option( 'date_format' ), strtotime( $next_payment . ' UTC' ) )
 						),
 					),
 					array( '%d', '%s', '%s' )

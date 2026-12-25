@@ -155,7 +155,7 @@ You choose between the two layouts and between all fields or fewer fields, add a
 
 == External services ==
 
-DigiCommerce connects to these services only when you set them up in its settings.
+DigiCommerce connects to these services only when you set them up or ask for them.
 
 **Stripe** takes card payments once you add your Stripe keys in the Payments tab. The checkout page loads the Stripe script from js.stripe.com, and your site sends the amount, the currency and the email address of the buyer to the Stripe API to create and confirm each payment. [Terms](https://stripe.com/legal/ssa), [privacy policy](https://stripe.com/privacy).
 
@@ -165,7 +165,11 @@ DigiCommerce connects to these services only when you set them up in its setting
 
 **VIES**, the VAT number register of the European Commission, only when a buyer in another EU country types a VAT number at checkout. Your site sends the country code and the VAT number to ec.europa.eu to check it's registered, along with your own VAT number when you set one in the General tab. [VIES](https://ec.europa.eu/taxation_customs/vies/), [legal notice](https://commission.europa.eu/legal-notice_en), [privacy policy](https://commission.europa.eu/privacy-policy-websites-managed-european-commission_en).
 
-**digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms/), [privacy policy](https://digihold.me/privacy-policy/).
+**digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms-conditions/), [privacy policy](https://digihold.me/privacy-policy/).
+
+= DigiHold =
+
+Only when you tick the box of the email offer and click its button, the plugin sends your email address and the name of this plugin to digihold.me, the site of its author, to send you the 5 emails you asked for and the DigiHold newsletter. Nothing about your site is sent, and every email has a link to stop it. [Terms](https://digihold.me/terms-conditions/) and [privacy policy](https://digihold.me/privacy-policy/).
 
 == Credits ==
 
@@ -186,7 +190,20 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Changelog ==
 
 = 1.4.2 - December 10, 2026 =
+* Added: Once a product is online, the settings screen can offer 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.
+* Removed: The notice that asked for a review on WordPress.org.
+* Added: Without DigiCommerce Pro, the settings show a box about DigiBundle that each admin can hide, and the Social login option appears locked with a link to it.
+* Fixed: With DigiAgent SEO installed and its llms.txt file left off, DigiCommerce serves its own llms.txt with your products again, instead of leaving that address empty.
+* Fixed: The order email and the downloads of My account show the product name under a file only when the file has a name of its own, so a file named after its product no longer shows that name twice.
+* Fixed: Text on the accent color is white or near black, whichever contrasts more, so a light accent like orange gets dark text on its buttons and in emails.
+* Fixed: On a narrow screen, the My account menu wraps onto several lines instead of scrolling sideways with its last label cut in two.
+* Updated: The first file added to a product takes the product name as its name for buyers, instead of the file name in lowercase.
 * Fixed: In Reports, Gross revenue now counts the orders refunded later, and Net revenue shows what you keep once refunds and VAT are taken off. Before, both figures left refunds out and Net revenue ignored coupons, so the two often showed the same amount.
+* Added: A filter lets DigiCommerce Pro send each buyer a copy of the zip that already holds the license key.
+* Updated: The import screen offers the license key option only with an older DigiCommerce Pro, since DigiCommerce Pro 1.5.0 gets its license from the zip or the Connect button.
+* Added: A filter lets DigiCommerce Pro change the line under a license key on the thank you page, in the order email and on the order page.
+* Fixed: On a translated checkout, the card fields of Stripe and the buttons of PayPal take the language of the page instead of the one of the browser.
+* Fixed: When a card is refused, the buyer reads why in the language of the page, such as an expired card, a wrong security code or not enough funds. The message came from Stripe in English.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.

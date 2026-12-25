@@ -7,6 +7,7 @@
  * Author: DigiHold
  * Author URI: https://digihold.me?utm_source=wordpress.org&utm_medium=referral&utm_campaign=plugin_directory&utm_content=digicommerce
  * Text Domain: digicommerce
+ * Domain Path: /languages
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL v2 or later
@@ -30,6 +31,17 @@ if ( ! defined( 'DIGICOMMERCE_PLUGIN_URL' ) ) {
 if ( ! defined( 'DIGICOMMERCE_PLUGIN_BASENAME' ) ) {
 	define( 'DIGICOMMERCE_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 }
+
+// WordPress 6.8 and newer finds the translations of the languages folder by itself, older versions need this call.
+add_action(
+	'init',
+	static function () {
+		if ( version_compare( get_bloginfo( 'version' ), '6.8', '<' ) ) {
+			load_plugin_textdomain( 'digicommerce', false, dirname( DIGICOMMERCE_PLUGIN_BASENAME ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
+		}
+	},
+	0
+);
 
 if ( ! class_exists( 'DigiCommerce' ) ) {
 	/**
@@ -92,6 +104,10 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 				// Lists of products, programs, bookings and their terms in the look of DigiCommerce.
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-list-screens.php';
+
+				// Email offer of the settings screen.
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-offer.php';
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-optin.php';
 			}
 
 			// Blocks.
@@ -135,9 +151,6 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			// Emails.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-emails.php';
-
-			// Review notice.
-			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-review-notice.php';
 
 			// Installation.
 			register_activation_hook( __FILE__, array( $this, 'install' ) );
@@ -708,6 +721,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 						$localized_vars['stripeEnabled']  = $this->is_stripe_enabled();
 						$localized_vars['publishableKey'] = $stripe_publishable_key;
+						$localized_vars['stripeLocale']   = DigiCommerce_Stripe::locale();
 					}
 				}
 
@@ -752,6 +766,12 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						if ( $this->get_option( 'paypal_sandbox', '0' ) ) {
 							$params['buyer-country'] = 'US';
 							$params['debug']         = 'false';
+						}
+
+						// The buttons speak the language of the page, not the one of the browser.
+						$paypal_locale = DigiCommerce_PayPal::locale();
+						if ( '' !== $paypal_locale ) {
+							$params['locale'] = $paypal_locale;
 						}
 
 						// Enqueue PayPal SDK.
@@ -1564,7 +1584,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 		}
 
 		/**
-		 * Whether a colour is dark enough to need white text on it (relative luminance under 0.45).
+		 * Whether white text contrasts more than #111 on a colour (WCAG contrast ratio of each).
 		 *
 		 * @param string $hex Colour like #ccb161.
 		 * @return bool
@@ -1582,7 +1602,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				return $value <= 0.03928 ? $value / 12.92 : pow( ( $value + 0.055 ) / 1.055, 2.4 );
 			};
 			$luminance = 0.2126 * $channel( substr( $hex, 0, 2 ) ) + 0.7152 * $channel( substr( $hex, 2, 2 ) ) + 0.0722 * $channel( substr( $hex, 4, 2 ) );
-			return $luminance < 0.45;
+			// #111 has a relative luminance of 0.0056.
+			return 1.05 / ( $luminance + 0.05 ) > ( $luminance + 0.05 ) / 0.0556;
 		}
 
 		/**
@@ -1659,3 +1680,31 @@ function DigiCommerce() { // phpcs:ignore
 
 // Starting the plugin
 DigiCommerce();
+
+/**
+ * Where Support leads: the WordPress.org forum, or the support space of the digihold.me account while a licence
+ * covers DigiCommerce Pro on this site.
+ *
+ * @return string
+ */
+function digicommerce_support_url() {
+	if ( function_exists( 'digihold_license' ) && did_action( 'plugins_loaded' ) && digihold_license()->can_update( 'digicommerce-pro' ) ) {
+		return 'https://digihold.me/my-account/?section=support';
+	}
+	return 'https://wordpress.org/support/plugin/digicommerce/';
+}
+
+/**
+ * The Support link under the description of the plugin row.
+ *
+ * @param array  $links Links of the row.
+ * @param string $file  Plugin file of the row.
+ * @return array
+ */
+function digicommerce_row_meta( $links, $file ) {
+	if ( DIGICOMMERCE_PLUGIN_BASENAME === $file ) {
+		$links[] = '<a href="' . esc_url( digicommerce_support_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Support', 'digicommerce' ) . '</a>';
+	}
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'digicommerce_row_meta', 10, 2 );

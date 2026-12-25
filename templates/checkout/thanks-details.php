@@ -107,8 +107,12 @@ DigiCommerce_Order_Receipt_Block::enqueue_scripts();
 							<?php /* translators: %s: product name */ ?>
 							<button type="button" data-dc-copy="dc-license-<?php echo esc_attr( $index ); ?>" data-copied="<?php echo esc_attr( $copy['copied'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy the license key of %s', 'digicommerce' ), $license['product'] ) ); ?>"><?php echo esc_html( $copy['copy'] ); ?></button>
 						</div>
-						<?php /* translators: %s: product name */ ?>
-						<p class="dc-help"><?php echo esc_html( sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product'] ) ); ?></p>
+						<?php
+						/* translators: %s: product name */
+						$note = sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product'] );
+						?>
+						<?php /** This filter is documented in templates/account/sections/view-order.php */ ?>
+						<p class="dc-help"><?php echo esc_html( apply_filters( 'digicommerce_license_key_note', $note, $license, 'thanks' ) ); ?></p>
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -155,8 +159,8 @@ DigiCommerce_Order_Receipt_Block::enqueue_scripts();
 				<dd class="is-discount">&minus;<?php echo wp_kses_post( $product->format_price( $view['discount'] ) ); ?></dd>
 			<?php endif; ?>
 			<?php if ( $view['taxes'] ) : ?>
-				<?php /* translators: %s: VAT rate, like 20% */ ?>
-				<dt><?php echo esc_html( sprintf( __( 'VAT %s', 'digicommerce' ), rtrim( rtrim( number_format( $view['vat_rate'] * 100, 2, '.', '' ), '0' ), '.' ) . '%' ) ); ?></dt>
+				<?php /* translators: %s: VAT rate, such as 20 */ ?>
+				<dt><?php echo esc_html( sprintf( __( 'VAT %s%%', 'digicommerce' ), rtrim( rtrim( number_format( $view['vat_rate'] * 100, 2, '.', '' ), '0' ), '.' ) ) ); ?></dt>
 				<dd><?php echo wp_kses_post( $product->format_price( $view['vat'] ) ); ?></dd>
 			<?php endif; ?>
 			<dt class="is-total"><?php esc_html_e( 'Total paid', 'digicommerce' ); ?></dt>

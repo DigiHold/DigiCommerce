@@ -53,7 +53,7 @@ This setting is on by default. Each product page then carries its name, descript
 
 ## Products in llms.txt and a product feed
 
-This setting is off by default. Once on, your products are listed in the llms.txt file of your site, with their price and a short description, and in a product feed at the address shown under the setting. If your site already has an llms.txt file, or another plugin answers that address, DigiCommerce never replaces it. With DigiAgent installed, the products are added to the file DigiAgent writes.
+This setting is off by default. Once on, your products are listed in the llms.txt file of your site, with their price and a short description, and in a product feed at the address shown under the setting. If your site already has an llms.txt file, or another plugin answers that address, DigiCommerce never replaces it. With DigiAgent SEO installed and its llms.txt file turned on, the products are added to the file DigiAgent SEO writes.
 
 Both settings sit in DigiCommerce, then Settings, then the AI apps tab.
 

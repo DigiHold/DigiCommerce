@@ -6,7 +6,7 @@
 	const { PanelBody, Slot, Modal } = wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const { useState, useEffect, useRef } = wp.element;
-	const { __, _n, sprintf } = wp.i18n;
+	const { __, _x, _n, sprintf } = wp.i18n;
 
 	const vars = window.digicommerceVars || {};
 	const symbol = vars.currency_symbol || '$';
@@ -35,6 +35,9 @@
 
 	// Edited meta of the post, read at the moment of a change that ends after an upload or a request.
 	const freshMeta = () => wp.data.select('core/editor').getEditedPostAttribute('meta') || {};
+
+	// Title of the product being edited, the name for buyers of its first file.
+	const productTitle = () => String(wp.data.select('core/editor').getEditedPostAttribute('title') || '').trim();
 
 	// Name of an uploaded file without its extension, hyphens turned to spaces.
 	const formatFileName = (fileName) => String(fileName || '').replace(/\.[^/.]+$/, '').replace(/-/g, ' ');
@@ -602,7 +605,7 @@
 							id: saved.id,
 							type: saved.type,
 							size: saved.size,
-							itemName: formatFileName(saved.name),
+							itemName: !list.length && productTitle() ? productTitle() : formatFileName(saved.name),
 							s3: saved.s3 || false,
 						}]);
 						/* translators: 1: file name, 2: "Amazon S3" or "your server" */
@@ -775,7 +778,7 @@
 								min="0"
 								step="0.01"
 								inputMode="decimal"
-								placeholder={__('None', 'digicommerce')}
+								placeholder={_x('None', 'sale price', 'digicommerce')}
 								aria-invalid={tooHigh || cleared}
 								onValue={(raw) => {
 									setCleared(false);
@@ -1489,9 +1492,9 @@
 		const gallerySum = gallery.length ? sprintf(_n('%d image', '%d images', gallery.length, 'digicommerce'), gallery.length) : __('No image', 'digicommerce');
 		const writtenSum = (value) => (value && String(value).trim() ? __('Written', 'digicommerce') : __('Empty', 'digicommerce'));
 		/* translators: %d: number of features */
-		const featuresSum = features.length ? sprintf(_n('%d feature', '%d features', features.length, 'digicommerce'), features.length) : __('None', 'digicommerce');
+		const featuresSum = features.length ? sprintf(_n('%d feature', '%d features', features.length, 'digicommerce'), features.length) : _x('None', 'product features', 'digicommerce');
 		/* translators: %d: number of upgrade paths */
-		const pathsSum = paths.length ? sprintf(_n('%d path', '%d paths', paths.length, 'digicommerce'), paths.length) : __('None', 'digicommerce');
+		const pathsSum = paths.length ? sprintf(_n('%d path', '%d paths', paths.length, 'digicommerce'), paths.length) : _x('None', 'upgrade paths', 'digicommerce');
 		/* translators: %s: WordPress version */
 		const apiSum = apiData.requires ? sprintf(__('WordPress %s', 'digicommerce'), apiData.requires) : (Object.keys(apiData).length ? __('Written', 'digicommerce') : __('Empty', 'digicommerce'));
 		const bundleCount = bundle.filter(Boolean).length;

@@ -170,7 +170,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -184,14 +184,14 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			// Validate end date
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 
 			// Additional validation for date range
@@ -199,7 +199,7 @@ class DigiCommerce_Reports {
 			$end   = new DateTime( $end_date );
 
 			if ( $end < $start ) {
-				wp_send_json_error( 'End date must be after start date' );
+				wp_send_json_error( __( 'End date must be after start date', 'digicommerce' ) );
 			}
 		}
 
@@ -235,7 +235,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -246,13 +246,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -268,7 +268,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -279,13 +279,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -305,7 +305,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -316,13 +316,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -341,7 +341,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -352,13 +352,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -375,7 +375,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -386,13 +386,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -409,7 +409,7 @@ class DigiCommerce_Reports {
 		check_ajax_referer( 'digicommerce_reports_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Insufficient permissions' );
+			wp_send_json_error( __( 'Insufficient permissions', 'digicommerce' ) );
 		}
 
 		$range      = isset( $_POST['range'] ) ? sanitize_text_field( wp_unslash( $_POST['range'] ) ) : 'this_month';
@@ -420,13 +420,13 @@ class DigiCommerce_Reports {
 			if ( isset( $_POST['start_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['start_date'] ) ) ) ) {
 				$start_date = sanitize_text_field( wp_unslash( $_POST['start_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid start date format' );
+				wp_send_json_error( __( 'Invalid start date format', 'digicommerce' ) );
 			}
 
 			if ( isset( $_POST['end_date'] ) && $this->validate_date( sanitize_text_field( wp_unslash( $_POST['end_date'] ) ) ) ) {
 				$end_date = sanitize_text_field( wp_unslash( $_POST['end_date'] ) );
 			} else {
-				wp_send_json_error( 'Invalid end date format' );
+				wp_send_json_error( __( 'Invalid end date format', 'digicommerce' ) );
 			}
 		}
 
@@ -519,7 +519,8 @@ class DigiCommerce_Reports {
 		// Fill in all dates
 		while ( $current <= $end ) {
 			$date     = $current->format( 'Y-m-d' );
-			$labels[] = $current->format( 'M j' );
+			/* translators: short date, day and month, in PHP date format: https://www.php.net/date */
+			$labels[] = date_i18n( __( 'M j', 'digicommerce' ), strtotime( $date ) );
 			$data[]   = isset( $revenue_by_date[ $date ] ) ? floatval( $revenue_by_date[ $date ] ) : 0;
 			$current->add( $interval );
 		}

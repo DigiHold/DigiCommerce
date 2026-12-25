@@ -50,3 +50,7 @@ if ( is_multisite() ) {
 } else {
 	digicommerce_uninstall_site();
 }
+
+// Answer to the email offer, deleted whatever the owner chose for the shop data.
+require_once __DIR__ . '/includes/admin/class-digicommerce-offer.php';
+DigiCommerce_Offer::forget();

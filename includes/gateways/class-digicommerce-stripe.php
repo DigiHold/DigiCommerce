@@ -180,7 +180,7 @@ class DigiCommerce_Stripe {
 				$intent          = \Stripe\SetupIntent::create( $params );
 			}
 		} catch ( \Stripe\Exception\CardException $e ) {
-			wp_send_json_error( array( 'message' => $e->getMessage() ) );
+			wp_send_json_error( array( 'message' => $this->refusal_message( $e->getError() ) ) );
 		} catch ( \Stripe\Exception\ApiErrorException $e ) {
 			wp_send_json_error( array( 'message' => $this->api_error_message( $e ) ) );
 		}
@@ -282,7 +282,7 @@ class DigiCommerce_Stripe {
 		if ( 'processing' === $intent->status ) {
 			$message = __( 'Your bank has not confirmed this payment yet, so no order was created. Choose another payment method.', 'digicommerce' );
 		} else {
-			$message = ! empty( $error->message ) ? $error->message : __( 'The payment did not go through. Try again or use another payment method.', 'digicommerce' );
+			$message = $this->refusal_message( $error );
 		}
 		wp_send_json_error( array( 'message' => $message ) );
 	}
@@ -416,6 +416,82 @@ class DigiCommerce_Stripe {
 	 */
 	public function currency() {
 		return strtolower( DigiCommerce()->get_option( 'currency', 'USD' ) );
+	}
+
+	/**
+	 * Language of the page as Stripe names it, for its card fields and its messages. Stripe follows the browser when it does not speak it.
+	 *
+	 * @return string
+	 */
+	public static function locale() {
+		$locale = str_replace( '_', '-', get_locale() );
+		$exact  = array(
+			'es-ES' => 'es',
+			'nb-NO' => 'nb',
+			'nn-NO' => 'nb',
+			'tl'    => 'fil',
+			'zh-CN' => 'zh',
+		);
+		if ( isset( $exact[ $locale ] ) ) {
+			return $exact[ $locale ];
+		}
+		if ( in_array( $locale, array( 'en-GB', 'fr-CA', 'pt-BR', 'zh-HK', 'zh-TW' ), true ) ) {
+			return $locale;
+		}
+		$language = strtok( $locale, '-' );
+		if ( 'es' === $language ) {
+			return 'es-419';
+		}
+		$spoken = array( 'ar', 'bg', 'cs', 'da', 'de', 'el', 'en', 'et', 'fi', 'fr', 'he', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'ms', 'mt', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'vi', 'zh' );
+		return in_array( $language, $spoken, true ) ? $language : 'auto';
+	}
+
+	/**
+	 * What the buyer reads when a payment is refused, in the language of the page: the API of Stripe only writes in English.
+	 * A lost, stolen or blocked card reads like any other refusal, as Stripe asks.
+	 *
+	 * @param object|null $error Error of Stripe, from an exception or an intent.
+	 * @return string
+	 */
+	public function refusal_message( $error ) {
+		$code   = (string) ( $error->code ?? '' );
+		$reason = (string) ( $error->decline_code ?? '' );
+		switch ( '' === $reason || 'generic_decline' === $reason ? $code : $reason ) {
+			case 'insufficient_funds':
+				return __( 'Your card does not have enough funds for this payment. Use another card.', 'digicommerce' );
+			case 'card_velocity_exceeded':
+			case 'withdrawal_count_limit_exceeded':
+				return __( 'Your card has reached its limit. Use another card, or contact your bank.', 'digicommerce' );
+			case 'expired_card':
+				return __( 'Your card has expired. Use another card.', 'digicommerce' );
+			case 'incorrect_cvc':
+			case 'invalid_cvc':
+				return __( 'The security code of your card is wrong. Check it and try again.', 'digicommerce' );
+			case 'incorrect_number':
+			case 'invalid_number':
+				return __( 'The number of your card is wrong. Check it and try again.', 'digicommerce' );
+			case 'invalid_expiry_month':
+			case 'invalid_expiry_year':
+				return __( 'The expiry date of your card is wrong. Check it and try again.', 'digicommerce' );
+			case 'incorrect_zip':
+			case 'incorrect_address':
+				return __( 'Your address does not match the one your bank has for this card. Check it and try again.', 'digicommerce' );
+			case 'card_not_supported':
+			case 'currency_not_supported':
+				return __( 'Your card does not accept this kind of payment. Use another card.', 'digicommerce' );
+			case 'authentication_required':
+			case 'authentication_not_handled':
+			case 'payment_intent_authentication_failure':
+			case 'setup_intent_authentication_failure':
+				return __( 'Your bank did not confirm this payment. Try again, or use another card.', 'digicommerce' );
+			case 'processing_error':
+			case 'issuer_not_available':
+			case 'reenter_transaction':
+				return __( 'Your bank did not answer. Try again in a moment.', 'digicommerce' );
+		}
+		return 'card_declined' === $code
+			? __( 'Your card was declined. Use another card, or contact your bank.', 'digicommerce' )
+			: __( 'The payment did not go through. Try again or use another payment method.', 'digicommerce' );
 	}
 
 	/**

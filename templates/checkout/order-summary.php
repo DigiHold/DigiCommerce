@@ -67,7 +67,7 @@ if ( $minimal_style ) :
 	?>
 	<div class="dc-till-head">
 		<?php /* translators: %s: name of the shop */ ?>
-		<p class="dc-till-shop"><?php echo esc_html( sprintf( __( 'Pay %s', 'digicommerce' ), $shop ) ); ?></p>
+		<p class="dc-till-shop"><?php echo esc_html( sprintf( _x( 'Pay %s', 'name of the shop', 'digicommerce' ), $shop ) ); ?></p>
 		<p class="dc-price-hero" data-dc-total><?php echo wp_kses_post( $product->format_price( $summary['total'] ) ); ?></p>
 		<?php foreach ( $next as $sentence ) : ?>
 			<p class="dc-till-next"><?php echo wp_kses( $sentence, $allowed ); ?></p>

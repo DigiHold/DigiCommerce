@@ -127,9 +127,10 @@ foreach ( $groups as $group ) :
 	foreach ( $files as $file ) :
 		$file_name = ! empty( $file['itemName'] ) ? $file['itemName'] : ( ! empty( $file['name'] ) ? $file['name'] : basename( (string) ( $file['file'] ?? '' ) ) );
 
-		// Under the name: the product, the latest version and the size, as known.
-		$meta = array();
-		if ( $with_product ) {
+		// Under the name: the product when the file has a name of its own, the latest version and the size, as known.
+		$named = $with_product && 0 !== strcasecmp( trim( (string) $file_name ), trim( (string) $group['name'] ) );
+		$meta  = array();
+		if ( $named ) {
 			$meta[] = $group['name'];
 		}
 		if ( ! empty( $file['versions'] ) && is_array( $file['versions'] ) ) {
@@ -141,7 +142,7 @@ foreach ( $groups as $group ) :
 			}
 			if ( '' !== $latest ) {
 				/* translators: %s: version number */
-				$meta[] = sprintf( $with_product ? __( 'version %s', 'digicommerce' ) : __( 'Version %s', 'digicommerce' ), $latest );
+				$meta[] = sprintf( $named ? __( 'version %s', 'digicommerce' ) : __( 'Version %s', 'digicommerce' ), $latest );
 			}
 		}
 		if ( ! empty( $file['size'] ) ) {

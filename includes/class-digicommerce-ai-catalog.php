@@ -161,13 +161,25 @@ class DigiCommerce_AI_Catalog {
 	}
 
 	/**
+	 * Whether DigiAgent SEO serves its own /llms.txt; an older DigiAgent without the check always did.
+	 *
+	 * @return bool
+	 */
+	private static function digiagent_llms_txt_on() {
+		if ( ! class_exists( 'DigiAgent\Geo\LlmsTxt' ) ) {
+			return false;
+		}
+		return ! is_callable( array( 'DigiAgent\Geo\LlmsTxt', 'active' ) ) || \DigiAgent\Geo\LlmsTxt::active();
+	}
+
+	/**
 	 * Whether a real file, DigiAgent or an SEO plugin already answers /llms.txt.
 	 *
 	 * @return bool
 	 */
 	private static function llms_txt_taken() {
 		$taken = file_exists( ABSPATH . 'llms.txt' )
-			|| class_exists( 'DigiAgent\Geo\LlmsTxt' )
+			|| self::digiagent_llms_txt_on()
 			|| function_exists( 'aioseo' )
 			|| ( defined( 'WPSEO_VERSION' ) && ! empty( get_option( 'wpseo', array() )['enable_llms_txt'] ) )
 			|| ( class_exists( 'RankMath\Helper' ) && method_exists( 'RankMath\Helper', 'is_module_active' ) && \RankMath\Helper::is_module_active( 'llms-txt' ) );

@@ -35,12 +35,15 @@ $file_line = static function ( $file, $product_name ) use ( $order_id ) {
 			}
 		}
 	}
+	$name = $file['itemName'] ?? $file['name'] ?? _x( 'Download', 'name of a file', 'digicommerce' );
+	// The grey line names the product only when the file has a name of its own.
+	$same = 0 === strcasecmp( trim( (string) $name ), trim( (string) $product_name ) );
 	return array(
-		'name'   => $file['itemName'] ?? $file['name'] ?? __( 'Download', 'digicommerce' ),
+		'name'   => $name,
 		'meta'   => array(
-			$product_name,
+			$same ? '' : $product_name,
 			/* translators: %s: version number of the file */
-			'' !== $version ? sprintf( __( 'version %s', 'digicommerce' ), $version ) : '',
+			'' !== $version ? ( $same ? sprintf( __( 'Version %s', 'digicommerce' ), $version ) : sprintf( __( 'version %s', 'digicommerce' ), $version ) ) : '',
 			! empty( $file['size'] ) ? size_format( (int) $file['size'] ) : '',
 		),
 		'button' => array( $url, __( 'Download', 'digicommerce' ) ),
@@ -204,7 +207,9 @@ if ( '' !== $first_name ) {
 			echo wp_kses_post( $emails->subheading( $license['product_name'] ) );
 			echo wp_kses_post( $emails->code( $license['license_key'] ) );
 			/* translators: %s: product name */
-			echo wp_kses_post( $emails->note( sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product_name'] ) ) );
+			$note = sprintf( __( 'Enter it on your site to receive the updates of %s.', 'digicommerce' ), $license['product_name'] );
+			/** This filter is documented in templates/account/sections/view-order.php */
+			echo wp_kses_post( $emails->note( apply_filters( 'digicommerce_license_key_note', $note, $license, 'email' ) ) );
 		}
 		if ( $account_url ) {
 			echo '<p style="margin:12px 0 0;font-size:14px;">' . wp_kses_post( $emails->link( add_query_arg( 'section', 'licenses', $account_url ), __( 'Manage your licenses', 'digicommerce' ) ) ) . '</p>';

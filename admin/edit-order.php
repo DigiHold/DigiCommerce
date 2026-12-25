@@ -47,6 +47,11 @@ $periods = array(
 	'month' => __( 'Every month', 'digicommerce' ),
 	'year'  => __( 'Every year', 'digicommerce' ),
 );
+$trials  = array(
+	'days'   => __( 'days', 'digicommerce' ),
+	'weeks'  => __( 'weeks', 'digicommerce' ),
+	'months' => __( 'months', 'digicommerce' ),
+);
 
 $subtotal = 0;
 foreach ( $order['items'] as $item ) {
@@ -139,7 +144,7 @@ $fields = array(
 												}
 												if ( ! empty( $item['subscription_free_trial']['duration'] ) && (int) $item['subscription_free_trial']['duration'] > 0 ) {
 													/* translators: 1: free trial length, 2: unit of the free trial */
-													$terms[] = sprintf( __( '%1$d %2$s free trial', 'digicommerce' ), (int) $item['subscription_free_trial']['duration'], $item['subscription_free_trial']['period'] );
+													$terms[] = sprintf( __( '%1$d %2$s free trial', 'digicommerce' ), (int) $item['subscription_free_trial']['duration'], $trials[ $item['subscription_free_trial']['period'] ] ?? $item['subscription_free_trial']['period'] );
 												}
 												echo '<span class="is-second">' . esc_html( implode( ', ', $terms ) ) . '</span>';
 											}

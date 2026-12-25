@@ -22,11 +22,11 @@
         },
         "categoriesTitle": {
             "type": "string",
-            "default": "Categories"
+            "default": ""
         },
         "tagsTitle": {
             "type": "string",
-            "default": "Tags"
+            "default": ""
         },
         "filterStyle": {
             "type": "string",

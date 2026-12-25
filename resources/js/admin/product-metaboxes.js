@@ -300,6 +300,13 @@
 		return name.replace(/\.[^/.]+$/, '').replace(/-/g, ' ');
 	}
 
+	// Name for buyers of a new file: the product title for the first file of a list, else the file name.
+	function buyerName(container, fileName) {
+		const editor = window.wp && wp.data && wp.data.select('core/editor');
+		const title = ((document.getElementById('title') || {}).value || (editor ? editor.getEditedPostAttribute('title') : '') || '').trim();
+		return title && !fileList(container).querySelector('[data-dc-file]') ? title : formatFileName(fileName);
+	}
+
 	function upload(file, container) {
 		const extension = file.name.split('.').pop().toLowerCase();
 		if (file.size > MAX_SIZE) {
@@ -338,7 +345,7 @@
 				file: result.data.file,
 				type: file.type,
 				size: file.size,
-				itemName: formatFileName(file.name),
+				itemName: buyerName(container, file.name),
 				s3: !!vars.s3_enabled,
 				versions: [],
 			});

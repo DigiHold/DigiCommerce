@@ -21,6 +21,8 @@ $can_save = isset( $schema[ $active_tab ] );
 		<div class="digicommerce-notice" role="status"><p><?php esc_html_e( 'The settings of this tab are saved.', 'digicommerce' ); ?></p></div>
 	<?php endif; ?>
 
+	<?php DigiCommerce_Optin::render(); ?>
+
 	<div class="digicommerce-sheet digicommerce-settings">
 		<div class="digicommerce-settings-select">
 			<select aria-label="<?php esc_attr_e( 'Settings tab', 'digicommerce' ); ?>" data-tab-select>
@@ -48,7 +50,7 @@ $can_save = isset( $schema[ $active_tab ] );
 				<aside class="digicommerce-upgrade" aria-label="<?php esc_attr_e( 'DigiCommerce Pro', 'digicommerce' ); ?>">
 					<p class="digicommerce-upgrade-title"><?php esc_html_e( 'DigiCommerce Pro', 'digicommerce' ); ?></p>
 					<p><?php esc_html_e( 'For shops that sell subscriptions, licenses or courses.', 'digicommerce' ); ?></p>
-					<p class="digicommerce-upgrade-price"><?php esc_html_e( 'In DigiBundle with 8 other Pro plugins, from $129 a year, with a full refund within 30 days.', 'digicommerce' ); ?></p>
+					<p class="digicommerce-upgrade-price"><?php esc_html_e( 'In DigiBundle with 11 other Pro plugins, from $129 a year, with a full refund within 30 days.', 'digicommerce' ); ?></p>
 					<a class="digicommerce-button" href="https://digihold.me/pricing/?utm_source=digicommerce&amp;utm_medium=settings" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See DigiBundle', 'digicommerce' ); ?></a>
 					<a class="digicommerce-upgrade-hide" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=digicommerce_hide_upgrade' ), 'digicommerce_hide_upgrade' ) ); ?>"><?php esc_html_e( 'Hide this box', 'digicommerce' ); ?></a>
 				</aside>

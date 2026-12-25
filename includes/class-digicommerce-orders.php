@@ -1721,7 +1721,7 @@ class DigiCommerce_Orders {
 					'invoiceId'         => esc_html__( 'Invoice ID', 'digicommerce' ),
 					'date'              => esc_html__( 'Date', 'digicommerce' ),
 					'nextDate'          => esc_html__( 'Next Payment', 'digicommerce' ),
-					'from'              => esc_html__( 'From', 'digicommerce' ),
+					'from'              => esc_html_x( 'From', 'sender of an invoice', 'digicommerce' ),
 					'billTo'            => esc_html__( 'Bill To', 'digicommerce' ),
 					'orderDetails'      => esc_html__( 'Order Details', 'digicommerce' ),
 					'product'           => esc_html__( 'Product', 'digicommerce' ),

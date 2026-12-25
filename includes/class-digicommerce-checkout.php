@@ -1073,7 +1073,7 @@ class DigiCommerce_Checkout {
 		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['upgrade_license'] ) && isset( $_POST['upgrade_path'] ) ) {
 			// Verify nonce
 			if ( ! isset( $_POST['upgrade_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['upgrade_nonce'] ) ), 'digicommerce_upgrade_license' ) ) {
-				wp_die( 'Security check failed', 'Security Error', array( 'response' => 403 ) );
+				wp_die( esc_html__( 'Security check failed.', 'digicommerce' ), esc_html__( 'Security error', 'digicommerce' ), array( 'response' => 403 ) );
 				return;
 			}
 
@@ -1089,7 +1089,7 @@ class DigiCommerce_Checkout {
 
 			// Only the owner of a license can upgrade it.
 			if ( ! $license || 'active' !== $license['status'] || (int) $license['user_id'] !== get_current_user_id() ) {
-				wp_die( 'Invalid license' );
+				wp_die( esc_html__( 'Invalid license', 'digicommerce' ) );
 				return;
 			}
 

@@ -381,9 +381,20 @@ Options -Indexes
 				set_transient( 'digicommerce_download_' . $token, $token_data, max( 60, (int) $token_data['expires'] - time() ) );
 			}
 
+			/**
+			 * A local file sent in place of the stored one, such as a copy made for this buyer.
+			 *
+			 * @param string $path       Path of the file to send, empty to send the stored one.
+			 * @param array  $file_info  File of the product.
+			 * @param array  $token_data Download link, with the order and the buyer.
+			 */
+			$custom = (string) apply_filters( 'digicommerce_download_file_path', '', $file_info, $token_data );
+
 			// Handle the file download based on storage type
 			$log = array( $token_data['file_id'], $token_data['order_id'], $token_data['user_id'] ?? 0 );
-			if ( $this->stored_on_s3( $file_info ) ) {
+			if ( '' !== $custom && is_readable( $custom ) ) {
+				$this->handle_local_download( $file_info, $token_data, $log, $custom );
+			} elseif ( $this->stored_on_s3( $file_info ) ) {
 				$this->handle_s3_download( $file_info, $token_data, $log );
 			} else {
 				$this->handle_local_download( $file_info, $token_data, $log );
@@ -442,8 +453,8 @@ Options -Indexes
 	/**
 	 * Handle local file downloads
 	 */
-	private function handle_local_download( $file_info, $token_data, $log = array() ) {
-		$file_path = $this->safe_path( $file_info['file'] ?? '' );
+	private function handle_local_download( $file_info, $token_data, $log = array(), $path = '' ) {
+		$file_path = '' !== $path ? $path : $this->safe_path( $file_info['file'] ?? '' );
 	
 		if ( ! $file_path ) {
 			throw new Exception( 'Local file not found' );

@@ -22,7 +22,7 @@ foreach ( DigiCommerce()->get_currencies() as $code => $currency ) {
 	$currencies[ $code ] = $currency['name'] . ' (' . $currency['symbol'] . ')';
 }
 
-$ui::section_open( __( 'Business', 'digicommerce' ), __( 'Printed on invoices and in the emails your customers get.', 'digicommerce' ) );
+$ui::section_open( _x( 'Business', 'settings section', 'digicommerce' ), __( 'Printed on invoices and in the emails your customers get.', 'digicommerce' ) );
 
 foreach ( array(
 	'business_name'       => __( 'Business name', 'digicommerce' ),

@@ -23,7 +23,7 @@
         },
         "expiredTitle": {
             "type": "string",
-            "default": "Your session has expired"
+            "default": ""
         },
         "expiredMessage": {
             "type": "string",
@@ -31,7 +31,7 @@
         },
         "expiredButtonText": {
             "type": "string",
-            "default": "Go to your account"
+            "default": ""
         },
         "showIcon": {
             "type": "boolean",

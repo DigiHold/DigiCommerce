@@ -309,8 +309,17 @@ $orders_url = add_query_arg( 'section', 'orders', get_permalink() );
 					if ( 1 === $interval && isset( $per_one[ $period ] ) ) {
 						$recurring = sprintf( $per_one[ $period ], $amount );
 					} else {
-						/* translators: 1: amount, 2: number of periods, 3: days, weeks, months or years */
-						$recurring = sprintf( __( '%1$s every %2$d %3$s', 'digicommerce' ), $amount, $interval, $trial_units[ $period . 's' ] ?? $period );
+						$per_several = array(
+							/* translators: 1: amount, 2: number of days */
+							'day'   => _n( '%1$s every %2$d day', '%1$s every %2$d days', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of weeks */
+							'week'  => _n( '%1$s every %2$d week', '%1$s every %2$d weeks', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of months */
+							'month' => _n( '%1$s every %2$d month', '%1$s every %2$d months', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of years */
+							'year'  => _n( '%1$s every %2$d year', '%1$s every %2$d years', $interval, 'digicommerce' ),
+						);
+						$recurring   = sprintf( $per_several[ $period ] ?? $per_several['month'], $amount, $interval );
 					}
 					?>
 					<p class="dc-receipt-next">
@@ -378,13 +387,21 @@ $orders_url = add_query_arg( 'section', 'orders', get_permalink() );
 				<p class="dc-help">
 					<?php
 					if ( ! $is_active ) {
-						esc_html_e( 'This license has expired, so the key no longer gets updates.', 'digicommerce' );
+						$note = __( 'This license has expired, so the key no longer gets updates.', 'digicommerce' );
 					} elseif ( $limit <= 0 ) {
-						esc_html_e( 'Enter it in the plugin settings to get updates on unlimited sites.', 'digicommerce' );
+						$note = __( 'Enter it in the plugin settings to get updates on unlimited sites.', 'digicommerce' );
 					} else {
 						/* translators: %d: number of sites the license allows */
-						printf( esc_html( _n( 'Enter it in the plugin settings to get updates on %d site.', 'Enter it in the plugin settings to get updates on up to %d sites.', $limit, 'digicommerce' ) ), (int) $limit );
+						$note = sprintf( _n( 'Enter it in the plugin settings to get updates on %d site.', 'Enter it in the plugin settings to get updates on up to %d sites.', $limit, 'digicommerce' ), $limit );
 					}
+					/**
+					 * Filters the line under a license key, which tells the buyer how to use it.
+					 *
+					 * @param string $note    Line shown.
+					 * @param array  $license License, as the template has it.
+					 * @param string $where   Where it shows: order, thanks or email.
+					 */
+					echo esc_html( apply_filters( 'digicommerce_license_key_note', $note, $license, 'order' ) );
 					?>
 				</p>
 			</section>
