@@ -545,7 +545,7 @@ class DigiCommerce_Stripe_Webhook {
 							'meta_value'      => sprintf( // phpcs:ignore WordPress.DB.SlowDBQuery
 								// translators: %s is the next payment date.
 								__( 'Subscription payment received. License expiration extended to %s', 'digicommerce' ),
-								$next_payment
+								wp_date( get_option( 'date_format' ), strtotime( $next_payment . ' UTC' ) )
 							),
 							'date_created'    => current_time( 'mysql' ),
 						),
@@ -607,7 +607,8 @@ class DigiCommerce_Stripe_Webhook {
 				)
 			);
 
-			$previous = $subscription_id ? $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$known    = $subscription_id ? $wpdb->get_row( $wpdb->prepare( "SELECT status, next_payment FROM {$wpdb->prefix}digicommerce_subscriptions WHERE id = %d", $subscription_id ) ) : null; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$previous = $known ? $known->status : null;
 
 			// A subscription in the trash is left alone: Stripe events never bring it back.
 			if ( ! $previous || 'trash' === $previous ) {
@@ -630,12 +631,11 @@ class DigiCommerce_Stripe_Webhook {
 			}
 			// past_due keeps the shop status while Stripe retries the payment.
 
-			// The date moves only with a paid or trial period, so an unpaid renewal still shows the date it was due.
-			if ( in_array( $status, array( 'active', 'trialing' ), true ) ) {
-				$period_end = $this->period_end( $subscription );
-				if ( $period_end ) {
-					$data['next_payment'] = gmdate( 'Y-m-d H:i:s', $period_end );
-				}
+			// The date moves only with a paid or trial period, so an unpaid renewal still shows the date it was due. Stripe
+			// opens the next period while the status is still active, about an hour before it tries the card.
+			$period_end = in_array( $status, array( 'active', 'trialing' ), true ) ? $this->period_end( $subscription ) : 0;
+			if ( $period_end && ( 'trialing' === $status || $period_end <= strtotime( $known->next_payment . ' UTC' ) || $this->latest_invoice_settled( $subscription ) ) ) {
+				$data['next_payment'] = gmdate( 'Y-m-d H:i:s', $period_end );
 			}
 
 			$wpdb->update( // phpcs:ignore
@@ -748,6 +748,22 @@ class DigiCommerce_Stripe_Webhook {
 			return (int) $subscription->current_period_end;
 		}
 		return (int) ( $subscription->items->data[0]->current_period_end ?? 0 );
+	}
+
+	/**
+	 * Whether nothing is owed on the last invoice of a Stripe subscription. When Stripe does not answer, the event fails
+	 * and Stripe sends it again.
+	 *
+	 * @param object $subscription Stripe subscription.
+	 * @return bool
+	 */
+	private function latest_invoice_settled( $subscription ) {
+		$invoice = $subscription->latest_invoice ?? '';
+		if ( ! $invoice ) {
+			return true;
+		}
+		$invoice = is_string( $invoice ) ? \Stripe\Invoice::retrieve( $invoice ) : $invoice;
+		return in_array( (string) $invoice->status, array( 'paid', 'void' ), true );
 	}
 
 	/**
