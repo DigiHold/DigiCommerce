@@ -14,7 +14,7 @@
         },
         "labelText": {
             "type": "string",
-            "default": "Sort by"
+            "default": ""
         }
     },
     "supports": {

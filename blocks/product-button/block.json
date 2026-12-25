@@ -14,7 +14,7 @@
         },
         "buttonText": {
             "type": "string",
-            "default": "View product"
+            "default": ""
         },
         "actionType": {
             "type": "string",
