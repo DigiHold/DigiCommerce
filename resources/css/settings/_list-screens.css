@@ -1236,32 +1236,3 @@
         }
     }
 }
-
-/* The review notice, on the DigiCommerce screens: the line and the corners of the panels. */
-
-.digicommerce-admin-wrap > .digicommerce-review-notice {
-    margin: 0 0 16px;
-    padding: 4px 16px;
-    background: var(--da-panel);
-    border: 1px solid var(--da-line);
-    border-radius: var(--da-radius);
-    box-shadow: none;
-
-    p {
-        font-size: 13.5px;
-    }
-
-    .button-link {
-        color: var(--da-muted);
-
-        &:hover,
-        &:focus {
-            color: var(--da-ink);
-        }
-    }
-
-    a:not(.button-link) {
-        color: var(--da-ink);
-        font-weight: 500;
-    }
-}

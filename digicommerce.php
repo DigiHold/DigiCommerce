@@ -152,9 +152,6 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 			// Emails.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-emails.php';
 
-			// Review notice.
-			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-review-notice.php';
-
 			// Installation.
 			register_activation_hook( __FILE__, array( $this, 'install' ) );
 
