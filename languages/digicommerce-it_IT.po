@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DigiCommerce 1.4.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/digicommerce\n"
-"POT-Creation-Date: 2026-12-25T13:25:55+00:00\n"
-"PO-Revision-Date: 2026-12-25T13:28:17+00:00\n"
+"POT-Creation-Date: 2026-12-25T14:59:44+00:00\n"
+"PO-Revision-Date: 2026-12-25T14:59:59+00:00\n"
 "Last-Translator: DigiHold\n"
 "Language-Team: it_IT\n"
 "Language: it_IT\n"
@@ -123,6 +123,10 @@ msgstr "Partita IVA"
 msgid "Address"
 msgstr "Indirizzo"
 
+#: admin/edit-order.php:80 admin/views/settings/general.php:32 includes/admin/class-digicommerce-wizard.php:199 templates/account/sections/profile.php:78 templates/checkout/form-checkout.php:127
+msgid "City"
+msgstr "Città"
+
 #: admin/edit-order.php:81
 msgid "Postcode"
 msgstr "C.A.P."
@@ -204,7 +208,7 @@ msgstr "IVA"
 msgid "Total paid"
 msgstr "Totale pagato"
 
-#: admin/edit-order.php:195 templates/account/sections/profile.php:39 templates/account/sections/view-order.php:402 templates/checkout/form-checkout.php:341
+#: admin/edit-order.php:195 templates/account/sections/profile.php:39 templates/account/sections/view-order.php:411 templates/checkout/form-checkout.php:341
 msgid "Billing details"
 msgstr "Dettagli di fatturazione"
 
@@ -222,7 +226,7 @@ msgstr "Paese"
 
 #: admin/edit-order.php:231 admin/views/settings/general.php:14
 msgid "Choose a country"
-msgstr "Scegli un Paese"
+msgstr "Scegli un paese"
 
 #: admin/edit-order.php:256 includes/admin/class-digicommerce-list-screens.php:293 includes/admin/class-digicommerce-list-screens.php:340
 msgid "Subscription"
@@ -527,7 +531,7 @@ msgstr "Collega le app IA"
 
 #: admin/views/settings/ai.php:23
 msgid "Claude, Cursor and other apps that speak MCP can read your products, orders, customers and sales, and change what you allow below. They sign in with an application password of your account."
-msgstr "Claude, Cursor e altre app che usano MCP possono leggere i tuoi prodotti, ordini, clienti e vendite, e modificare ciò che consenti qui sotto. Accedono con una password applicazione del tuo account."
+msgstr "Claude, Cursor e altre app che usano MCP possono leggere i tuoi prodotti, ordini, clienti e vendite, e modificare ciò che consenti qui sotto. Accedono con una password dell'applicazione associata al tuo account."
 
 #: admin/views/settings/ai.php:25
 msgid "On"
@@ -545,9 +549,17 @@ msgstr "Consenti le app IA"
 msgid "Turning it off cuts every connected app at once."
 msgstr "Se disattivi l'opzione, tutte le app collegate vengono scollegate subito."
 
+#: admin/views/settings/ai.php:40
+msgid "Server address"
+msgstr "Indirizzo del server"
+
 #: admin/views/settings/ai.php:41
 msgid "The MCP address of this store."
 msgstr "L'indirizzo MCP di questo negozio."
+
+#: admin/views/settings/ai.php:48
+msgid "Authorization header"
+msgstr "Header di autorizzazione"
 
 #: admin/views/settings/ai.php:80
 msgid "Shown once: copy what your app needs now. Create a new password if you lose it."
@@ -567,7 +579,7 @@ msgstr "Crea la connessione"
 
 #: admin/views/settings/ai.php:99
 msgid "Application passwords are off on this site: they need HTTPS, and a security plugin may block them."
-msgstr "Le password applicazione sono disattivate su questo sito: richiedono HTTPS e potrebbero essere bloccate da un plugin di sicurezza."
+msgstr "Le password delle applicazioni sono disattivate su questo sito: richiedono HTTPS e potrebbero essere bloccate da un plugin di sicurezza."
 
 #: admin/views/settings/ai.php:100
 msgid "WordPress could not create the password. Try again."
@@ -857,9 +869,17 @@ msgstr "Azienda"
 msgid "Printed on invoices and in the emails your customers get."
 msgstr "Questi dati compaiono sulle fatture e nelle email che ricevono i tuoi clienti."
 
+#: admin/views/settings/general.php:28 includes/admin/class-digicommerce-wizard.php:163
+msgid "Business name"
+msgstr "Nome dell'attività"
+
 #: admin/views/settings/general.php:31
 msgid "Address, second line"
 msgstr "Indirizzo, seconda riga"
+
+#: admin/views/settings/general.php:33 includes/admin/class-digicommerce-wizard.php:204 templates/account/sections/profile.php:74 templates/checkout/form-checkout.php:123
+msgid "Postal code"
+msgstr "CAP"
 
 #: admin/views/settings/general.php:58
 msgid "Shown at the top of each invoice."
@@ -1355,7 +1375,7 @@ msgstr "Questo campo richiede una risposta."
 
 #: digicommerce.php:990
 msgid "Choose your country in the list."
-msgstr "Scegli il tuo Paese dall'elenco."
+msgstr "Scegli il tuo paese dall'elenco."
 
 #: digicommerce.php:991
 msgid "Type a full email address, like you@example.com."
@@ -1387,7 +1407,7 @@ msgstr "Aggiornamento in corso"
 
 #: digicommerce.php:998
 msgid "A VAT number starts with the code of your country."
-msgstr "La partita IVA inizia con il codice del tuo Paese."
+msgstr "La partita IVA inizia con il codice del tuo paese."
 
 #: digicommerce.php:999
 msgid "This VAT number is too short."
@@ -1395,7 +1415,7 @@ msgstr "Questa partita IVA è troppo corta."
 
 #: digicommerce.php:1000
 msgid "This VAT number does not look right. Check the country code and the digits."
-msgstr "Questa partita IVA non sembra corretta. Controlla il codice del Paese e le cifre."
+msgstr "Questa partita IVA non sembra corretta. Controlla il codice del paese e le cifre."
 
 #: digicommerce.php:1001
 msgid "Checking your VAT number with the EU register"
@@ -1517,7 +1537,7 @@ msgstr "Mostra"
 msgid "Unit"
 msgstr "Unità"
 
-#: includes/admin/class-digicommerce-admin-ui.php:498 includes/admin/class-digicommerce-product-metaboxes.php:228 includes/admin/class-digicommerce-product-metaboxes.php:1596 includes/admin/class-digicommerce-settings.php:708 templates/account/sections/view-order.php:376 templates/checkout/thanks-details.php:19 resources/js/blocks/sidebar.js:397
+#: includes/admin/class-digicommerce-admin-ui.php:498 includes/admin/class-digicommerce-product-metaboxes.php:228 includes/admin/class-digicommerce-product-metaboxes.php:1596 includes/admin/class-digicommerce-settings.php:708 templates/account/sections/view-order.php:385 templates/checkout/thanks-details.php:19 resources/js/blocks/sidebar.js:397
 msgid "Copy"
 msgstr "Copia"
 
@@ -1691,6 +1711,10 @@ msgstr "Tutto"
 msgid "Download the file"
 msgstr "Scarica il file"
 
+#: includes/admin/class-digicommerce-import-export.php:181 includes/admin/class-digicommerce-import-export.php:2346
+msgid "Import"
+msgstr "Importa"
+
 #: includes/admin/class-digicommerce-import-export.php:182
 msgid "A JSON file exported from DigiCommerce. Drop it on the field or choose it."
 msgstr "Un file JSON esportato da DigiCommerce. Trascinalo sul campo o selezionalo."
@@ -1843,6 +1867,14 @@ msgstr "Ricevi 5 brevi email in 8 giorni, ognuna con un passo che porta a una pr
 msgid "Email address"
 msgstr "Indirizzo email"
 
+#: includes/admin/class-digicommerce-optin.php:80
+msgid "Yes, send these emails to this address"
+msgstr "Sì, invia queste email a questo indirizzo"
+
+#: includes/admin/class-digicommerce-optin.php:82
+msgid "Send me the first email"
+msgstr "Inviami la prima email"
+
 #: includes/admin/class-digicommerce-optin.php:83 includes/admin/class-digicommerce-wizard.php:332
 msgid "No thanks"
 msgstr "No, grazie"
@@ -1858,6 +1890,10 @@ msgstr "Privacy policy"
 #: includes/admin/class-digicommerce-optin.php:101
 msgid "Please check the email address and try again."
 msgstr "Controlla l'indirizzo email e riprova."
+
+#: includes/admin/class-digicommerce-optin.php:126
+msgid "Done, the first email is on its way, so check your inbox in a few minutes."
+msgstr "Fatto, la prima email è partita: controlla la posta in arrivo tra qualche minuto."
 
 #: includes/admin/class-digicommerce-optin.php:159
 msgid "The email couldn't be sent, so please try again in a minute."
@@ -1954,7 +1990,7 @@ msgstr "I clienti accedono con il loro account Google, Facebook, LinkedIn, GitHu
 
 #: includes/admin/class-digicommerce-pro-addons.php:164
 msgid "Each feature below comes with DigiCommerce Pro, in the DigiBundle."
-msgstr "Ogni funzionalità qui sotto è inclusa in DigiCommerce Pro, in DigiBundle."
+msgstr "Ogni funzionalità qui sotto è inclusa in DigiCommerce Pro, che trovi in DigiBundle."
 
 #: includes/admin/class-digicommerce-pro-addons.php:166 includes/admin/class-digicommerce-wizard.php:331
 msgid "See the DigiBundle"
@@ -2391,7 +2427,7 @@ msgstr "Rimuovi questo contributore"
 msgid "Remove this entry?"
 msgstr "Vuoi rimuovere questa voce?"
 
-#: includes/admin/class-digicommerce-product-metaboxes.php:1597 includes/admin/class-digicommerce-settings.php:709 templates/account/sections/view-order.php:376 templates/checkout/thanks-details.php:20 resources/js/blocks/sidebar.js:397
+#: includes/admin/class-digicommerce-product-metaboxes.php:1597 includes/admin/class-digicommerce-settings.php:709 templates/account/sections/view-order.php:385 templates/checkout/thanks-details.php:20 resources/js/blocks/sidebar.js:397
 msgid "Copied"
 msgstr "Copiato"
 
@@ -2802,7 +2838,7 @@ msgstr "Prodotti venduti"
 
 #: includes/admin/class-digicommerce-reports.php:139
 msgid "VAT by country"
-msgstr "IVA per Paese"
+msgstr "IVA per paese"
 
 #: includes/admin/class-digicommerce-reports.php:140
 msgid "Average spent per customer"
@@ -2862,7 +2898,7 @@ msgstr "Carrelli recuperati"
 
 #: includes/admin/class-digicommerce-reports.php:158
 msgid "Recovered on"
-msgstr "Recuperato il"
+msgstr "Data di recupero"
 
 #: includes/admin/class-digicommerce-reports.php:173 includes/admin/class-digicommerce-reports.php:238 includes/admin/class-digicommerce-reports.php:271 includes/admin/class-digicommerce-reports.php:308 includes/admin/class-digicommerce-reports.php:344 includes/admin/class-digicommerce-reports.php:378 includes/admin/class-digicommerce-reports.php:412
 msgid "Insufficient permissions"
@@ -2879,6 +2915,10 @@ msgstr "Formato della data di fine non valido"
 #: includes/admin/class-digicommerce-reports.php:202
 msgid "End date must be after start date"
 msgstr "La data di fine deve essere successiva alla data di inizio"
+
+#: includes/admin/class-digicommerce-reports.php:918
+msgid "Overview"
+msgstr "Panoramica"
 
 #: includes/admin/class-digicommerce-reports.php:920
 msgid "Customers"
@@ -3004,6 +3044,14 @@ msgstr "Stile"
 msgid "reCAPTCHA"
 msgstr "reCAPTCHA"
 
+#: includes/admin/class-digicommerce-settings.php:416
+msgid "AI apps"
+msgstr "App IA"
+
+#: includes/admin/class-digicommerce-settings.php:422
+msgid "Store"
+msgstr "Negozio"
+
 #: includes/admin/class-digicommerce-settings.php:426
 msgid "Selling"
 msgstr "Vendita"
@@ -3124,7 +3172,7 @@ msgstr "Questi dati compaiono sulle fatture e nelle email che ricevono i tuoi cl
 
 #: includes/admin/class-digicommerce-wizard.php:176 templates/account/sections/profile.php:53 templates/checkout/form-checkout.php:104
 msgid "Select your country"
-msgstr "Seleziona il tuo Paese"
+msgstr "Seleziona il tuo paese"
 
 #: includes/admin/class-digicommerce-wizard.php:192
 msgid "Address line 2"
@@ -3362,7 +3410,7 @@ msgstr[0] "%1$s, %2$d sito"
 msgstr[1] "%1$s, %2$d siti"
 
 #. translators: %s: VAT number
-#: includes/blocks/class-digicommerce-order-details-block.php:221 includes/blocks/class-digicommerce-order-details-block.php:234 includes/class-digicommerce-emails.php:914 includes/class-digicommerce-emails.php:941 templates/account/sections/view-order.php:418 templates/account/sections/view-order.php:439
+#: includes/blocks/class-digicommerce-order-details-block.php:221 includes/blocks/class-digicommerce-order-details-block.php:234 includes/class-digicommerce-emails.php:914 includes/class-digicommerce-emails.php:941 templates/account/sections/view-order.php:427 templates/account/sections/view-order.php:448
 #, php-format
 msgid "VAT %s"
 msgstr "Partita IVA %s"
@@ -3642,7 +3690,7 @@ msgstr "Impossibile creare o trovare l'utente."
 
 #: includes/class-digicommerce-checkout.php:1683
 msgid "Error updating billing details."
-msgstr "Errore durante l'aggiornamento dei dati di fatturazione."
+msgstr "Errore durante l'aggiornamento dei dettagli di fatturazione."
 
 #: includes/class-digicommerce-checkout.php:1726
 msgid "Failed to retrieve order token."
@@ -3807,11 +3855,11 @@ msgstr "In attesa"
 msgid "VAT %s%%"
 msgstr "IVA %s%%"
 
-#: includes/class-digicommerce-emails.php:920 templates/account/sections/view-order.php:405 templates/checkout/thanks-billing.php:28 blocks/order-receipt/edit.js:28
+#: includes/class-digicommerce-emails.php:920 templates/account/sections/view-order.php:414 templates/checkout/thanks-billing.php:28 blocks/order-receipt/edit.js:28
 msgid "Billed to"
 msgstr "Intestato a"
 
-#: includes/class-digicommerce-emails.php:933 templates/account/sections/view-order.php:427 templates/checkout/thanks-billing.php:33 blocks/order-receipt/edit.js:33
+#: includes/class-digicommerce-emails.php:933 templates/account/sections/view-order.php:436 templates/checkout/thanks-billing.php:33 blocks/order-receipt/edit.js:33
 msgid "Sold by"
 msgstr "Venduto da"
 
@@ -5692,7 +5740,7 @@ msgstr "Gli abbonamenti PayPal non possono essere combinati con prodotti a pagam
 
 #: includes/gateways/class-digicommerce-paypal.php:227
 msgid "Country is required"
-msgstr "Il Paese è obbligatorio"
+msgstr "Il paese è obbligatorio"
 
 #: includes/gateways/class-digicommerce-paypal.php:329
 msgid "PayPal did not confirm this payment, so no order was created."
@@ -5818,11 +5866,11 @@ msgstr "Abbonamento annullato a causa di un rimborso."
 
 #: includes/mcp/class-digicommerce-mcp-server.php:61
 msgid "MCP is turned off. The shop admin turns it on in DigiCommerce > Settings > AI apps."
-msgstr "MCP è disattivato. L'amministratore del negozio lo attiva in DigiCommerce > Impostazioni > App IA."
+msgstr "MCP è disattivato. L'amministratore del negozio può attivarlo in DigiCommerce > Impostazioni > App IA."
 
 #: includes/mcp/class-digicommerce-mcp-server.php:64
 msgid "Sign in with a WordPress application password (Authorization: Basic header)."
-msgstr "Accedi con una password applicazione di WordPress (header Authorization: Basic)."
+msgstr "Accedi con una password dell'applicazione di WordPress (header Authorization: Basic)."
 
 #: includes/mcp/class-digicommerce-mcp-server.php:67
 msgid "Only a shop admin can use the store over MCP."
@@ -5842,7 +5890,7 @@ msgstr "Ottieni la panoramica del negozio"
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:50
 msgid "Store name, currency, payment methods turned on, number of products and orders by status, and revenue of the last 30 days. Call it first."
-msgstr "Nome del negozio, valuta, metodi di pagamento attivi, numero di prodotti e di ordini per stato e ricavi degli ultimi 30 giorni. Richiamalo per primo."
+msgstr "Nome del negozio, valuta, metodi di pagamento attivi, numero di prodotti e di ordini per stato e fatturato degli ultimi 30 giorni. Usa questo strumento per primo."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:55
 msgid "List products"
@@ -5850,7 +5898,7 @@ msgstr "Elenca i prodotti"
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:56
 msgid "Products with their price, sale price, status and whether they sell options or subscriptions."
-msgstr "I prodotti con prezzo, prezzo in offerta, stato e l'indicazione se vendono opzioni o abbonamenti."
+msgstr "I prodotti con prezzo, prezzo in offerta, stato ed eventuali opzioni o abbonamenti in vendita."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:71
 msgid "Get product"
@@ -5866,7 +5914,7 @@ msgstr "Elenca gli ordini"
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:78
 msgid "Orders, newest first, with number, date, status, total, payment method and buyer email. Filter by status, buyer email or start date (YYYY-MM-DD)."
-msgstr "Gli ordini, dal più recente, con numero, data, stato, totale, metodo di pagamento ed email dell'acquirente. Filtra per stato, email dell'acquirente o data di inizio (YYYY-MM-DD)."
+msgstr "Gli ordini, dal più recente, con numero, data, stato, totale, metodo di pagamento ed email dell'acquirente. Filtra per stato, email dell'acquirente o data di inizio (AAAA-MM-GG)."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:97
 msgid "Get order"
@@ -5874,7 +5922,7 @@ msgstr "Ottieni l'ordine"
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:98
 msgid "One order with its items, billing details, notes, payment references and download log."
-msgstr "Un ordine con elementi, dettagli di fatturazione, note, riferimenti del pagamento e log dei download."
+msgstr "Un ordine con articoli, dettagli di fatturazione, note, riferimenti del pagamento e log dei download."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:103
 msgid "List customers"
@@ -5890,7 +5938,7 @@ msgstr "Ottieni il rapporto delle vendite"
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:116
 msgid "Revenue, orders, average order, refunds and the five best selling products over the last N days."
-msgstr "Ricavi, ordini, ordine medio, rimborsi e i cinque prodotti più venduti negli ultimi N giorni."
+msgstr "Fatturato, ordini, ordine medio, rimborsi e i cinque prodotti più venduti negli ultimi N giorni."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:129
 msgid "Create product"
@@ -5934,7 +5982,7 @@ msgstr "Rimborsa per intero un ordine tramite Stripe o PayPal. confirm_total dev
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:281
 msgid "Unknown tool, or this store does not allow it. The shop admin turns each kind of change on in DigiCommerce > Settings > AI apps."
-msgstr "Strumento sconosciuto, oppure non consentito da questo negozio. L'amministratore del negozio attiva ogni tipo di modifica in DigiCommerce > Impostazioni > App IA."
+msgstr "Strumento sconosciuto, oppure non consentito da questo negozio. L'amministratore del negozio può attivare ogni tipo di modifica in DigiCommerce > Impostazioni > App IA."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:466 includes/mcp/class-digicommerce-mcp-tools.php:782
 msgid "No order with this ID."
@@ -5942,7 +5990,7 @@ msgstr "Nessun ordine con questo ID."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:608
 msgid "This product sells options, each with its own price: change them in WordPress."
-msgstr "Questo prodotto vende opzioni, ognuna con il proprio prezzo: modificali in WordPress."
+msgstr "Questo prodotto è venduto con più opzioni, ognuna con il proprio prezzo: modificale in WordPress."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:654
 msgid "The status must be processing, completed or cancelled."
@@ -5968,7 +6016,7 @@ msgstr "La nota è vuota."
 
 #: includes/mcp/class-digicommerce-mcp-tools.php:702
 msgid "This order was already refunded, nothing was sent again."
-msgstr "Questo ordine era già stato rimborsato, non è stato inviato nulla di nuovo."
+msgstr "Questo ordine era già stato rimborsato, nulla è stato inviato una seconda volta."
 
 #. translators: %s: order total
 #: includes/mcp/class-digicommerce-mcp-tools.php:706
@@ -6160,7 +6208,7 @@ msgstr "Prova gratuita, termina in data %s"
 msgid "You have no order yet, and your purchases will show here."
 msgstr "Non hai ancora nessun ordine: i tuoi acquisti compariranno qui."
 
-#: templates/account/sections/orders.php:137 templates/account/sections/view-order.php:337 templates/checkout/thanks-details.php:28 templates/emails/order-confirmation.php:199 blocks/order-details/edit.js:26
+#: templates/account/sections/orders.php:137 templates/account/sections/view-order.php:346 templates/checkout/thanks-details.php:28 templates/emails/order-confirmation.php:199 blocks/order-details/edit.js:26
 msgid "Downloads"
 msgstr "Download"
 
@@ -6268,50 +6316,76 @@ msgstr "prova gratuita di %1$d %2$s"
 msgid "a fee of %s with the first payment"
 msgstr "una quota di %s con il primo pagamento"
 
-#. translators: 1: amount, 2: number of periods, 3: days, weeks, months or years
-#: templates/account/sections/view-order.php:313
+#. translators: 1: amount, 2: number of days
+#: templates/account/sections/view-order.php:314
 #, php-format
-msgid "%1$s every %2$d %3$s"
-msgstr "%1$s ogni %2$d %3$s"
+msgid "%1$s every %2$d day"
+msgid_plural "%1$s every %2$d days"
+msgstr[0] "%1$s ogni %2$d giorno"
+msgstr[1] "%1$s ogni %2$d giorni"
+
+#. translators: 1: amount, 2: number of weeks
+#: templates/account/sections/view-order.php:316
+#, php-format
+msgid "%1$s every %2$d week"
+msgid_plural "%1$s every %2$d weeks"
+msgstr[0] "%1$s ogni %2$d settimana"
+msgstr[1] "%1$s ogni %2$d settimane"
+
+#. translators: 1: amount, 2: number of months
+#: templates/account/sections/view-order.php:318
+#, php-format
+msgid "%1$s every %2$d month"
+msgid_plural "%1$s every %2$d months"
+msgstr[0] "%1$s ogni %2$d mese"
+msgstr[1] "%1$s ogni %2$d mesi"
+
+#. translators: 1: amount, 2: number of years
+#: templates/account/sections/view-order.php:320
+#, php-format
+msgid "%1$s every %2$d year"
+msgid_plural "%1$s every %2$d years"
+msgstr[0] "%1$s ogni %2$d anno"
+msgstr[1] "%1$s ogni %2$d anni"
 
 #. translators: 1: amount and period, such as $20.00 a month, 2: date of the next payment
-#: templates/account/sections/view-order.php:319
+#: templates/account/sections/view-order.php:328
 #, php-format
 msgid "Then <strong>%1$s</strong> from %2$s."
-msgstr "Poi <strong>%1$s</strong> a partire da questa data: %2$s."
+msgstr "Poi <strong>%1$s</strong>, con inizio in data %2$s."
 
 #. translators: %s: payment service, such as Stripe or PayPal
-#: templates/account/sections/view-order.php:328
+#: templates/account/sections/view-order.php:337
 #, php-format
 msgid "Payment method: %s"
 msgstr "Metodo di pagamento: %s"
 
 #. translators: %s: product name
-#: templates/account/sections/view-order.php:355
+#: templates/account/sections/view-order.php:364
 #, php-format
 msgid "License key for %s"
 msgstr "Chiave della licenza per %s"
 
-#: templates/account/sections/view-order.php:357 templates/checkout/thanks-details.php:100 templates/emails/admin-new-order.php:100 templates/emails/order-confirmation.php:205 blocks/order-details/edit.js:34
+#: templates/account/sections/view-order.php:366 templates/checkout/thanks-details.php:100 templates/emails/admin-new-order.php:100 templates/emails/order-confirmation.php:205 blocks/order-details/edit.js:34
 msgid "License key"
 msgid_plural "License keys"
 msgstr[0] "Chiave della licenza"
 msgstr[1] "Chiavi delle licenze"
 
-#: templates/account/sections/view-order.php:371
+#: templates/account/sections/view-order.php:380
 msgid "Manage the sites"
 msgstr "Gestisci i siti"
 
-#: templates/account/sections/view-order.php:381
+#: templates/account/sections/view-order.php:390
 msgid "This license has expired, so the key no longer gets updates."
 msgstr "Questa licenza è scaduta, quindi la chiave non riceve più aggiornamenti."
 
-#: templates/account/sections/view-order.php:383
+#: templates/account/sections/view-order.php:392
 msgid "Enter it in the plugin settings to get updates on unlimited sites."
 msgstr "Inseriscila nelle impostazioni del plugin per ricevere gli aggiornamenti su un numero illimitato di siti."
 
 #. translators: %d: number of sites the license allows
-#: templates/account/sections/view-order.php:386
+#: templates/account/sections/view-order.php:395
 #, php-format
 msgid "Enter it in the plugin settings to get updates on %d site."
 msgid_plural "Enter it in the plugin settings to get updates on up to %d sites."
@@ -6322,11 +6396,11 @@ msgstr[1] "Inseriscila nelle impostazioni del plugin per ricevere gli aggiorname
 #: templates/checkout/empty-cart.php:57
 #, php-format
 msgid "Your past orders and their downloads are in %s."
-msgstr "I tuoi ordini passati e i relativi download si trovano in %s."
+msgstr "Trovi i tuoi ordini passati e i relativi download nel %s."
 
 #: templates/checkout/empty-cart.php:58
 msgid "your account"
-msgstr "il tuo account"
+msgstr "tuo account"
 
 #: templates/checkout/empty-cart.php:67
 msgid "From the shop"
@@ -6345,8 +6419,7 @@ msgid "Paid through PayPal. Your card number never reaches this site."
 msgstr "Pagamento tramite PayPal. Il numero della tua carta non arriva mai a questo sito."
 
 #. translators: %s: total to pay
-#. translators: %s: name of the shop
-#: templates/checkout/form-checkout.php:63 templates/checkout/order-summary.php:70
+#: templates/checkout/form-checkout.php:63
 #, php-format
 msgid "Pay %s"
 msgstr "Paga %s"
@@ -6357,7 +6430,7 @@ msgstr "Effettua l'ordine"
 
 #: templates/checkout/form-checkout.php:103
 msgid "Search for a country"
-msgstr "Cerca un Paese"
+msgstr "Cerca un paese"
 
 #: templates/checkout/form-checkout.php:142
 msgid "Buying for a company"
@@ -6365,7 +6438,7 @@ msgstr "Acquisto per un'azienda"
 
 #: templates/checkout/form-checkout.php:162
 msgid "It starts with your country code, without spaces."
-msgstr "Inizia con il codice del tuo Paese, senza spazi."
+msgstr "Inizia con il codice del tuo paese, senza spazi."
 
 #: templates/checkout/form-checkout.php:177 templates/checkout/form-checkout.php:197 templates/emails/admin-new-order.php:17
 msgid "Card"
@@ -6385,7 +6458,7 @@ msgstr "Paga dal tuo account PayPal"
 
 #: templates/checkout/form-checkout.php:208
 msgid "You confirm the payment in a PayPal window, then come back here."
-msgstr "Confermi il pagamento in una finestra di PayPal, poi torni qui."
+msgstr "Confermerai il pagamento in una finestra di PayPal, poi tornerai qui."
 
 #: templates/checkout/form-checkout.php:216
 msgid "Pay with PayPal instead"
@@ -6411,7 +6484,7 @@ msgstr "Mostra la password"
 #: templates/checkout/form-checkout.php:288
 #, php-format
 msgid "Protected by reCAPTCHA, under the %1$s and the %2$s of Google."
-msgstr "Protetto da reCAPTCHA, secondo la %1$s e i %2$s di Google."
+msgstr "Protetto da reCAPTCHA. Si applicano la %1$s e i %2$s di Google."
 
 #: templates/checkout/form-checkout.php:315
 msgid "Have an account?"
@@ -6427,7 +6500,7 @@ msgstr "Contatti"
 
 #: templates/checkout/form-checkout.php:336
 msgid "Your receipt and your download links go there."
-msgstr "La ricevuta e i link per il download arrivano lì."
+msgstr "La ricevuta e i link per il download arrivano a questo indirizzo."
 
 #. translators: %s: price and period of the payments that follow, like $10.00 a month
 #: templates/checkout/form-checkout.php:359
@@ -6453,7 +6526,7 @@ msgstr "Nascondi l'ordine"
 
 #: templates/checkout/form-checkout.php:401
 msgid "Log in to fill in your details"
-msgstr "Accedi per compilare i tuoi dati"
+msgstr "Accedi per precompilare i tuoi dati"
 
 #: templates/checkout/form-checkout.php:460
 msgid "Processing your payment"
@@ -6469,17 +6542,24 @@ msgstr "%1$s %2$s"
 #: templates/checkout/order-summary.php:53 templates/checkout/thanks-details.php:175
 #, php-format
 msgid "Then %1$s for %2$s, from %3$s."
-msgstr "Poi %1$s per %2$s, a partire da questa data: %3$s."
+msgstr "Poi %1$s per %2$s, con inizio in data %3$s."
 
 #. translators: 1: price and period, 2: date
 #: templates/checkout/order-summary.php:56 templates/checkout/thanks-details.php:178
 #, php-format
 msgid "Then %1$s from %2$s."
-msgstr "Poi %1$s a partire da questa data: %2$s."
+msgstr "Poi %1$s, con inizio in data %2$s."
 
 #: templates/checkout/order-summary.php:59
 msgid "Cancel before that day and nothing is charged."
 msgstr "Se annulli prima di quel giorno, non ti viene addebitato nulla."
+
+#. translators: %s: name of the shop
+#: templates/checkout/order-summary.php:70
+#, php-format
+msgctxt "name of the shop"
+msgid "Pay %s"
+msgstr "Paga a %s"
 
 #. translators: %s: product name
 #: templates/checkout/order-summary.php:87 templates/checkout/order-summary.php:107 resources/js/blocks/sidebar.js:1022 resources/js/blocks/sidebar.js:1258
@@ -6622,7 +6702,7 @@ msgstr "Grazie per aver fatto acquisti da noi. Ecco la ricevuta dell'ordine %1$s
 
 #: templates/emails/order-confirmation.php:201
 msgid "These links work for 7 days. After that, download your files from your account."
-msgstr "Questi link funzionano per 7 giorni. Dopo, scarica i file dal tuo account."
+msgstr "Questi link funzionano per 7 giorni. Trascorso questo periodo, scarica i file dal tuo account."
 
 #: templates/emails/order-confirmation.php:222
 msgid "View your order"
@@ -6698,7 +6778,7 @@ msgstr "1 sito, si rinnova ogni anno"
 
 #: blocks/add-to-cart/edit.js:25
 msgid "Business"
-msgstr "Attività"
+msgstr "Business"
 
 #: blocks/add-to-cart/edit.js:25
 msgid "5 sites, 14 days free, then every year"
@@ -6714,11 +6794,11 @@ msgstr "20 siti, si rinnova ogni anno"
 
 #: blocks/add-to-cart/edit.js:35
 msgid "This is a preview. The actual add to cart functionality will work on the frontend."
-msgstr "Questa è un'anteprima. La funzione di aggiunta al carrello funzionerà nel frontend."
+msgstr "Questa è un'anteprima. L'aggiunta effettiva al carrello funzionerà nel frontend."
 
 #: blocks/add-to-cart/edit.js:44
 msgid "Left empty, the button says what the chosen price does: add to cart, buy now or start the free trial."
-msgstr "Se lo lasci vuoto, il pulsante dice cosa fa il prezzo scelto: aggiungi al carrello, acquista ora o inizia la prova gratuita."
+msgstr "Se lo lasci vuoto, il testo del pulsante dipende dal prezzo scelto: aggiungi al carrello, acquista ora o inizia la prova gratuita."
 
 #: blocks/add-to-cart/edit.js:48
 msgid "Show the title of the choices"
@@ -6726,7 +6806,7 @@ msgstr "Mostra il titolo delle scelte"
 
 #: blocks/add-to-cart/edit.js:51
 msgid "Choose a license, a plan or an option, above the prices. Screen readers read it either way."
-msgstr "Scegli una licenza, un piano o un'opzione, sopra i prezzi. Gli screen reader lo leggono in ogni caso."
+msgstr "Un titolo sopra i prezzi: Scegli una licenza, Scegli un piano o Scegli un'opzione. Gli screen reader lo leggono in ogni caso."
 
 #: blocks/add-to-cart/edit.js:83
 msgid "Nothing to pay for 14 days, then $99.00 a year. Cancel any time from your account."
@@ -6778,11 +6858,11 @@ msgstr "Seleziona un prodotto"
 
 #: blocks/product-button/edit.js:120
 msgid "(No title)"
-msgstr "(Nessun titolo)"
+msgstr "(Senza titolo)"
 
 #: blocks/product-button/edit.js:170
 msgid "This is a preview. The actual button will work on the frontend."
-msgstr "Questa è un'anteprima. Il pulsante vero funzionerà nel frontend."
+msgstr "Questa è un'anteprima. Il pulsante effettivo funzionerà nel frontend."
 
 #: blocks/product-button/edit.js:188
 msgid "Where the button goes"
@@ -6818,7 +6898,7 @@ msgstr "Il quaderno segue il corso lezione per lezione e funziona anche da solo 
 
 #: blocks/product-content/edit.js:42
 msgid "This is a preview. The actual product content will be displayed on the frontend."
-msgstr "Questa è un'anteprima. Il contenuto vero del prodotto sarà visualizzato nel frontend."
+msgstr "Questa è un'anteprima. Il contenuto effettivo del prodotto sarà visualizzato nel frontend."
 
 #: blocks/product-content/edit.js:47 blocks/product-features/edit.js:51 blocks/product-share/edit.js:63
 msgid "Show the title"
@@ -6830,7 +6910,7 @@ msgstr "Un quaderno in PDF per esercitarti su luce ed esposizione con la fotocam
 
 #: blocks/product-description/edit.js:24
 msgid "This is a preview. The actual product description will be displayed on the frontend."
-msgstr "Questa è un'anteprima. La descrizione vera del prodotto sarà visualizzata nel frontend."
+msgstr "Questa è un'anteprima. La descrizione effettiva del prodotto sarà visualizzata nel frontend."
 
 #: blocks/product-features/edit.js:34
 msgid "Format"
@@ -6866,7 +6946,7 @@ msgstr "Entro 14 giorni"
 
 #: blocks/product-features/edit.js:46
 msgid "This is a preview. The actual product features will be displayed on the frontend."
-msgstr "Questa è un'anteprima. Le caratteristiche vere del prodotto saranno visualizzate nel frontend."
+msgstr "Questa è un'anteprima. Le caratteristiche effettive del prodotto saranno visualizzate nel frontend."
 
 #: blocks/product-features/edit.js:54
 msgid "A title above the list of features."
@@ -6934,7 +7014,7 @@ msgstr "Apri l'immagine grande in una lightbox"
 
 #: blocks/product-gallery/edit.js:95
 msgid "A click on the large image shows every image in full size."
-msgstr "Un clic sull'immagine grande mostra tutte le immagini a grandezza intera."
+msgstr "Un clic sull'immagine grande mostra tutte le immagini a dimensione reale."
 
 #: blocks/product-meta/edit.js:16
 msgid "Facts, one per line"
@@ -6966,7 +7046,7 @@ msgstr "Attiva le categorie o i tag nelle impostazioni del blocco."
 
 #: blocks/product-meta/edit.js:79
 msgid "This is a preview. The actual product categories and tags will be displayed on the frontend."
-msgstr "Questa è un'anteprima. Le categorie e i tag veri del prodotto saranno visualizzati nel frontend."
+msgstr "Questa è un'anteprima. Le categorie e i tag effettivi del prodotto saranno visualizzati nel frontend."
 
 #: blocks/product-meta/edit.js:84 blocks/products-filters/edit.js:100
 msgid "Show the categories"
@@ -7002,7 +7082,7 @@ msgstr "Uno o più caratteri usati per separare più termini."
 
 #: blocks/product-price/edit.js:34
 msgid "This is a preview. The actual product price will be displayed on the frontend."
-msgstr "Questa è un'anteprima. Il prezzo vero del prodotto sarà visualizzato nel frontend."
+msgstr "Questa è un'anteprima. Il prezzo effettivo del prodotto sarà visualizzato nel frontend."
 
 #: blocks/product-price/edit.js:39
 msgid "Follow the chosen option"
@@ -7010,11 +7090,11 @@ msgstr "Segui l'opzione scelta"
 
 #: blocks/product-price/edit.js:42
 msgid "When off, a product with several prices shows its lowest price after From."
-msgstr "Se disattivato, un prodotto con più prezzi mostra il più basso dopo Da."
+msgstr "Se l'opzione è disattivata, un prodotto con più prezzi mostra il prezzo più basso dopo la parola Da."
 
 #: blocks/product-share/edit.js:58
 msgid "This is a preview. The actual product sharing will be functional on the frontend."
-msgstr "Questa è un'anteprima. La condivisione vera del prodotto funzionerà nel frontend."
+msgstr "Questa è un'anteprima. La condivisione effettiva del prodotto funzionerà nel frontend."
 
 #: blocks/product-share/edit.js:79
 msgid "Platforms"
@@ -7046,11 +7126,11 @@ msgstr "H6"
 
 #: blocks/product-title/edit.js:44
 msgid "Heading level"
-msgstr "Livello di intestazione"
+msgstr "Livello del titolo"
 
 #: blocks/product-title/edit.js:54
 msgid "This is a preview. The actual product title will be displayed on the frontend."
-msgstr "Questa è un'anteprima. Il titolo vero del prodotto sarà visualizzato nel frontend."
+msgstr "Questa è un'anteprima. Il titolo effettivo del prodotto sarà visualizzato nel frontend."
 
 #: blocks/product-title/edit.js:59
 msgid "HTML tag"
@@ -7058,7 +7138,7 @@ msgstr "Tag HTML"
 
 #: blocks/product-title/edit.js:68 blocks/products-grid/edit.js:31
 msgid "Photo basics workbook"
-msgstr "Quaderno di basi di fotografia"
+msgstr "Quaderno di fotografia di base"
 
 #: blocks/products-filters/edit.js:29
 msgid "Plugins"
@@ -7074,7 +7154,7 @@ msgstr "Impostazioni dei filtri"
 
 #: blocks/products-filters/edit.js:84
 msgid "This is a preview. On the site, the filters narrow the products of the page."
-msgstr "Questa è un'anteprima. Sul sito, i filtri restringono i prodotti della pagina."
+msgstr "Questa è un'anteprima. Sul sito, i filtri restringono l'elenco dei prodotti della pagina."
 
 #: blocks/products-filters/edit.js:89
 msgid "Style"
@@ -7083,6 +7163,10 @@ msgstr "Stile"
 #: blocks/products-filters/edit.js:92
 msgid "Checkboxes"
 msgstr "Checkbox"
+
+#: blocks/products-filters/edit.js:93
+msgid "Lists"
+msgstr "Elenchi"
 
 #: blocks/products-filters/edit.js:94
 msgid "Links in a row"
@@ -7174,7 +7258,7 @@ msgstr "Immagine"
 
 #: blocks/products-grid/edit.js:136
 msgid "View product button"
-msgstr "Pulsante per vedere il prodotto"
+msgstr "Pulsante Visualizza prodotto"
 
 #: blocks/products-grid/edit.js:143
 msgid "Page numbers under the grid"
@@ -7210,7 +7294,7 @@ msgstr "Mostra il link scaduto"
 
 #: blocks/success-message/edit.js:36
 msgid "What a buyer sees when the link of the order no longer opens it."
-msgstr "Cosa vede un acquirente quando il link dell'ordine non lo apre più."
+msgstr "Cosa vede un acquirente quando il link non apre più il suo ordine."
 
 #: blocks/success-message/edit.js:41
 msgid "Expired link"
@@ -7256,7 +7340,7 @@ msgstr "%1$s, poi %2$s"
 
 #: resources/js/blocks/sidebar.js:172
 msgid "One payment"
-msgstr "Un solo pagamento"
+msgstr "Pagamento unico"
 
 #. translators: %s: name of a list entry
 #: resources/js/blocks/sidebar.js:250
@@ -7300,7 +7384,7 @@ msgstr "Nome del file"
 
 #: resources/js/blocks/sidebar.js:506
 msgid "The name the file gets when a buyer downloads it."
-msgstr "Il nome che il file riceve quando un acquirente lo scarica."
+msgstr "Il nome che avrà il file quando un acquirente lo scarica."
 
 #: resources/js/blocks/sidebar.js:509
 msgid "Name for buyers"
@@ -7313,7 +7397,7 @@ msgstr "Mostrato sul link per il download dell'ordine."
 #: resources/js/blocks/sidebar.js:515
 #, js-format
 msgid "Stored in Amazon S3 as %s"
-msgstr "Memorizzato in Amazon S3 come %s"
+msgstr "Memorizzato su Amazon S3 come %s"
 
 #: resources/js/blocks/sidebar.js:515
 #, js-format
@@ -7331,7 +7415,7 @@ msgstr "Rimuovi la versione %s"
 
 #: resources/js/blocks/sidebar.js:536
 msgid "No version yet, so update checks find nothing new."
-msgstr "Ancora nessuna versione, quindi il controllo degli aggiornamenti non trova nulla di nuovo."
+msgstr "Ancora nessuna versione, quindi la ricerca di aggiornamenti non trova nulla di nuovo."
 
 #: resources/js/blocks/sidebar.js:543 resources/js/blocks/sidebar.js:1265
 msgid "Save"
@@ -7351,7 +7435,7 @@ msgstr "%s supera i 100 MB, la dimensione massima di un file da caricare."
 #: resources/js/blocks/sidebar.js:576
 #, js-format
 msgid "%s is not a type of file the shop sells. Upload a PDF, Word, Excel, text, ZIP, RAR, 7z, image, MP4, MP3 or WAV file."
-msgstr "%s non è un tipo di file che il negozio vende. Carica un file PDF, Word, Excel, di testo, ZIP, RAR, 7z, un'immagine, MP4, MP3 o WAV."
+msgstr "%s: il negozio non vende questo tipo di file. Carica un'immagine o un file PDF, Word, Excel, di testo, ZIP, RAR, 7z, MP4, MP3 o WAV."
 
 #. translators: 1: file name, 2: "Amazon S3" or "your server"
 #: resources/js/blocks/sidebar.js:612
@@ -7437,11 +7521,11 @@ msgstr "Il prezzo in offerta deve essere inferiore al prezzo."
 
 #: resources/js/blocks/sidebar.js:832
 msgid "Buyers pay what they want, never less than your minimum. The price and sale price are then not used."
-msgstr "Gli acquirenti pagano quanto vogliono, mai meno del tuo minimo. Il prezzo e il prezzo in offerta in questo caso non vengono usati."
+msgstr "Gli acquirenti pagano quanto vogliono, mai meno del tuo minimo. In questo caso il prezzo e il prezzo in offerta non vengono usati."
 
 #: resources/js/blocks/sidebar.js:883
 msgid "A minimum of 0 lets buyers get it free. The suggested price fills the field for the buyer, who can change it."
-msgstr "Un minimo pari a 0 permette agli acquirenti di averlo gratis. Il prezzo suggerito compila il campo per l'acquirente, che può cambiarlo."
+msgstr "Un minimo pari a 0 permette agli acquirenti di avere il prodotto gratis. Il prezzo suggerito compila il campo per l'acquirente, che può cambiarlo."
 
 #: resources/js/blocks/sidebar.js:893
 msgid "With a price of 0, visitors type only their email and receive the download link there, without the checkout."
@@ -7511,7 +7595,7 @@ msgstr "Ancora nessun percorso di upgrade per questo prodotto."
 
 #: resources/js/blocks/sidebar.js:1219
 msgid "Your name, or a link to your site with your name inside."
-msgstr "Il tuo nome, oppure un link al tuo sito con dentro il tuo nome."
+msgstr "Il tuo nome, oppure un link al tuo sito con il tuo nome come testo."
 
 #: resources/js/blocks/sidebar.js:1226
 msgid "The latest WordPress version you tested the plugin with."
@@ -7543,7 +7627,7 @@ msgstr "Indirizzo dell'avatar"
 
 #: resources/js/blocks/sidebar.js:1258
 msgid "this contributor"
-msgstr "questo collaboratore"
+msgstr "questo contributore"
 
 #: resources/js/blocks/sidebar.js:1290
 msgid "What WordPress shows about your plugin when it finds an update."
@@ -7576,7 +7660,7 @@ msgstr "Rimuovi %s dal bundle"
 
 #: resources/js/blocks/sidebar.js:1348
 msgid "With license keys on, one key works for every product of the bundle."
-msgstr "Con le chiavi delle licenze attive, una sola chiave vale per tutti i prodotti del bundle."
+msgstr "Se le chiavi delle licenze sono attivate, una sola chiave vale per tutti i prodotti del bundle."
 
 #: resources/js/blocks/sidebar.js:1352
 msgid "Product to add"
@@ -7596,7 +7680,7 @@ msgstr "%s è stato rimosso, ma non è stato possibile eliminare dal server alcu
 #: resources/js/blocks/sidebar.js:1469
 #, js-format
 msgid "%s was removed and its files deleted."
-msgstr "%s è stato rimosso e i suoi file eliminati."
+msgstr "%s è stato rimosso e i suoi file sono stati eliminati."
 
 #. translators: %d: number of prices
 #: resources/js/blocks/sidebar.js:1478
@@ -7629,6 +7713,10 @@ msgstr[1] "%d immagini"
 #: resources/js/blocks/sidebar.js:1492
 msgid "No image"
 msgstr "Nessuna immagine"
+
+#: resources/js/blocks/sidebar.js:1493 resources/js/blocks/sidebar.js:1499
+msgid "Written"
+msgstr "Compilato"
 
 #: resources/js/blocks/sidebar.js:1493 resources/js/blocks/sidebar.js:1499
 msgid "Empty"
@@ -7728,7 +7816,7 @@ msgstr "Aggiungi al carrello"
 #: assets/blocks/add-to-cart/block.json blocks/add-to-cart/block.json
 msgctxt "block description"
 msgid "Display an add to cart button with optional variations for the current product."
-msgstr "Visualizza un pulsante per aggiungere al carrello il prodotto attuale, con le varianti facoltative."
+msgstr "Visualizza un pulsante per aggiungere al carrello il prodotto attuale, con le eventuali varianti."
 
 #: assets/blocks/add-to-cart/block.json blocks/add-to-cart/block.json
 msgctxt "block keyword"
@@ -7868,12 +7956,17 @@ msgstr "descrizione"
 #: assets/blocks/product-description/block.json blocks/product-description/block.json
 msgctxt "block title"
 msgid "Product description"
-msgstr "Descrizione prodotto"
+msgstr "Descrizione del prodotto"
 
 #: assets/blocks/product-description/block.json blocks/product-description/block.json
 msgctxt "block description"
 msgid "Display the product short description."
 msgstr "Visualizza la descrizione breve del prodotto."
+
+#: assets/blocks/product-description/block.json blocks/product-description/block.json
+msgctxt "block keyword"
+msgid "summary"
+msgstr "riepilogo"
 
 #: assets/blocks/product-description/block.json blocks/product-description/block.json
 msgctxt "block keyword"
@@ -7903,7 +7996,7 @@ msgstr "specifiche"
 #: assets/blocks/product-gallery/block.json blocks/product-gallery/block.json
 msgctxt "block title"
 msgid "Product gallery"
-msgstr "Galleria prodotto"
+msgstr "Galleria del prodotto"
 
 #: assets/blocks/product-gallery/block.json blocks/product-gallery/block.json
 msgctxt "block description"
@@ -7958,7 +8051,7 @@ msgstr "Prezzo del prodotto"
 #: assets/blocks/product-price/block.json blocks/product-price/block.json
 msgctxt "block description"
 msgid "Display the current product price with support for variations and sale prices."
-msgstr "Visualizza il prezzo del prodotto attuale, con il supporto di varianti e prezzi in offerta."
+msgstr "Visualizza il prezzo del prodotto attuale, con supporto per varianti e prezzi in offerta."
 
 #: assets/blocks/product-price/block.json blocks/product-price/block.json
 msgctxt "block keyword"
@@ -8013,7 +8106,7 @@ msgstr "Titolo del prodotto"
 #: assets/blocks/product-title/block.json blocks/product-title/block.json
 msgctxt "block description"
 msgid "Display the current product title with customizable heading level."
-msgstr "Visualizza il titolo del prodotto attuale con un livello di intestazione personalizzabile."
+msgstr "Visualizza il titolo del prodotto attuale con un livello di titolo personalizzabile."
 
 #: assets/blocks/product-title/block.json blocks/product-title/block.json
 msgctxt "block keyword"
@@ -8038,7 +8131,7 @@ msgstr "Filtri dei prodotti"
 #: assets/blocks/products-filters/block.json blocks/products-filters/block.json
 msgctxt "block description"
 msgid "Add filters to narrow down products by categories and tags."
-msgstr "Aggiungi filtri per restringere i prodotti per categorie e tag."
+msgstr "Aggiungi filtri per restringere l'elenco dei prodotti in base a categorie e tag."
 
 #: assets/blocks/products-filters/block.json assets/blocks/products-sorting/block.json blocks/products-filters/block.json blocks/products-sorting/block.json
 msgctxt "block keyword"

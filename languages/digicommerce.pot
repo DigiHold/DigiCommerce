@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T13:25:55+00:00\n"
+"POT-Creation-Date: 2026-12-25T14:59:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: digicommerce\n"
@@ -345,7 +345,7 @@ msgstr ""
 
 #: admin/edit-order.php:195
 #: templates/account/sections/profile.php:39
-#: templates/account/sections/view-order.php:402
+#: templates/account/sections/view-order.php:411
 #: templates/checkout/form-checkout.php:341
 msgid "Billing details"
 msgstr ""
@@ -1807,7 +1807,7 @@ msgstr ""
 #: includes/admin/class-digicommerce-product-metaboxes.php:228
 #: includes/admin/class-digicommerce-product-metaboxes.php:1596
 #: includes/admin/class-digicommerce-settings.php:708
-#: templates/account/sections/view-order.php:376
+#: templates/account/sections/view-order.php:385
 #: templates/checkout/thanks-details.php:19
 #: resources/js/blocks/sidebar.js:397
 msgid "Copy"
@@ -2844,7 +2844,7 @@ msgstr ""
 
 #: includes/admin/class-digicommerce-product-metaboxes.php:1597
 #: includes/admin/class-digicommerce-settings.php:709
-#: templates/account/sections/view-order.php:376
+#: templates/account/sections/view-order.php:385
 #: templates/checkout/thanks-details.php:20
 #: resources/js/blocks/sidebar.js:397
 msgid "Copied"
@@ -3934,8 +3934,8 @@ msgstr[1] ""
 #: includes/blocks/class-digicommerce-order-details-block.php:234
 #: includes/class-digicommerce-emails.php:914
 #: includes/class-digicommerce-emails.php:941
-#: templates/account/sections/view-order.php:418
-#: templates/account/sections/view-order.php:439
+#: templates/account/sections/view-order.php:427
+#: templates/account/sections/view-order.php:448
 #, php-format
 msgid "VAT %s"
 msgstr ""
@@ -4461,14 +4461,14 @@ msgid "VAT %s%%"
 msgstr ""
 
 #: includes/class-digicommerce-emails.php:920
-#: templates/account/sections/view-order.php:405
+#: templates/account/sections/view-order.php:414
 #: templates/checkout/thanks-billing.php:28
 #: blocks/order-receipt/edit.js:28
 msgid "Billed to"
 msgstr ""
 
 #: includes/class-digicommerce-emails.php:933
-#: templates/account/sections/view-order.php:427
+#: templates/account/sections/view-order.php:436
 #: templates/checkout/thanks-billing.php:33
 #: blocks/order-receipt/edit.js:33
 msgid "Sold by"
@@ -6865,7 +6865,7 @@ msgid "You have no order yet, and your purchases will show here."
 msgstr ""
 
 #: templates/account/sections/orders.php:137
-#: templates/account/sections/view-order.php:337
+#: templates/account/sections/view-order.php:346
 #: templates/checkout/thanks-details.php:28
 #: templates/emails/order-confirmation.php:199
 #: blocks/order-details/edit.js:26
@@ -6989,31 +6989,57 @@ msgstr ""
 msgid "a fee of %s with the first payment"
 msgstr ""
 
-#. translators: 1: amount, 2: number of periods, 3: days, weeks, months or years
-#: templates/account/sections/view-order.php:313
+#. translators: 1: amount, 2: number of days
+#: templates/account/sections/view-order.php:314
 #, php-format
-msgid "%1$s every %2$d %3$s"
-msgstr ""
+msgid "%1$s every %2$d day"
+msgid_plural "%1$s every %2$d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: amount, 2: number of weeks
+#: templates/account/sections/view-order.php:316
+#, php-format
+msgid "%1$s every %2$d week"
+msgid_plural "%1$s every %2$d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: amount, 2: number of months
+#: templates/account/sections/view-order.php:318
+#, php-format
+msgid "%1$s every %2$d month"
+msgid_plural "%1$s every %2$d months"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: amount, 2: number of years
+#: templates/account/sections/view-order.php:320
+#, php-format
+msgid "%1$s every %2$d year"
+msgid_plural "%1$s every %2$d years"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: amount and period, such as $20.00 a month, 2: date of the next payment
-#: templates/account/sections/view-order.php:319
+#: templates/account/sections/view-order.php:328
 #, php-format
 msgid "Then <strong>%1$s</strong> from %2$s."
 msgstr ""
 
 #. translators: %s: payment service, such as Stripe or PayPal
-#: templates/account/sections/view-order.php:328
+#: templates/account/sections/view-order.php:337
 #, php-format
 msgid "Payment method: %s"
 msgstr ""
 
 #. translators: %s: product name
-#: templates/account/sections/view-order.php:355
+#: templates/account/sections/view-order.php:364
 #, php-format
 msgid "License key for %s"
 msgstr ""
 
-#: templates/account/sections/view-order.php:357
+#: templates/account/sections/view-order.php:366
 #: templates/checkout/thanks-details.php:100
 #: templates/emails/admin-new-order.php:100
 #: templates/emails/order-confirmation.php:205
@@ -7023,20 +7049,20 @@ msgid_plural "License keys"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/account/sections/view-order.php:371
+#: templates/account/sections/view-order.php:380
 msgid "Manage the sites"
 msgstr ""
 
-#: templates/account/sections/view-order.php:381
+#: templates/account/sections/view-order.php:390
 msgid "This license has expired, so the key no longer gets updates."
 msgstr ""
 
-#: templates/account/sections/view-order.php:383
+#: templates/account/sections/view-order.php:392
 msgid "Enter it in the plugin settings to get updates on unlimited sites."
 msgstr ""
 
 #. translators: %d: number of sites the license allows
-#: templates/account/sections/view-order.php:386
+#: templates/account/sections/view-order.php:395
 #, php-format
 msgid "Enter it in the plugin settings to get updates on %d site."
 msgid_plural "Enter it in the plugin settings to get updates on up to %d sites."
@@ -7070,9 +7096,7 @@ msgid "Paid through PayPal. Your card number never reaches this site."
 msgstr ""
 
 #. translators: %s: total to pay
-#. translators: %s: name of the shop
 #: templates/checkout/form-checkout.php:63
-#: templates/checkout/order-summary.php:70
 #, php-format
 msgid "Pay %s"
 msgstr ""
@@ -7212,6 +7236,13 @@ msgstr ""
 
 #: templates/checkout/order-summary.php:59
 msgid "Cancel before that day and nothing is charged."
+msgstr ""
+
+#. translators: %s: name of the shop
+#: templates/checkout/order-summary.php:70
+#, php-format
+msgctxt "name of the shop"
+msgid "Pay %s"
 msgstr ""
 
 #. translators: %s: product name
