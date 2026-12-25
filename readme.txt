@@ -190,7 +190,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 == Changelog ==
 
 = 1.4.2 - December 10, 2026 =
-* Added: The last screen of the setup wizard offers 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.
+* Added: Once a product is online, the settings screen can offer 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.
 * Added: Without DigiCommerce Pro, the settings show a box about DigiBundle that each admin can hide, and the Social login option appears locked with a link to it.
 * Fixed: With DigiAgent SEO installed and its llms.txt file left off, DigiCommerce serves its own llms.txt with your products again, instead of leaving that address empty.
 * Fixed: The order email and the downloads of My account show the product name under a file only when the file has a name of its own, so a file named after its product no longer shows that name twice.

@@ -13,9 +13,6 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function digicommerce_uninstall_site() {
 	global $wpdb;
 
-	// State of the email offer, deleted whatever the owner chose for the shop data.
-	delete_option( 'digicommerce_optin' );
-
 	$table = $wpdb->prefix . 'digicommerce';
 	$row   = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$table} WHERE option_name = %s", 'digicommerce_options' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The plugin keeps its settings in its own table.
 	$options = $row ? maybe_unserialize( $row ) : array();
@@ -53,3 +50,7 @@ if ( is_multisite() ) {
 } else {
 	digicommerce_uninstall_site();
 }
+
+// Answer to the email offer, deleted whatever the owner chose for the shop data.
+require_once __DIR__ . '/includes/admin/class-digicommerce-offer.php';
+DigiCommerce_Offer::forget();

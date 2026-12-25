@@ -21,7 +21,7 @@ $can_save = isset( $schema[ $active_tab ] );
 		<div class="digicommerce-notice" role="status"><p><?php esc_html_e( 'The settings of this tab are saved.', 'digicommerce' ); ?></p></div>
 	<?php endif; ?>
 
-	<?php DigiCommerce_Optin::render( 'settings' ); ?>
+	<?php DigiCommerce_Optin::render(); ?>
 
 	<div class="digicommerce-sheet digicommerce-settings">
 		<div class="digicommerce-settings-select">

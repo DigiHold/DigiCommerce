@@ -105,7 +105,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				// Lists of products, programs, bookings and their terms in the look of DigiCommerce.
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-list-screens.php';
 
-				// Email offer after the setup wizard.
+				// Email offer of the settings screen.
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-offer.php';
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-optin.php';
 			}
 

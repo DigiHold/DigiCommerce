@@ -2,7 +2,8 @@
 (function () {
 	'use strict';
 
-	document.querySelectorAll('[data-digicommerce-optin]').forEach((card) => {
+	const card = document.querySelector('[data-digicommerce-optin]');
+	if (card) {
 		const form = card.querySelector('form');
 		const consent = form.elements.consent;
 		const submit = form.querySelector('[type="submit"]');
@@ -49,7 +50,7 @@
 
 		card.querySelector('[data-optin-decline]').addEventListener('click', () => {
 			card.hidden = true;
-			post('digicommerce_optin_decline', { place: card.dataset.place });
+			post('digicommerce_optin_decline');
 		});
-	});
+	}
 })();

@@ -359,8 +359,6 @@ class DigiCommerce_Setup_Wizard {
 					</a>
 				</div>
 
-				<?php DigiCommerce_Optin::render( 'wizard' ); ?>
-
 				<p class="digicommerce-setup-actions">
 					<a href="<?php echo esc_url( admin_url() ); ?>" class="dashboard-link">
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="15" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 12a.7.7 0 001.1-1L2.8 8.3h9.4a.7.7 0 100-1.4H2.8l2.3-2.7a.7.7 0 00-1-1l-3.3 4-.1.1c-.1.3 0 .6.2.8L4 12z"/></svg>
@@ -412,7 +410,6 @@ class DigiCommerce_Setup_Wizard {
 
 			// Set the completion flag when form is saved successfully.
 			DigiCommerce()->set_flag( 'wizard_completed', true );
-			DigiCommerce_Optin::mark_shown();
 
 			wp_send_json_success();
 
