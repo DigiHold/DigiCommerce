@@ -34,7 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
         magicOpen.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
 
-    // Log in, Create an account and Reset password swap in place; each has its own address.
+    let title = document.querySelector('.dc-auth-head h1');
+
+    // Log in, Create an account and Reset password swap in place, with the one h1 of the page; each has its own address.
     const showForm = (name) => {
         if (!loginForm || (name === 'register' && !registerForm) || (name === 'lostpassword' && !lostPasswordForm)) {
             return;
@@ -45,6 +47,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (lostPasswordForm) {
             lostPasswordForm.hidden = name !== 'lostpassword';
+        }
+        const form = { login: loginForm, register: registerForm, lostpassword: lostPasswordForm }[name];
+        // The h1 is replaced, not moved: a theme script that animates the first one would put its old text back. A log in
+        // template copied into a theme before 1.4.2 has a title in each form.
+        if (title && form.dataset.title && !form.contains(title)) {
+            const next = document.createElement('h1');
+            next.className = title.className;
+            next.textContent = form.dataset.title;
+            title.remove();
+            form.querySelector('.dc-auth-head').prepend(next);
+            title = next;
         }
         if (name !== 'login') {
             toggleMagic(false);

@@ -4,7 +4,7 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/account/form-login.php
  *
- * @version 1.4.0
+ * @version 1.4.2
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +23,17 @@ if ( isset( $_GET['redirect_to'] ) ) { // phpcs:ignore
 $account_url   = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
 $can_register  = (bool) DigiCommerce()->get_option( 'register_form' );
 $magic_link_on = (bool) DigiCommerce()->get_option( 'magic_link_login' );
+
+// The form on screen: each has its own address, and only that one holds the h1. account.js swaps both in place.
+$titles = array(
+	'login'        => __( 'Log in', 'digicommerce' ),
+	'register'     => __( 'Create an account', 'digicommerce' ),
+	'lostpassword' => __( 'Reset password', 'digicommerce' ),
+);
+$shown  = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks the form to show.
+if ( ! isset( $titles[ $shown ] ) || ( 'register' === $shown && ! $can_register ) ) {
+	$shown = 'login';
+}
 
 // Words of the Show button of a password field.
 $show_words = sprintf(
@@ -63,11 +74,13 @@ $recaptcha_note = sprintf(
 		</p>
 
 		<!-- Log in -->
-		<form id="digicommerce-login-form">
+		<form id="digicommerce-login-form" data-title="<?php echo esc_attr( $titles['login'] ); ?>"<?php echo 'login' === $shown ? '' : ' hidden'; ?>>
 			<input type="hidden" name="redirect_to" value="<?php echo esc_url( $redirect_to ); ?>">
 
 			<div class="dc-auth-head">
-				<h1><?php esc_html_e( 'Log in', 'digicommerce' ); ?></h1>
+				<?php if ( 'login' === $shown ) : ?>
+					<h1><?php echo esc_html( $titles['login'] ); ?></h1>
+				<?php endif; ?>
 				<?php if ( $register_text ) : ?>
 					<p class="digi__register"><?php echo wp_kses_post( $register_text ); ?></p>
 				<?php elseif ( $can_register ) : ?>
@@ -114,9 +127,11 @@ $recaptcha_note = sprintf(
 
 		<?php if ( $can_register ) : ?>
 			<!-- Create an account -->
-			<form id="digicommerce-register-form" hidden>
+			<form id="digicommerce-register-form" data-title="<?php echo esc_attr( $titles['register'] ); ?>"<?php echo 'register' === $shown ? '' : ' hidden'; ?>>
 				<div class="dc-auth-head">
-					<h1><?php esc_html_e( 'Create an account', 'digicommerce' ); ?></h1>
+					<?php if ( 'register' === $shown ) : ?>
+						<h1><?php echo esc_html( $titles['register'] ); ?></h1>
+					<?php endif; ?>
 					<p class="digi__login">
 						<?php
 						if ( $login_text ) {
@@ -169,9 +184,11 @@ $recaptcha_note = sprintf(
 		<?php endif; ?>
 
 		<!-- Reset password, first step: the email of the account -->
-		<form id="digicommerce-lost-password-form" hidden>
+		<form id="digicommerce-lost-password-form" data-title="<?php echo esc_attr( $titles['lostpassword'] ); ?>"<?php echo 'lostpassword' === $shown ? '' : ' hidden'; ?>>
 			<div class="dc-auth-head">
-				<h1><?php esc_html_e( 'Reset password', 'digicommerce' ); ?></h1>
+				<?php if ( 'lostpassword' === $shown ) : ?>
+					<h1><?php echo esc_html( $titles['lostpassword'] ); ?></h1>
+				<?php endif; ?>
 				<p><?php esc_html_e( 'Enter the email of your account. We send you a link to choose a new password.', 'digicommerce' ); ?></p>
 			</div>
 

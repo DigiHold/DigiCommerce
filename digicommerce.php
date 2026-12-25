@@ -784,8 +784,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 						);
 
 						// Get session data once
-						$session_key  = $cart->get_current_session_key();
-						$session_data = $cart->get_session( $session_key );
+						$session_data = $cart->current_session();
 
 						// Add PayPal specific vars
 						$localized_vars['paypalEnabled'] = true;
@@ -851,7 +850,7 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 					$localized_vars['country_nonce']        = wp_create_nonce( 'digicommerce_country_nonce' );
 					$localized_vars['cartItems']            = json_encode( DigiCommerce_Checkout::instance()->get_cart_items() ); // phpcs:ignore
 
-					$checkout_session               = DigiCommerce_Checkout::instance()->get_session( DigiCommerce_Checkout::instance()->get_current_session_key() );
+					$checkout_session               = DigiCommerce_Checkout::instance()->current_session();
 					$localized_vars['cartDiscount'] = isset( $checkout_session['discount'] ) ? wp_json_encode( $checkout_session['discount'] ) : null;
 
 					if ( $this->is_stripe_enabled() ) {

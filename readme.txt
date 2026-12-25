@@ -214,6 +214,9 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 * Fixed: The next payment date of a subscription moves only once Stripe has received the money of the renewal.
 * Fixed: The notes left by a Stripe or PayPal renewal show the date in the format of your site.
 * Fixed: The length of a free trial, the short dates and the default texts of 4 blocks follow the language of the site.
+* Fixed: The log in page of My account has one main heading, the title of the form on screen. The hidden forms had their own, so a search engine found 2 or 3 on the page.
+* Fixed: The addresses that open Create an account or Reset password show the right form as soon as the page loads, also in a browser without JavaScript.
+* Fixed: The session cookie of the cart arrives with the first product. Before, a page that showed an empty checkout and every AJAX request of the site set it, which kept page caches from storing pages for that visitor.
 
 = 1.4.1 - December 10, 2026 =
 * Fixed: The Product details button of the block editor shows its cart icon when the panel is open, instead of a plain white circle.

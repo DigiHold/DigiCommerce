@@ -138,24 +138,8 @@ class DigiCommerce_Checkout {
 	 * Initialize session
 	 */
 	public function init_session() {
-		$session_key = $this->get_current_session_key();
-
-		// Get session data
-		$session_data = $this->get_session( $session_key );
-
-		// Initialize cart items
-		if ( $session_data && isset( $session_data['cart'] ) ) {
-			$this->cart_items = $this->reprice_cart_items( $session_data['cart'] );
-		} else {
-			$this->cart_items = array();
-			// Create a new session with empty cart for BOTH logged-in and logged-out users
-			$this->save_session( $session_key, array( 'cart' => $this->cart_items ) );
-			
-			// For logged-out users, ensure the session cookie is set
-			if ( ! is_user_logged_in() ) {
-				$this->set_session_cookie( true, $session_key );
-			}
-		}
+		$session_data     = $this->current_session();
+		$this->cart_items = isset( $session_data['cart'] ) ? $this->reprice_cart_items( $session_data['cart'] ) : array();
 
 		// Make cart items available globally
 		add_filter( 'digicommerce_cart_items', array( $this, 'get_cart_items' ) );
@@ -304,6 +288,16 @@ class DigiCommerce_Checkout {
 		$this->set_session_cookie( true, $new_key );
 
 		return $new_key;
+	}
+
+	/**
+	 * Session of the visitor. Unlike get_current_session_key(), it gives a new visitor no cookie, so a page that only
+	 * reads the cart can stay in a page cache.
+	 *
+	 * @return array|null
+	 */
+	public function current_session() {
+		return is_user_logged_in() || $this->get_session_cookie() ? $this->get_session( $this->get_current_session_key() ) : null;
 	}
 
 	/**
@@ -473,8 +467,8 @@ class DigiCommerce_Checkout {
 			$session_key  = $this->get_current_session_key();
 			$session_data = $this->get_session( $session_key );
 
-			if ( ! $session_data ) {
-				$session_data = array( 'cart' => array() );
+			if ( ! isset( $session_data['cart'] ) ) {
+				$session_data['cart'] = array();
 			}
 
 			$cart_items     = array();
@@ -647,8 +641,8 @@ class DigiCommerce_Checkout {
 
 				// Merge with existing user cart if any
 				$user_session = $this->get_session( $user_session_key );
-				if ( ! $user_session ) {
-					$user_session = array( 'cart' => array() );
+				if ( ! isset( $user_session['cart'] ) ) {
+					$user_session['cart'] = array();
 				}
 
 				// Merge carts avoiding duplicates
@@ -902,7 +896,7 @@ class DigiCommerce_Checkout {
 	public function summary( $cart_items, $country = '' ) {
 		$product   = DigiCommerce_Product::instance();
 		$countries = DigiCommerce()->get_countries();
-		$session   = $this->get_session( $this->get_current_session_key() );
+		$session   = $this->current_session();
 		$discount  = ! empty( $session['discount']['type'] ) ? $session['discount'] : null;
 		$every     = array(
 			'day'   => __( 'every day', 'digicommerce' ),
@@ -1274,8 +1268,8 @@ class DigiCommerce_Checkout {
 		$session_key  = $this->get_current_session_key();
 		$session_data = $this->get_session( $session_key );
 
-		if ( ! $session_data ) {
-			$session_data = array( 'cart' => array() );
+		if ( ! isset( $session_data['cart'] ) ) {
+			$session_data['cart'] = array();
 		}
 
 		$cart_items = array();
@@ -1951,7 +1945,7 @@ class DigiCommerce_Checkout {
 	 * @return array
 	 */
 	public function abandoned_prefill() {
-		$session = $this->get_session( $this->get_current_session_key() );
+		$session = $this->current_session();
 		return is_array( $session ) && ! empty( $session['abandoned_prefill'] ) && is_array( $session['abandoned_prefill'] ) ? $session['abandoned_prefill'] : array();
 	}
 
