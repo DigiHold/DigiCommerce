@@ -193,7 +193,7 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 
 == Changelog ==
 
-= 1.4.2 =
+= 1.4.2 - December 26, 2026 =
 * Added: Once a product is online, the settings screen can offer 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.
 * Removed: The notice that asked for a review on WordPress.org.
 * Added: Without DigiCommerce Pro, the settings show a box about DigiBundle that each admin can hide, and the Social login option appears locked with a link to it.
