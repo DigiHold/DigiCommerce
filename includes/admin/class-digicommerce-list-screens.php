@@ -182,10 +182,12 @@ class DigiCommerce_List_Screens {
 		}
 
 		if ( wp_date( 'Y', $timestamp ) !== wp_date( 'Y' ) ) {
-			return esc_html( wp_date( 'M j, Y', $timestamp ) );
+			/* translators: short date with the year, in PHP date format: https://www.php.net/date */
+			return esc_html( wp_date( __( 'M j, Y', 'digicommerce' ), $timestamp ) );
 		}
 
-		return esc_html( wp_date( 'M j', $timestamp ) ) . ' <span class="digicommerce-list-time">' . esc_html( wp_date( get_option( 'time_format' ), $timestamp ) ) . '</span>';
+		/* translators: short date, day and month, in PHP date format: https://www.php.net/date */
+		return esc_html( wp_date( __( 'M j', 'digicommerce' ), $timestamp ) ) . ' <span class="digicommerce-list-time">' . esc_html( wp_date( get_option( 'time_format' ), $timestamp ) ) . '</span>';
 	}
 
 	/**

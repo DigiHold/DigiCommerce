@@ -381,7 +381,7 @@ class DigiCommerce_Setup_Wizard {
 			check_ajax_referer( 'digicommerce_setup_wizard', 'nonce' );
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_send_json_error( 'Permission denied' );
+				wp_send_json_error( __( 'Permission denied', 'digicommerce' ) );
 				return;
 			}
 
@@ -429,7 +429,7 @@ class DigiCommerce_Setup_Wizard {
 		check_ajax_referer( 'digicommerce_setup_wizard', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Permission denied' );
+			wp_send_json_error( __( 'Permission denied', 'digicommerce' ) );
 		}
 
 		DigiCommerce()->set_flag( 'wizard_completed', true );

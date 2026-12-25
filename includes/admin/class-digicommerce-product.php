@@ -628,6 +628,7 @@ class DigiCommerce_Product {
 			DIGICOMMERCE_VERSION,
 			true
 		);
+		wp_set_script_translations( 'digi-sidebar', 'digicommerce', DIGICOMMERCE_PLUGIN_DIR . 'languages' );
 
 		// Pro plugin features.
 		$pro_active      = class_exists( 'DigiCommerce_Pro' );

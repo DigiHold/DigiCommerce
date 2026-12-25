@@ -155,7 +155,7 @@ class DigiCommerce_PayPal {
 		$status = wp_remote_retrieve_response_code( $response );
 
 		if ( 200 !== $status || empty( $body['access_token'] ) ) {
-			$error_message = isset( $body['error_description'] ) ? $body['error_description'] : 'Unknown error';
+			$error_message = isset( $body['error_description'] ) ? $body['error_description'] : __( 'Unknown error', 'digicommerce' );
 			throw new Exception( esc_html__( 'Failed to get PayPal access token: ', 'digicommerce' ) . $error_message ); // phpcs:ignore
 		}
 
