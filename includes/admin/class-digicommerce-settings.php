@@ -409,7 +409,7 @@ class DigiCommerce_Settings {
 				'product'   => esc_html__( 'Products', 'digicommerce' ),
 				'pages'     => esc_html__( 'Pages', 'digicommerce' ),
 				'payment'   => esc_html__( 'Payments', 'digicommerce' ),
-				'checkout'  => esc_html__( 'Checkout', 'digicommerce' ),
+				'checkout'  => esc_html_x( 'Checkout', 'settings of the checkout page', 'digicommerce' ),
 				'emails'    => esc_html__( 'Emails', 'digicommerce' ),
 				'styling'   => esc_html__( 'Styling', 'digicommerce' ),
 				'recaptcha' => esc_html__( 'reCAPTCHA', 'digicommerce' ),
