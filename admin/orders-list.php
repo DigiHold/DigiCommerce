@@ -200,11 +200,11 @@ $done         = isset( $_GET['bulk_action_done'] ) ? absint( $_GET['bulk_action_
 								<td title="<?php echo esc_attr( $order['email'] ); ?>"><?php echo esc_html( '' !== $customer ? $customer : (string) $order['email'] ); ?></td>
 								<td class="is-hide-phone">
 									<?php if ( gmdate( 'Y', $timestamp ) === $this_year ) : ?>
-										<?php echo esc_html( date_i18n( 'M j', $timestamp ) ); ?>
+										<?php echo esc_html( date_i18n( __( 'M j', 'digicommerce' ), $timestamp ) ); ?>
 										<span class="is-time"><?php echo esc_html( date_i18n( get_option( 'time_format' ), $timestamp ) ); ?></span>
 									<?php else : ?>
 										<?php // An order of an earlier year shows its year instead of its time. ?>
-										<?php echo esc_html( date_i18n( 'M j, Y', $timestamp ) ); ?>
+										<?php echo esc_html( date_i18n( __( 'M j, Y', 'digicommerce' ), $timestamp ) ); ?>
 									<?php endif; ?>
 								</td>
 								<td class="is-quiet is-hide-phone"><?php echo esc_html( isset( $payment_labels[ $method ] ) ? $payment_labels[ $method ] : ucfirst( $method ) ); ?></td>
