@@ -159,8 +159,8 @@ DigiCommerce_Order_Receipt_Block::enqueue_scripts();
 				<dd class="is-discount">&minus;<?php echo wp_kses_post( $product->format_price( $view['discount'] ) ); ?></dd>
 			<?php endif; ?>
 			<?php if ( $view['taxes'] ) : ?>
-				<?php /* translators: %s: VAT rate, like 20% */ ?>
-				<dt><?php echo esc_html( sprintf( __( 'VAT %s', 'digicommerce' ), rtrim( rtrim( number_format( $view['vat_rate'] * 100, 2, '.', '' ), '0' ), '.' ) . '%' ) ); ?></dt>
+				<?php /* translators: %s: VAT rate, such as 20 */ ?>
+				<dt><?php echo esc_html( sprintf( __( 'VAT %s%%', 'digicommerce' ), rtrim( rtrim( number_format( $view['vat_rate'] * 100, 2, '.', '' ), '0' ), '.' ) ) ); ?></dt>
 				<dd><?php echo wp_kses_post( $product->format_price( $view['vat'] ) ); ?></dd>
 			<?php endif; ?>
 			<dt class="is-total"><?php esc_html_e( 'Total paid', 'digicommerce' ); ?></dt>
