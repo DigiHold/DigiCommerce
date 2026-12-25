@@ -309,8 +309,17 @@ $orders_url = add_query_arg( 'section', 'orders', get_permalink() );
 					if ( 1 === $interval && isset( $per_one[ $period ] ) ) {
 						$recurring = sprintf( $per_one[ $period ], $amount );
 					} else {
-						/* translators: 1: amount, 2: number of periods, 3: days, weeks, months or years */
-						$recurring = sprintf( __( '%1$s every %2$d %3$s', 'digicommerce' ), $amount, $interval, $trial_units[ $period . 's' ] ?? $period );
+						$per_several = array(
+							/* translators: 1: amount, 2: number of days */
+							'day'   => _n( '%1$s every %2$d day', '%1$s every %2$d days', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of weeks */
+							'week'  => _n( '%1$s every %2$d week', '%1$s every %2$d weeks', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of months */
+							'month' => _n( '%1$s every %2$d month', '%1$s every %2$d months', $interval, 'digicommerce' ),
+							/* translators: 1: amount, 2: number of years */
+							'year'  => _n( '%1$s every %2$d year', '%1$s every %2$d years', $interval, 'digicommerce' ),
+						);
+						$recurring   = sprintf( $per_several[ $period ] ?? $per_several['month'], $amount, $interval );
 					}
 					?>
 					<p class="dc-receipt-next">
