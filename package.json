@@ -4,7 +4,8 @@
     "description": "WordPress plugin to sell digital products and services easily.",
     "overrides": {
         "glob": ">=10.5.0",
-        "css-what": "^8.1.0"
+        "css-what": "^8.1.0",
+        "domutils": "^4.1.0"
     },
     "scripts": {
         "clean": "rm -rf assets/css/* assets/js/*",
