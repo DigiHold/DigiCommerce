@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const i18n = vars.i18n || {};
 
     const loginForm = document.getElementById('digicommerce-login-form');
+    const codeForm = document.getElementById('digicommerce-code-form');
     const registerForm = document.getElementById('digicommerce-register-form');
     const lostPasswordForm = document.getElementById('digicommerce-lost-password-form');
     const magicForm = document.getElementById('digicommerce-magic-link-form');
@@ -157,7 +158,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: formData,
             });
 
-            const data = await response.json();
+            // A page in place of JSON says nothing a customer can use.
+            const data = await response.json().catch(() => {
+                throw new Error(i18n.server_error || i18n.error);
+            });
 
             if (!data.success) {
                 throw new Error(data.data ? data.data.message : i18n.error);
@@ -173,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             showMessage(messageElement, error.message || i18n.error);
             if (formAction === 'login') {
-                form.querySelector('#password').value = '';
+                form.querySelector('#password, #login_code').value = '';
             }
         } finally {
             submitBtn.disabled = false;
@@ -185,6 +189,14 @@ document.addEventListener('DOMContentLoaded', () => {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             await handleSubmit(loginForm, 'login', document.getElementById('login-message'));
+        });
+    }
+
+    // The code of a two factor login, asked once the password was right.
+    if (codeForm) {
+        codeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleSubmit(codeForm, 'login', document.getElementById('login-message'));
         });
     }
 

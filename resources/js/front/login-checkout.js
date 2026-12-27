@@ -88,7 +88,10 @@ document.addEventListener('DOMContentLoaded', function () {
 					body: formData
 				});
 
-				const data = await response.json();
+				// A page in place of JSON says nothing a customer can use.
+				const data = await response.json().catch(() => {
+					throw new Error(digicommerceVars.i18n.server_error || digicommerceVars.i18n.error);
+				});
 
 				if (data.success) {
 					showMessage(loginMessage, data.data.message, false);

@@ -21,7 +21,7 @@ $show_words  = sprintf(
 	<div class="dc-auth">
 		<?php if ( $is_valid_key ) : ?>
 			<!-- The page the email link opens: the new password. -->
-			<form id="digicommerce-reset-password-form">
+			<form id="digicommerce-reset-password-form" method="post">
 				<div class="dc-auth-head">
 					<h1><?php esc_html_e( 'New password', 'digicommerce' ); ?></h1>
 				</div>

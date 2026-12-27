@@ -265,7 +265,7 @@ $before_payment = trim( (string) ob_get_clean() );
 		ob_start();
 		if ( $login ) :
 			?>
-			<form id="digicommerce-login-checkout" class="dc-login" hidden>
+			<form id="digicommerce-login-checkout" method="post" class="dc-login" hidden>
 				<div class="dc-fields">
 					<div class="dc-field">
 						<label for="username"><?php esc_html_e( 'Username or email', 'digicommerce' ); ?></label>

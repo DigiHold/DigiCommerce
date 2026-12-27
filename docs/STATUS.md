@@ -2,6 +2,8 @@
 
 > For an agent that executes this plan: use `superpowers:executing-plans`, one task at a time, in order. Tick a step when it is done. When a whole task is finished, delete it from this file and add one line under "Done".
 
+**On digihold.me first (2026-12-28), WordPress.org once the owner has checked it there:** 1.4.3. An account with two factor login could not sign in from My account, the checkout or the affiliate form: the plugin that asks for the code redirects in the middle of the AJAX login, and `redirect_login` sent its screen to the account page, which could not show it. `DigiCommerce_Security::follow_second_step()` hands the next address to the form, and with `redirect_login` on the code of DigiSecurity or DigiTools is typed on the account page (`templates/account/form-code.php`, `code_step()`, `signon_with_code()`). One case still opens the screen of DigiTools on wp-login.php: an account whose role must use an app and has none yet, since only DigiTools can show the QR code. `wp-login.php?interim-login=1` leads to the account page like the rest. Pro needs no change.
+
 **Released on 2026-12-26:** DigiCommerce 1.4.2 on WordPress.org (SVN r3892509, tag 1.4.2), and Pro 1.5.0 in the shop of digihold.me.
 
 **Goal:** give the settings of DigiCommerce (free) and DigiCommerce Pro the look of DigiSecurity, and fix what the audit of 2026-12-07 found, without changing one stored setting, one order or one page of an existing shop.

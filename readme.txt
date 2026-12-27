@@ -4,7 +4,7 @@ Tags: digital downloads, shop, digital products, appointments, sell online
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -192,6 +192,13 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 9. Reports with the revenue and the number of orders, day by day.
 
 == Changelog ==
+
+= 1.4.3 - December 27, 2026 =
+* Fixed: An account with two factor login can sign in from My account and from the checkout. Before, the form showed an error about JSON and the account could not sign in.
+* Added: With "Log in on the account page" turned on, the code of a two factor login set up in DigiSecurity or DigiTools is typed on the account page, in the look of your store. The visitor then goes back to the checkout, the account or the admin.
+* Security: With the same option on, the address `wp-login.php?interim-login=1` no longer shows the login form of WordPress to visitors.
+* Security: When a form with a password is sent before its script has loaded, the password never appears in the address of the page.
+* Fixed: When the server sends a page in place of its usual answer, the log in form asks the visitor to try again in a moment, instead of showing a technical error.
 
 = 1.4.2 - December 26, 2026 =
 * Added: Once a product is online, the settings screen can offer 5 emails about making a first sale. Your address goes to digihold.me only when you tick the box and ask, and the offer never shows with DigiCommerce Pro active.

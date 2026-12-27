@@ -44,6 +44,7 @@ class DigiCommerce_Security {
 	 */
 	private function init_hooks() {
 		add_filter( 'authenticate', array( $this, 'check_login_attempts' ), 30, 3 );
+		add_action( 'wp_authenticate', array( $this, 'follow_second_step' ) );
 	}
 
 	/**
@@ -267,6 +268,109 @@ class DigiCommerce_Security {
 			array(
 				'user_login'    => $login,
 				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+	}
+
+	/**
+	 * Lets the forms of the shop go on to the second step of a two factor login.
+	 *
+	 * The plugin that asks for the code redirects in the middle of the sign in. The forms wait for JSON, so they get the address of the next screen: the account page when it replaces wp-login.php, the screen of the plugin otherwise.
+	 *
+	 * @param string $login Username or email.
+	 */
+	public function follow_second_step( $login ) {
+		// phpcs:disable WordPress.Security.NonceVerification -- Only reads which form is sent; the handler of the form checks its nonce first.
+		$action   = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		$remember = ! empty( $_POST['remember'] );
+		// phpcs:enable WordPress.Security.NonceVerification
+		if ( ! wp_doing_ajax() || 0 !== strpos( $action, 'digicommerce_' ) ) {
+			return;
+		}
+
+		// The screen of a plugin lives on wp-login.php.
+		remove_filter( 'login_url', array( DigiCommerce_Account::instance(), 'custom_login_url' ) );
+		remove_filter( 'login_url', array( DigiCommerce_Login_Handler::instance(), 'redirect_login_url' ) );
+
+		add_filter(
+			'wp_redirect',
+			static function ( $location ) use ( $login, $remember ) {
+				// Some sites send a wrong password to a page of their own: the form says it in place.
+				if ( did_action( 'wp_login_failed' ) ) {
+					wp_send_json_error( array( 'message' => esc_html__( 'Username or password invalid.', 'digicommerce' ) ) );
+				}
+				$account = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
+				wp_parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+				$step = self::code_step( $query );
+				// DigiTools shows a QR code to an account that has to set its app up first, which only its own screen can do.
+				$ready = $step && ( 'digitools_2fa' !== $step['token_field'] || \DigiTools\Modules\TwoFactor::has( (int) $step['token'] ) );
+				if ( $account && $ready && DigiCommerce()->get_option( 'redirect_login' ) ) {
+					$location = add_query_arg( array_map( 'rawurlencode', array_filter( array_intersect_key( $query, array_flip( array( 'action', $step['token_field'], 'redirect_to' ) ) ) ) ), $account );
+				} elseif ( isset( $query['redirect_to'] ) && '' === $query['redirect_to'] ) {
+					// An empty destination would leave a blank page after the code.
+					$user     = get_user_by( is_email( $login ) ? 'email' : 'login', $login );
+					$next     = $user && user_can( $user, 'manage_options' ) ? admin_url() : $account;
+					$location = add_query_arg( 'redirect_to', rawurlencode( $next ? $next : home_url( '/' ) ), $location );
+				}
+				if ( $remember ) {
+					$location = add_query_arg( 'rememberme', 'forever', $location );
+				}
+				wp_send_json_success(
+					array(
+						'message'      => esc_html__( 'Password accepted. Redirecting...', 'digicommerce' ),
+						'redirect_url' => $location,
+					)
+				);
+			},
+			PHP_INT_MAX
+		);
+	}
+
+	/**
+	 * The second step a request carries: the signed token that proves the password was right, and the field of the code, as DigiSecurity or DigiTools name them.
+	 *
+	 * @param array $request Query or form, without slashes.
+	 * @return array|null token_field, code_field and token.
+	 */
+	public static function code_step( $request ) {
+		$plugins = array(
+			'digisecurity_2fa_token' => array( 'digisecurity_2fa_code', 'DigiSecurity_Two_Factor' ),
+			'digitools_2fa'          => array( 'digitools_2fa_code', 'DigiTools\Modules\TwoFactor' ),
+		);
+		foreach ( $plugins as $token_field => list( $code_field, $class ) ) {
+			if ( ! empty( $request[ $token_field ] ) && is_string( $request[ $token_field ] ) && class_exists( $class ) ) {
+				return array(
+					'token_field' => $token_field,
+					'code_field'  => $code_field,
+					'token'       => sanitize_text_field( $request[ $token_field ] ),
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Signs a user in with the code typed on the account page. The plugin that asked for it reads the code and its token from the request.
+	 *
+	 * @param bool $remember Remember the user.
+	 * @return WP_User|WP_Error
+	 */
+	public function signon_with_code( $remember = false ) {
+		// The plugin counts a wrong code itself. WordPress counts nothing for this error code, so one mistake stays one mistake.
+		add_filter(
+			'authenticate',
+			static function ( $user ) {
+				return is_wp_error( $user ) && did_action( 'wp_login_failed' ) ? new WP_Error( 'empty_password', $user->get_error_message() ) : $user;
+			},
+			PHP_INT_MAX
+		);
+
+		return wp_signon(
+			array(
+				'user_login'    => '',
+				'user_password' => '',
 				'remember'      => $remember,
 			),
 			is_ssl()

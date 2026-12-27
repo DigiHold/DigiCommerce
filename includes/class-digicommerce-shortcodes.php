@@ -99,7 +99,9 @@ class DigiCommerce_Shortcodes {
 				'login_text'         => DigiCommerce()->get_option( 'login_text' ),
 			);
 
-			DigiCommerce()->get_template( 'account/form-login.php', $args );
+			// The password was right and the account has a two factor login: its code comes next.
+			$args['step'] = DigiCommerce_Security::code_step( wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks the form, the token is signed and checked when it is sent.
+			DigiCommerce()->get_template( $args['step'] ? 'account/form-code.php' : 'account/form-login.php', $args );
 		}
 
 		$output = ob_get_clean();

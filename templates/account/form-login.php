@@ -4,7 +4,7 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/account/form-login.php
  *
- * @version 1.4.2
+ * @version 1.4.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -74,7 +74,7 @@ $recaptcha_note = sprintf(
 		</p>
 
 		<!-- Log in -->
-		<form id="digicommerce-login-form" data-title="<?php echo esc_attr( $titles['login'] ); ?>"<?php echo 'login' === $shown ? '' : ' hidden'; ?>>
+		<form id="digicommerce-login-form" method="post" data-title="<?php echo esc_attr( $titles['login'] ); ?>"<?php echo 'login' === $shown ? '' : ' hidden'; ?>>
 			<input type="hidden" name="redirect_to" value="<?php echo esc_url( $redirect_to ); ?>">
 
 			<div class="dc-auth-head">
@@ -127,7 +127,7 @@ $recaptcha_note = sprintf(
 
 		<?php if ( $can_register ) : ?>
 			<!-- Create an account -->
-			<form id="digicommerce-register-form" data-title="<?php echo esc_attr( $titles['register'] ); ?>"<?php echo 'register' === $shown ? '' : ' hidden'; ?>>
+			<form id="digicommerce-register-form" method="post" data-title="<?php echo esc_attr( $titles['register'] ); ?>"<?php echo 'register' === $shown ? '' : ' hidden'; ?>>
 				<div class="dc-auth-head">
 					<?php if ( 'register' === $shown ) : ?>
 						<h1><?php echo esc_html( $titles['register'] ); ?></h1>
@@ -184,7 +184,7 @@ $recaptcha_note = sprintf(
 		<?php endif; ?>
 
 		<!-- Reset password, first step: the email of the account -->
-		<form id="digicommerce-lost-password-form" data-title="<?php echo esc_attr( $titles['lostpassword'] ); ?>"<?php echo 'lostpassword' === $shown ? '' : ' hidden'; ?>>
+		<form id="digicommerce-lost-password-form" method="post" data-title="<?php echo esc_attr( $titles['lostpassword'] ); ?>"<?php echo 'lostpassword' === $shown ? '' : ' hidden'; ?>>
 			<div class="dc-auth-head">
 				<?php if ( 'lostpassword' === $shown ) : ?>
 					<h1><?php echo esc_html( $titles['lostpassword'] ); ?></h1>

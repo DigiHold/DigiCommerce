@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 
 <h1><?php esc_html_e( 'Security', 'digicommerce' ); ?></h1>
 
-<form id="digicommerce-password-form" class="dc-section">
+<form id="digicommerce-password-form" method="post" class="dc-section">
 	<h2><?php esc_html_e( 'Change the password', 'digicommerce' ); ?></h2>
 	<div class="dc-narrow">
 		<div class="dc-field">

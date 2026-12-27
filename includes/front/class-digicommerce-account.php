@@ -90,15 +90,18 @@ class DigiCommerce_Account {
 			$password = isset( $_POST['password'] ) ? (string) $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$remember = isset( $_POST['remember'] ) ? (bool) $_POST['remember'] : false;
 
-			if ( empty( $username ) || empty( $password ) ) {
+			// The second step of a two factor login: the password was right, the code is checked alone.
+			$with_code = null !== DigiCommerce_Security::code_step( wp_unslash( $_POST ) );
+
+			if ( ! $with_code && ( empty( $username ) || empty( $password ) ) ) {
 				throw new Exception( esc_html__( 'Please enter both username and password.', 'digicommerce' ) );
 			}
 
-			$user = $this->security->signon( $username, $password, $remember );
+			$user = $with_code ? $this->security->signon_with_code( $remember ) : $this->security->signon( $username, $password, $remember );
 
 			if ( is_wp_error( $user ) ) {
 				$this->security->increment_rate_limit( 'login', $ip_address );
-				throw new Exception( esc_html__( 'Username or password invalid.', 'digicommerce' ) );
+				throw new Exception( $with_code ? wp_strip_all_tags( $user->get_error_message() ) : esc_html__( 'Username or password invalid.', 'digicommerce' ) );
 			}
 
 			// Important: Set auth cookie and current user
@@ -550,15 +553,16 @@ class DigiCommerce_Account {
 	}
 
 	/**
-	 * Whether a wp-login.php request is one the account page cannot replace: logout, a protected post password, a privacy confirmation, a set password link, the admin session login, or a form being sent.
+	 * Whether a wp-login.php request is one the account page cannot replace: logout, a protected post password, a privacy confirmation, a set password link, a screen added by another plugin, or a form being sent.
 	 *
 	 * @return bool
 	 */
 	public static function core_login_action() {
 		// phpcs:disable WordPress.Security.NonceVerification -- Only reads which screen is asked for.
 		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		// The code of DigiSecurity is typed on the account page.
 		return in_array( $action, array( 'logout', 'postpass', 'confirmaction', 'rp', 'resetpass', 'confirm_admin_email' ), true )
-			|| isset( $_REQUEST['interim-login'] )
+			|| ( ! in_array( $action, array( '', 'login', 'register', 'lostpassword', 'retrievepassword', 'digisecurity_2fa' ), true ) && has_action( 'login_form_' . $action ) )
 			|| ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] );
 		// phpcs:enable WordPress.Security.NonceVerification
 	}
