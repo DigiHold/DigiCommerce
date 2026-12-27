@@ -304,8 +304,8 @@ class DigiCommerce_Security {
 				$account = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
 				wp_parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
 				$step = self::code_step( $query );
-				// DigiTools shows a QR code to an account that has to set its app up first, which only its own screen can do.
-				$ready = $step && ( 'digitools_2fa' !== $step['token_field'] || \DigiTools\Modules\TwoFactor::has( (int) $step['token'] ) );
+				// An account that has to set its app up first needs a QR code, which DigiTools 1.0.0 shows on its own screen only.
+				$ready = $step && ( 'digitools_2fa' !== $step['token_field'] || method_exists( 'DigiTools\Modules\TwoFactor', 'setup' ) || \DigiTools\Modules\TwoFactor::has( (int) $step['token'] ) );
 				if ( $account && $ready && DigiCommerce()->get_option( 'redirect_login' ) ) {
 					$location = add_query_arg( array_map( 'rawurlencode', array_filter( array_intersect_key( $query, array_flip( array( 'action', $step['token_field'], 'redirect_to' ) ) ) ) ), $account );
 				} elseif ( isset( $query['redirect_to'] ) && '' === $query['redirect_to'] ) {
@@ -350,6 +350,21 @@ class DigiCommerce_Security {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The QR code of an app that DigiTools asks an account to set up before its first code.
+	 *
+	 * @param array $step Second step, from code_step().
+	 * @return string Empty when the account has its app.
+	 */
+	public static function setup_step( $step ) {
+		if ( 'digitools_2fa' !== $step['token_field'] || ! method_exists( 'DigiTools\Modules\TwoFactor', 'setup' ) ) {
+			return '';
+		}
+		ob_start();
+		\DigiTools\Modules\TwoFactor::setup( $step['token'] );
+		return (string) ob_get_clean();
 	}
 
 	/**

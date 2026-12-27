@@ -173,6 +173,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.data ? data.data.message : i18n.error);
             }
 
+            // An app was set up: its backup codes take the place of the form, with a button that goes on.
+            if (data.data.codes) {
+                document.querySelector('.dc-auth-back')?.remove();
+                if (inSessionPopup) {
+                    // WordPress closes its popup by itself soon after the sign in. It leaves alone one that has this class.
+                    const popup = window.frameElement.closest('#wp-auth-check-wrap');
+                    popup.classList.add('hidden');
+                    popup.style.display = 'block';
+                }
+                form.innerHTML = data.data.codes;
+                form.querySelector('a').focus();
+                return;
+            }
+
             const sent = messageElement && messageElement.dataset.sent;
             showMessage(messageElement, sent || data.data.message, false);
             if (data.data.redirect_url) {

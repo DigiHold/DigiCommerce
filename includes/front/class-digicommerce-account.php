@@ -136,6 +136,8 @@ class DigiCommerce_Account {
 				array(
 					'message'      => esc_html__( 'Login successful. Redirecting...', 'digicommerce' ),
 					'redirect_url' => $redirect_url,
+					// Backup codes of an app DigiTools has just set up: they are shown once, before the visitor goes on.
+					'codes'        => $with_code && method_exists( 'DigiTools\Modules\TwoFactor', 'new_codes' ) ? \DigiTools\Modules\TwoFactor::new_codes( $redirect_url, 'dc-button is-block' ) : '',
 				)
 			);
 

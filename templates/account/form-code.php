@@ -47,8 +47,14 @@ $custom_logo_id = get_theme_mod( 'custom_logo' );
 
 			<div class="dc-auth-head">
 				<h1><?php esc_html_e( 'Enter your code', 'digicommerce' ); ?></h1>
-				<p><?php esc_html_e( 'Type the 6 digit code from your authenticator app or your email, or one of your backup codes.', 'digicommerce' ); ?></p>
+				<?php if ( ! $setup ) : ?>
+					<p><?php esc_html_e( 'Type the 6 digit code from your authenticator app or your email, or one of your backup codes.', 'digicommerce' ); ?></p>
+				<?php endif; ?>
 			</div>
+
+			<?php if ( $setup ) : ?>
+				<div class="dc-auth-setup"><?php echo $setup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the template of DigiTools. ?></div>
+			<?php endif; ?>
 
 			<div id="login-message" class="dc-note" role="alert" hidden></div>
 
