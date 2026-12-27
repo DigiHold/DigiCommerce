@@ -358,11 +358,24 @@ class DigiCommerce_Security {
 	 * @return WP_User|WP_Error
 	 */
 	public function signon_with_code( $remember = false ) {
-		// The plugin counts a wrong code itself. WordPress counts nothing for this error code, so one mistake stays one mistake.
+		// A refused code stays refused, with its own message: without a username, WordPress looks at the cookie of an older session next.
+		$refused = null;
 		add_filter(
 			'authenticate',
-			static function ( $user ) {
-				return is_wp_error( $user ) && did_action( 'wp_login_failed' ) ? new WP_Error( 'empty_password', $user->get_error_message() ) : $user;
+			static function ( $user ) use ( &$refused ) {
+				$refused = is_wp_error( $user ) ? $user : null;
+				return $user;
+			},
+			10
+		);
+		add_filter(
+			'authenticate',
+			static function ( $user ) use ( &$refused ) {
+				if ( ! $refused ) {
+					return $user;
+				}
+				// The plugin counts a wrong code itself. WordPress counts nothing for this error code, so one mistake stays one mistake.
+				return did_action( 'wp_login_failed' ) ? new WP_Error( 'empty_password', $refused->get_error_message() ) : $refused;
 			},
 			PHP_INT_MAX
 		);
