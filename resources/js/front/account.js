@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const magicForm = document.getElementById('digicommerce-magic-link-form');
     const magicOpen = document.getElementById('magic-open');
 
+    // WordPress shows this page in a popup when a session ends on an admin screen.
+    const inSessionPopup = !!window.frameElement && window.frameElement.id === 'wp-auth-check-frame';
+
     // A note under or above a form: the answer of the server, green when it worked.
     const showMessage = (element, message, isError = true) => {
         if (!element) {
@@ -142,6 +145,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(i18n.error);
             }
             formData.append('nonce', nonceInput.value);
+            if (inSessionPopup) {
+                formData.append('interim-login', '1');
+            }
 
             if (vars.recaptcha_site_key && window.grecaptcha) {
                 try {

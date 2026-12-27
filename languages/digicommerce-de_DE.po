@@ -1,10 +1,10 @@
-# DigiCommerce 1.4.3, de_DE
+# DigiCommerce 1.4.4, de_DE
 msgid ""
 msgstr ""
-"Project-Id-Version: DigiCommerce 1.4.3\n"
+"Project-Id-Version: DigiCommerce 1.4.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/digicommerce\n"
-"POT-Creation-Date: 2026-12-27T22:57:11+00:00\n"
-"PO-Revision-Date: 2026-12-27T22:57:13+00:00\n"
+"POT-Creation-Date: 2026-12-27T23:14:26+00:00\n"
+"PO-Revision-Date: 2026-12-27T23:14:28+00:00\n"
 "Last-Translator: DigiHold\n"
 "Language-Team: de_DE\n"
 "Language: de_DE\n"
@@ -3557,7 +3557,7 @@ msgstr "Melde dich in deinem Konto an, um deine Bestellungen zu sehen und ihre D
 msgid "Go to your account"
 msgstr "Zu deinem Konto"
 
-#: includes/class-digicommerce-checkout.php:425 includes/class-digicommerce-checkout.php:594 includes/class-digicommerce-checkout.php:731 includes/class-digicommerce-checkout.php:1070 includes/class-digicommerce-orders.php:925 includes/class-digicommerce-orders.php:957 includes/class-digicommerce-orders.php:1046 includes/class-digicommerce-orders.php:1441 includes/front/class-digicommerce-account.php:69 includes/front/class-digicommerce-account.php:160 includes/front/class-digicommerce-account.php:262 includes/front/class-digicommerce-account.php:336 includes/front/class-digicommerce-account.php:430 includes/front/class-digicommerce-account.php:486
+#: includes/class-digicommerce-checkout.php:425 includes/class-digicommerce-checkout.php:594 includes/class-digicommerce-checkout.php:731 includes/class-digicommerce-checkout.php:1070 includes/class-digicommerce-orders.php:925 includes/class-digicommerce-orders.php:957 includes/class-digicommerce-orders.php:1046 includes/class-digicommerce-orders.php:1441 includes/front/class-digicommerce-account.php:70 includes/front/class-digicommerce-account.php:164 includes/front/class-digicommerce-account.php:266 includes/front/class-digicommerce-account.php:340 includes/front/class-digicommerce-account.php:434 includes/front/class-digicommerce-account.php:490
 msgid "Security check failed."
 msgstr "Die Sicherheitsüberprüfung ist fehlgeschlagen."
 
@@ -3593,23 +3593,23 @@ msgstr "Produktvariante im Warenkorb aktualisiert."
 msgid "Product added to cart."
 msgstr "Produkt in den Warenkorb gelegt."
 
-#: includes/class-digicommerce-checkout.php:603 includes/front/class-digicommerce-account.php:75
+#: includes/class-digicommerce-checkout.php:603 includes/front/class-digicommerce-account.php:76
 msgid "Too many login attempts. Please try again later."
 msgstr "Zu viele Anmeldeversuche. Bitte versuche es später erneut."
 
-#: includes/class-digicommerce-checkout.php:611 includes/front/class-digicommerce-account.php:83 includes/front/class-digicommerce-account.php:167 includes/front/class-digicommerce-account.php:275
+#: includes/class-digicommerce-checkout.php:611 includes/front/class-digicommerce-account.php:84 includes/front/class-digicommerce-account.php:171 includes/front/class-digicommerce-account.php:279
 msgid "reCAPTCHA verification failed."
 msgstr "Die reCAPTCHA-Prüfung ist fehlgeschlagen."
 
-#: includes/class-digicommerce-checkout.php:620 includes/front/class-digicommerce-account.php:97
+#: includes/class-digicommerce-checkout.php:620 includes/front/class-digicommerce-account.php:98
 msgid "Please enter both username and password."
 msgstr "Bitte gib Benutzername und Passwort ein."
 
-#: includes/class-digicommerce-checkout.php:631 includes/class-digicommerce-security.php:302 includes/front/class-digicommerce-account.php:104
+#: includes/class-digicommerce-checkout.php:631 includes/class-digicommerce-security.php:302 includes/front/class-digicommerce-account.php:105
 msgid "Username or password invalid."
 msgstr "Benutzername oder Passwort ungültig."
 
-#: includes/class-digicommerce-checkout.php:671 includes/front/class-digicommerce-account.php:133
+#: includes/class-digicommerce-checkout.php:671 includes/front/class-digicommerce-account.php:137 includes/front/class-digicommerce-account.php:603
 msgid "Login successful. Redirecting..."
 msgstr "Anmeldung erfolgreich. Weiterleitung …"
 
@@ -3899,7 +3899,7 @@ msgstr "Bestelldetails"
 msgid "Total:"
 msgstr "Gesamt:"
 
-#: includes/class-digicommerce-security.php:322
+#: includes/class-digicommerce-security.php:323
 msgid "Password accepted. Redirecting..."
 msgstr "Passwort akzeptiert. Weiterleitung …"
 
@@ -5551,83 +5551,83 @@ msgstr "Südafrikanischer Rand"
 msgid "Zambian kwacha"
 msgstr "Sambischer Kwacha"
 
-#: includes/front/class-digicommerce-account.php:179
+#: includes/front/class-digicommerce-account.php:183
 msgid "Please fill in all fields."
 msgstr "Bitte fülle alle Felder aus."
 
-#: includes/front/class-digicommerce-account.php:184
+#: includes/front/class-digicommerce-account.php:188
 msgid "Invalid email address."
 msgstr "Ungültige E-Mail-Adresse."
 
-#: includes/front/class-digicommerce-account.php:189
+#: includes/front/class-digicommerce-account.php:193
 msgid "This email is already registered."
 msgstr "Diese E-Mail-Adresse ist bereits registriert."
 
-#: includes/front/class-digicommerce-account.php:194
+#: includes/front/class-digicommerce-account.php:198
 msgid "This username is already taken."
 msgstr "Dieser Benutzername ist bereits vergeben."
 
-#: includes/front/class-digicommerce-account.php:199
+#: includes/front/class-digicommerce-account.php:203
 msgid "Passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
-#: includes/front/class-digicommerce-account.php:204
+#: includes/front/class-digicommerce-account.php:208
 msgid "Password must be at least 8 characters long."
 msgstr "Das Passwort muss mindestens 8 Zeichen lang sein."
 
-#: includes/front/class-digicommerce-account.php:224
+#: includes/front/class-digicommerce-account.php:228
 msgid "Error logging in after registration."
 msgstr "Fehler bei der Anmeldung nach der Registrierung."
 
-#: includes/front/class-digicommerce-account.php:239
+#: includes/front/class-digicommerce-account.php:243
 msgid "Registration successful! Redirecting..."
 msgstr "Registrierung erfolgreich! Weiterleitung …"
 
-#: includes/front/class-digicommerce-account.php:268
+#: includes/front/class-digicommerce-account.php:272
 msgid "Too many password reset attempts. Please try again later."
 msgstr "Zu viele Versuche, das Passwort zurückzusetzen. Bitte versuche es später erneut."
 
-#: includes/front/class-digicommerce-account.php:282
+#: includes/front/class-digicommerce-account.php:286
 msgid "Please enter an email address."
 msgstr "Bitte gib eine E-Mail-Adresse ein."
 
-#: includes/front/class-digicommerce-account.php:296 includes/front/class-digicommerce-account.php:313
+#: includes/front/class-digicommerce-account.php:300 includes/front/class-digicommerce-account.php:317
 msgid "Check your email for the confirmation link."
 msgstr "Suche in deinen E-Mails nach dem Bestätigungslink."
 
-#: includes/front/class-digicommerce-account.php:305
+#: includes/front/class-digicommerce-account.php:309
 msgid "Error generating password reset link."
 msgstr "Fehler beim Erstellen des Links zum Zurücksetzen des Passworts."
 
-#: includes/front/class-digicommerce-account.php:346
+#: includes/front/class-digicommerce-account.php:350
 msgid "This password reset link has expired. Please request a new one."
 msgstr "Dieser Link zum Zurücksetzen des Passworts ist abgelaufen. Bitte fordere einen neuen an."
 
-#: includes/front/class-digicommerce-account.php:359
+#: includes/front/class-digicommerce-account.php:363
 msgid "This password reset link is invalid or has expired."
 msgstr "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen."
 
-#: includes/front/class-digicommerce-account.php:373
+#: includes/front/class-digicommerce-account.php:377
 msgid "Your password has been reset. Redirecting to login..."
 msgstr "Dein Passwort wurde zurückgesetzt. Weiterleitung zur Anmeldung …"
 
-#: includes/front/class-digicommerce-account.php:434
+#: includes/front/class-digicommerce-account.php:438
 msgid "You must be logged in to update your profile."
 msgstr "Du musst angemeldet sein, um dein Profil zu aktualisieren."
 
-#: includes/front/class-digicommerce-account.php:464
+#: includes/front/class-digicommerce-account.php:468
 msgid "Your information has been successfully updated."
 msgstr "Deine Daten wurden erfolgreich aktualisiert."
 
-#: includes/front/class-digicommerce-account.php:490
+#: includes/front/class-digicommerce-account.php:494
 msgid "You must be logged in to change your password."
 msgstr "Du musst angemeldet sein, um dein Passwort zu ändern."
 
-#: includes/front/class-digicommerce-account.php:499
+#: includes/front/class-digicommerce-account.php:503
 msgid "Current password is incorrect."
 msgstr "Das aktuelle Passwort ist falsch."
 
-#: includes/front/class-digicommerce-account.php:516
+#: includes/front/class-digicommerce-account.php:520
 msgid "Password updated successfully."
 msgstr "Passwort erfolgreich aktualisiert."
 

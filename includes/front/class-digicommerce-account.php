@@ -50,6 +50,7 @@ class DigiCommerce_Account {
 		if ( DigiCommerce()->get_option( 'redirect_login' ) ) {
 			add_filter( 'login_url', array( $this, 'custom_login_url' ), 10, 2 );
 			add_filter( 'lostpassword_url', array( $this, 'custom_lostpassword_url' ), 10, 2 );
+			add_action( 'template_redirect', array( $this, 'close_session_popup' ), 1 );
 		}
 
 
@@ -127,6 +128,9 @@ class DigiCommerce_Account {
 					$redirect_url = get_permalink( DigiCommerce()->get_option( 'account_page_id' ) );
 				}
 			}
+
+			$popup_end    = self::session_popup_end();
+			$redirect_url = $popup_end ? $popup_end : $redirect_url;
 
 			wp_send_json_success(
 				array(
@@ -565,6 +569,42 @@ class DigiCommerce_Account {
 			|| ( ! in_array( $action, array( '', 'login', 'register', 'lostpassword', 'retrievepassword', 'digisecurity_2fa' ), true ) && has_action( 'login_form_' . $action ) )
 			|| ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] );
 		// phpcs:enable WordPress.Security.NonceVerification
+	}
+
+	/**
+	 * Where a log in form sent from the session popup of the admin goes next: the page that closes the popup.
+	 *
+	 * @return string Empty for a form sent from anywhere else.
+	 */
+	public static function session_popup_end() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only reads where the form was shown; the handler of the form checks its nonce first.
+		return empty( $_POST['interim-login'] ) ? '' : add_query_arg( 'interim-login', '1', (string) get_permalink( DigiCommerce()->get_option( 'account_page_id' ) ) );
+	}
+
+	/**
+	 * Closes the popup in which WordPress asks to log in again when a session ends on an admin screen. WordPress looks for this class on the body of the page in the popup, then gives the screen behind it back as it was.
+	 */
+	public function close_session_popup() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks what is shown.
+		if ( ! isset( $_GET['interim-login'] ) || ! is_user_logged_in() ) {
+			return;
+		}
+
+		nocache_headers();
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="robots" content="noindex">
+	<title><?php bloginfo( 'name' ); ?></title>
+</head>
+<body class="interim-login-success">
+	<p style="margin:40px 20px;font:16px/1.5 sans-serif;text-align:center"><?php esc_html_e( 'Login successful. Redirecting...', 'digicommerce' ); ?></p>
+</body>
+</html>
+		<?php
+		exit;
 	}
 
 	/**

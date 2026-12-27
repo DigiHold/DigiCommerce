@@ -312,6 +312,7 @@ class DigiCommerce_Security {
 					// An empty destination would leave a blank page after the code.
 					$user     = get_user_by( is_email( $login ) ? 'email' : 'login', $login );
 					$next     = $user && user_can( $user, 'manage_options' ) ? admin_url() : $account;
+					$next     = DigiCommerce_Account::session_popup_end() ? DigiCommerce_Account::session_popup_end() : $next;
 					$location = add_query_arg( 'redirect_to', rawurlencode( $next ? $next : home_url( '/' ) ), $location );
 				}
 				if ( $remember ) {
