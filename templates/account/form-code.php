@@ -4,7 +4,7 @@
  *
  * This template can be overridden by copying it to yourtheme/digicommerce/account/form-code.php
  *
- * @version 1.4.4
+ * @version 1.4.3
  */
 
 defined( 'ABSPATH' ) || exit;
