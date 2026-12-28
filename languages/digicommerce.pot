@@ -2,25 +2,21 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: DigiCommerce 1.4.3\n"
+"Project-Id-Version: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/digicommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T23:35:40+00:00\n"
+"POT-Creation-Date: 2026-12-28T01:12:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: digicommerce\n"
 
 #. Plugin Name of the plugin
 #: digicommerce.php
-#: includes/admin/class-digicommerce-blocks.php:79
-#: includes/admin/class-digicommerce-settings.php:45
-#: includes/admin/class-digicommerce-settings.php:46
-#: includes/mcp/class-digicommerce-mcp-server.php:131
-msgid "DigiCommerce"
+msgid "DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -30,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: digicommerce.php
-msgid "Powerful ecommerce plugin to sell digital products, services and online courses."
+msgid "Sell digital products and downloads from your WordPress site, with card and PayPal payments, EU VAT and PDF invoices."
 msgstr ""
 
 #. Author of the plugin
@@ -1810,6 +1806,13 @@ msgstr ""
 #: templates/checkout/thanks-details.php:19
 #: resources/js/blocks/sidebar.js:397
 msgid "Copy"
+msgstr ""
+
+#: includes/admin/class-digicommerce-blocks.php:79
+#: includes/admin/class-digicommerce-settings.php:45
+#: includes/admin/class-digicommerce-settings.php:46
+#: includes/mcp/class-digicommerce-mcp-server.php:131
+msgid "DigiCommerce"
 msgstr ""
 
 #: includes/admin/class-digicommerce-csv-export.php:114

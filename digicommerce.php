@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: DigiCommerce
+ * Plugin Name: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks
  * Plugin URI: https://digihold.me/wordpress-ecommerce-plugin/
- * Description: Powerful ecommerce plugin to sell digital products, services and online courses.
+ * Description: Sell digital products and downloads from your WordPress site, with card and PayPal payments, EU VAT and PDF invoices.
  * Version: 1.4.3
  * Author: DigiHold
  * Author URI: https://digihold.me?utm_source=wordpress.org&utm_medium=referral&utm_campaign=plugin_directory&utm_content=digicommerce

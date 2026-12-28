@@ -1,6 +1,6 @@
-=== DigiCommerce: Sell Digital Downloads, Subscriptions, Courses and Bookings ===
+=== DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks ===
 Contributors: digihold
-Tags: digital downloads, shop, digital products, appointments, sell online
+Tags: digital products, digital downloads, sell digital downloads, ebooks, sell software
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,7 +8,7 @@ Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The best ecommerce plugin for digital products. Sell ebooks, software, photos, courses and bookings from your WordPress site, paid by card or PayPal.
+Sell digital products and downloads from your WordPress site. Card and PayPal payments, instant delivery, EU VAT and PDF invoices.
 
 == Description ==
 

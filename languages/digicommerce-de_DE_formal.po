@@ -1,10 +1,10 @@
-# DigiCommerce 1.4.3, de_DE_formal
+# DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.3, de_DE_formal
 msgid ""
 msgstr ""
-"Project-Id-Version: DigiCommerce 1.4.3\n"
+"Project-Id-Version: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/digicommerce\n"
-"POT-Creation-Date: 2026-12-27T23:35:40+00:00\n"
-"PO-Revision-Date: 2026-12-27T23:35:43+00:00\n"
+"POT-Creation-Date: 2026-12-28T01:12:42+00:00\n"
+"PO-Revision-Date: 2026-12-28T01:13:08+00:00\n"
 "Last-Translator: DigiHold\n"
 "Language-Team: de_DE_formal\n"
 "Language: de_DE_formal\n"
@@ -15,9 +15,9 @@ msgstr ""
 "X-Domain: digicommerce\n"
 
 #. Plugin Name of the plugin
-#: digicommerce.php includes/admin/class-digicommerce-blocks.php:79 includes/admin/class-digicommerce-settings.php:45 includes/admin/class-digicommerce-settings.php:46 includes/mcp/class-digicommerce-mcp-server.php:131
-msgid "DigiCommerce"
-msgstr "DigiCommerce"
+#: digicommerce.php
+msgid "DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks"
+msgstr "DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks"
 
 #. Plugin URI of the plugin
 #: digicommerce.php
@@ -26,8 +26,8 @@ msgstr "https://digihold.me/wordpress-ecommerce-plugin/"
 
 #. Description of the plugin
 #: digicommerce.php
-msgid "Powerful ecommerce plugin to sell digital products, services and online courses."
-msgstr "Leistungsstarkes E-Commerce-Plugin zum Verkauf digitaler Produkte, Dienstleistungen und Onlinekurse."
+msgid "Sell digital products and downloads from your WordPress site, with card and PayPal payments, EU VAT and PDF invoices."
+msgstr "Verkaufen Sie digitale Produkte und Downloads auf Ihrer WordPress-Website, mit Zahlung per Karte und PayPal, EU-MwSt. und PDF-Rechnungen."
 
 #. Author of the plugin
 #: digicommerce.php
@@ -1540,6 +1540,10 @@ msgstr "Einheit"
 #: includes/admin/class-digicommerce-admin-ui.php:498 includes/admin/class-digicommerce-product-metaboxes.php:228 includes/admin/class-digicommerce-product-metaboxes.php:1596 includes/admin/class-digicommerce-settings.php:708 templates/account/sections/view-order.php:385 templates/checkout/thanks-details.php:19 resources/js/blocks/sidebar.js:397
 msgid "Copy"
 msgstr "Kopieren"
+
+#: includes/admin/class-digicommerce-blocks.php:79 includes/admin/class-digicommerce-settings.php:45 includes/admin/class-digicommerce-settings.php:46 includes/mcp/class-digicommerce-mcp-server.php:131
+msgid "DigiCommerce"
+msgstr "DigiCommerce"
 
 #: includes/admin/class-digicommerce-csv-export.php:114
 msgid "You are not allowed to export this."
