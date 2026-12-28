@@ -1,6 +1,6 @@
 === DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks ===
 Contributors: digihold
-Tags: digital products, digital downloads, sell digital downloads, ebooks, sell software
+Tags: digital products, digital downloads, sell digital products, sell online, ebooks
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
