@@ -111,7 +111,7 @@ When customers tick a box at checkout, they join your list in [Mailchimp, Brevo,
 
 If a customer disputes a payment, [Dispute Defense](https://digihold.me/docs/digicommerce/dispute-defense/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi) gathers the proof your store recorded, such as their downloads and license activations, and saves it in the Stripe dispute, ready for you to send.
 
-DigiCommerce Pro comes with [DigiBundle](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi), one license for the Pro version of all 14 Digi products, 12 plugins and 2 themes. You can compare the free version with Pro on the [DigiCommerce page](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
+DigiCommerce Pro comes with [DigiBundle](https://digihold.me/pricing/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi), one license for the Pro version of all 16 Digi products, 14 plugins and 2 themes. You can compare the free version with Pro on the [DigiCommerce page](https://digihold.me/wordpress-ecommerce-plugin/?utm_source=wordpress.org&amp;utm_medium=free%20plugin%20listing&amp;utm_campaign=digi).
 
 == Installation ==
 
