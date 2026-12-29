@@ -159,7 +159,7 @@ You choose between the two layouts and between all fields or fewer fields, add a
 
 == External services ==
 
-DigiCommerce connects to these services only when you set them up or ask for them.
+Apart from the feed of digihold.me, DigiCommerce connects to these services only when you set them up or ask for them.
 
 **Stripe** takes card payments once you add your Stripe keys in the Payments tab. The checkout page loads the Stripe script from js.stripe.com, and your site sends the amount, the currency and the email address of the buyer to the Stripe API to create and confirm each payment. [Terms](https://stripe.com/legal/ssa), [privacy policy](https://stripe.com/privacy).
 
@@ -172,6 +172,8 @@ DigiCommerce connects to these services only when you set them up or ask for the
 **digihold.me**, only with DigiCommerce Pro active. When you import a file of settings that holds a license key, your site sends the key and its address to digihold.me to check the license. [Terms](https://digihold.me/terms-conditions/), [privacy policy](https://digihold.me/privacy-policy/).
 
 = DigiHold =
+
+The WordPress Events and News box of the dashboard shows the 3 latest articles of digihold.me, the site of the author of this plugin. When somebody opens the dashboard, your server reads the public feed of that site, at most once every 12 hours, or an hour later when the feed didn't answer. The request holds neither the address of your site nor anything about its users, but digihold.me sees the IP address of your server, as every website does. If you untick the box in the Screen Options of the dashboard, your visits no longer send that request.
 
 Only when you tick the box of the email offer and click its button, the plugin sends your email address and the name of this plugin to digihold.me, the site of its author, to send you the 5 emails you asked for and the DigiHold newsletter. Nothing about your site is sent, and every email has a link to stop it. [Terms](https://digihold.me/terms-conditions/) and [privacy policy](https://digihold.me/privacy-policy/).
 

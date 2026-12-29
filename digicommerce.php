@@ -108,6 +108,10 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 				// Email offer of the settings screen.
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-offer.php';
 				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-optin.php';
+
+				// Latest articles of DigiHold, in the news of the dashboard.
+				require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-news.php';
+				DigiCommerce_News::register();
 			}
 
 			// Blocks.
