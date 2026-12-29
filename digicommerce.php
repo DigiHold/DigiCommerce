@@ -126,6 +126,8 @@ if ( ! class_exists( 'DigiCommerce' ) ) {
 
 			// Product post type.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/admin/class-digicommerce-product.php';
+			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/class-digicommerce-sale-end.php';
+			DigiCommerce_Sale_End::instance();
 
 			// Login and account.
 			require_once DIGICOMMERCE_PLUGIN_DIR . 'includes/front/class-digicommerce-account.php';

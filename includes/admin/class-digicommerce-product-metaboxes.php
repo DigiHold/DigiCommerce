@@ -366,6 +366,12 @@ class DigiCommerce_Product_Metaboxes {
 					</ol>
 					<button type="button" class="digicommerce-add" data-dc-add="prices" data-dc-template="variation-template"><?php self::the_icon( 'plus' ); ?><?php esc_html_e( 'Add a price', 'digicommerce' ); ?></button>
 				</div>
+
+				<div class="digicommerce-field">
+					<label for="digi_sale_end"><?php esc_html_e( 'Last day of the sale', 'digicommerce' ); ?></label>
+					<input type="date" id="digi_sale_end" name="digi_sale_end" value="<?php echo esc_attr( get_post_meta( $post->ID, DigiCommerce_Sale_End::KEY, true ) ); ?>" aria-describedby="digi_sale_end_help" />
+					<p class="digicommerce-help" id="digi_sale_end_help"><?php esc_html_e( 'The sale price is removed at the end of that day. Leave it empty for a sale with no end.', 'digicommerce' ); ?></p>
+				</div>
 			</div>
 		</div>
 
@@ -1345,6 +1351,10 @@ class DigiCommerce_Product_Metaboxes {
 		if ( isset( $_POST['digi_sale_price'] ) ) {
 			$sale_price = ! empty( $_POST['digi_sale_price'] ) ? floatval( $_POST['digi_sale_price'] ) : '';
 			$update( 'digi_sale_price', $sale_price );
+		}
+
+		if ( isset( $_POST['digi_sale_end'] ) ) {
+			$update( DigiCommerce_Sale_End::KEY, DigiCommerce_Sale_End::clean( sanitize_text_field( wp_unslash( $_POST['digi_sale_end'] ) ) ) );
 		}
 
 		if ( isset( $_POST['digi_free_for_email'] ) ) {

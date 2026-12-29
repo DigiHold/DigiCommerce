@@ -806,6 +806,26 @@
 		);
 	};
 
+	// The last day of a sale, the same for every price of the product. Without a sale there is nothing to end.
+	const SaleEnd = ({ meta, edit, onSale }) => {
+		if (!onSale && !meta.digi_sale_end) {
+			return null;
+		}
+		return (
+			<div className="digicommerce-field">
+				<label htmlFor="digi-sale-end">{__('Last day of the sale', 'digicommerce')}</label>
+				<input
+					type="date"
+					id="digi-sale-end"
+					value={meta.digi_sale_end || ''}
+					aria-describedby="digi-sale-end-help"
+					onChange={(event) => edit({ digi_sale_end: event.target.value })}
+				/>
+				<p className="digicommerce-help" id="digi-sale-end-help">{__('The sale price is removed at the end of that day. Leave it empty for a sale with no end.', 'digicommerce')}</p>
+			</div>
+		);
+	};
+
 	// One price: price, sale price, the buyer's price, free for an email, the fields of Pro and the link.
 	const SinglePrice = ({ meta, edit, postId }) => {
 		const pwyw = !!meta.digi_pwyw;
@@ -823,6 +843,7 @@
 						onSale={(value) => edit({ digi_sale_price: value })}
 						onClearSale={() => edit({ digi_sale_price: null })}
 					/>
+					<SaleEnd meta={meta} edit={edit} onSale={null !== realSale(meta.digi_price, meta.digi_sale_price)} />
 				</div>
 
 				<div className="digicommerce-group">
@@ -1574,6 +1595,7 @@
 											)}
 											<Note note={pricingNote} />
 											<button type="button" className="digicommerce-add" onClick={addVariation}><IconPlus />{__('Add a price', 'digicommerce')}</button>
+											<SaleEnd meta={meta} edit={edit} onSale={variations.some((variation) => null !== realSale(variation.price, variation.salePrice))} />
 										</>
 									) : (
 										<SinglePrice meta={meta} edit={edit} postId={postId} />
