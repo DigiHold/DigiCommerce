@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class DigiCommerce_News {
 
-	private const VERSION = '1.0.0';
+	private const VERSION = '1.0.1';
 
 	private const SITE = 'https://digihold.me/';
 
@@ -139,7 +139,7 @@ final class DigiCommerce_News {
 				),
 				$post['link']
 			);
-			$links .= '<li><a class="rsswidget" rel="noreferrer" href="' . esc_url( $url ) . '">' . esc_html( $post['title'] ) . '</a></li>';
+			$links .= '<li><a class="rsswidget" target="_blank" rel="noopener noreferrer" href="' . esc_url( $url ) . '">' . esc_html( $post['title'] ) . '</a></li>';
 		}
 		return '' === $links ? '' : '<div class="rss-widget"><ul>' . $links . '</ul></div>';
 	}
