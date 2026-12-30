@@ -709,7 +709,7 @@ msgid "For shops that sell subscriptions, licenses or courses."
 msgstr ""
 
 #: admin/views/settings.php:53
-msgid "In DigiBundle with 15 other Pro products, from $129 a year, with a full refund within 30 days."
+msgid "In DigiBundle with 16 other Pro products, from $129 a year, with a full refund within 30 days."
 msgstr ""
 
 #: admin/views/settings.php:54
