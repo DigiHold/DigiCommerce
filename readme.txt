@@ -4,7 +4,7 @@ Tags: digital products, digital downloads, sell digital products, sell online, e
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,11 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 9. Reports with the revenue and the number of orders, day by day.
 
 == Changelog ==
+
+= 1.4.4 - December 30, 2026 =
+* Fixed: The window with your terms and conditions, on the checkout, shows your text in paragraphs. Before, it came out as one block, with each bold word alone on its line.
+* Fixed: With DigiCommerce Pro, a coupon taken before the first product goes in the cart is kept and applies at the checkout. Before, it was lost on the next page.
+* Added: The WordPress Events and News box of the dashboard shows the 3 latest articles of digihold.me.
 
 = 1.4.3 - December 28, 2026 =
 * Fixed: An account with two factor login can sign in from My account and from the checkout. Before, the form showed an error about JSON and the account could not sign in.

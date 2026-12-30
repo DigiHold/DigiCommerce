@@ -1,10 +1,10 @@
-# DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.3, de_DE_formal
+# DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.4, de_DE_formal
 msgid ""
 msgstr ""
-"Project-Id-Version: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.3\n"
+"Project-Id-Version: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks 1.4.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/digicommerce\n"
-"POT-Creation-Date: 2026-12-28T01:12:42+00:00\n"
-"PO-Revision-Date: 2026-12-28T01:13:08+00:00\n"
+"POT-Creation-Date: 2026-12-30T22:23:57+00:00\n"
+"PO-Revision-Date: 2026-12-30T22:24:08+00:00\n"
 "Last-Translator: DigiHold\n"
 "Language-Team: de_DE_formal\n"
 "Language: de_DE_formal\n"
@@ -467,7 +467,7 @@ msgstr "DigiCommerce-Ansichten"
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: admin/views/partials/header.php:56 digicommerce.php:1705
+#: admin/views/partials/header.php:56 digicommerce.php:1709
 msgid "Support"
 msgstr "Support"
 
@@ -503,7 +503,7 @@ msgstr "Für Shops, die Abonnements, Lizenzen oder Kurse verkaufen."
 
 #: admin/views/settings.php:53
 msgid "In DigiBundle with 16 other Pro products, from $129 a year, with a full refund within 30 days."
-msgstr "Im DigiBundle mit 16 weiteren Pro-Produkten, ab 129 $ pro Jahr, mit voller Erstattung innerhalb von 30 Tagen."
+msgstr "Im DigiBundle mit 16 weiteren Pro-Produkten, ab 129 $ pro Jahr, mit voller Rückerstattung innerhalb von 30 Tagen."
 
 #: admin/views/settings.php:54
 msgid "See DigiBundle"
@@ -1041,7 +1041,7 @@ msgstr "Konto"
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: admin/views/settings/pages.php:19 digicommerce.php:1331 includes/admin/class-digicommerce-import-export.php:485 templates/checkout/form-checkout.php:305
+#: admin/views/settings/pages.php:19 digicommerce.php:1335 includes/admin/class-digicommerce-import-export.php:485 templates/checkout/form-checkout.php:305
 msgid "Checkout"
 msgstr "Kasse"
 
@@ -1317,207 +1317,207 @@ msgstr "Dunkelblau, heller Ton"
 msgid "Dark blue, medium shade"
 msgstr "Dunkelblau, mittlerer Ton"
 
-#: digicommerce.php:973
+#: digicommerce.php:977
 msgid "Signing in"
 msgstr "Anmeldung läuft"
 
-#: digicommerce.php:974
+#: digicommerce.php:978
 msgid "Creating your account"
 msgstr "Ihr Konto wird erstellt"
 
-#: digicommerce.php:975
+#: digicommerce.php:979
 msgid "The username or the password is wrong."
 msgstr "Der Benutzername oder das Passwort ist falsch."
 
-#: digicommerce.php:976
+#: digicommerce.php:980
 msgid "Sending the email"
 msgstr "E-Mail wird gesendet"
 
-#: digicommerce.php:977
+#: digicommerce.php:981
 msgid "The password does not meet every rule yet."
 msgstr "Das Passwort erfüllt noch nicht alle Regeln."
 
-#: digicommerce.php:978
+#: digicommerce.php:982
 msgid "Weak"
 msgstr "Schwach"
 
-#: digicommerce.php:979
+#: digicommerce.php:983
 msgid "Medium"
 msgstr "Mittel"
 
-#: digicommerce.php:980
+#: digicommerce.php:984
 msgid "Strong"
 msgstr "Stark"
 
-#: digicommerce.php:981
+#: digicommerce.php:985
 msgid "Saving your new password"
 msgstr "Ihr neues Passwort wird gespeichert"
 
-#: digicommerce.php:982
+#: digicommerce.php:986
 msgid "The server did not answer. Try again in a moment."
 msgstr "Der Server hat nicht geantwortet. Versuchen Sie es in Kürze erneut."
 
-#: digicommerce.php:983
+#: digicommerce.php:987
 msgid "Something went wrong. Try again in a moment."
 msgstr "Es ist ein Fehler aufgetreten. Versuchen Sie es in Kürze erneut."
 
-#: digicommerce.php:984
+#: digicommerce.php:988
 msgid "Something went wrong, try again in a moment."
 msgstr "Es ist ein Fehler aufgetreten. Versuchen Sie es in Kürze erneut."
 
-#: digicommerce.php:985
+#: digicommerce.php:989
 msgid "Your changes were saved."
 msgstr "Ihre Änderungen wurden gespeichert."
 
-#: digicommerce.php:986
+#: digicommerce.php:990
 msgid "This field needs an answer."
 msgstr "Dieses Feld muss ausgefüllt werden."
 
-#: digicommerce.php:987
+#: digicommerce.php:991
 msgid "Choose your country in the list."
 msgstr "Wählen Sie Ihr Land in der Liste aus."
 
-#: digicommerce.php:988
+#: digicommerce.php:992
 msgid "Type a full email address, like you@example.com."
 msgstr "Geben Sie eine vollständige E-Mail-Adresse ein, z. B. you@example.com."
 
-#: digicommerce.php:989
+#: digicommerce.php:993
 msgid "Processing the payment"
 msgstr "Zahlung wird verarbeitet"
 
-#: digicommerce.php:990
+#: digicommerce.php:994
 msgid "The payment did not go through. Try again or use another card."
 msgstr "Die Zahlung ist fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie eine andere Karte."
 
-#: digicommerce.php:991
+#: digicommerce.php:995
 msgid "Your bank approved the payment, but the order could not be finished. Press the pay button again to finish it, you are not charged twice."
 msgstr "Ihre Bank hat die Zahlung genehmigt, aber die Bestellung konnte nicht abgeschlossen werden. Klicken Sie erneut auf den Bezahl-Button, um sie abzuschließen. Der Betrag wird nicht doppelt abgebucht."
 
-#: digicommerce.php:992
+#: digicommerce.php:996
 msgid "Fill in every required field first."
 msgstr "Füllen Sie zuerst alle Pflichtfelder aus."
 
-#: digicommerce.php:993
+#: digicommerce.php:997
 msgid "Saving"
 msgstr "Wird gespeichert"
 
-#: digicommerce.php:994
+#: digicommerce.php:998
 msgid "Updating"
 msgstr "Wird aktualisiert"
 
-#: digicommerce.php:995
+#: digicommerce.php:999
 msgid "A VAT number starts with the code of your country."
 msgstr "Eine USt-IdNr. beginnt mit Ihrem Ländercode."
 
-#: digicommerce.php:996
+#: digicommerce.php:1000
 msgid "This VAT number is too short."
 msgstr "Diese USt-IdNr. ist zu kurz."
 
-#: digicommerce.php:997
+#: digicommerce.php:1001
 msgid "This VAT number does not look right. Check the country code and the digits."
 msgstr "Diese USt-IdNr. scheint nicht zu stimmen. Prüfen Sie den Ländercode und die Ziffern."
 
-#: digicommerce.php:998
+#: digicommerce.php:1002
 msgid "Checking your VAT number with the EU register"
 msgstr "Ihre USt-IdNr. wird im EU-Register geprüft"
 
-#: digicommerce.php:999
+#: digicommerce.php:1003
 msgid "VAT number verified with the EU register: no VAT is charged."
 msgstr "USt-IdNr. im EU-Register bestätigt: Es wird keine MwSt. berechnet."
 
-#: digicommerce.php:1000
+#: digicommerce.php:1004
 msgid "This VAT number is not registered in the EU register, so VAT is charged."
 msgstr "Diese USt-IdNr. ist nicht im EU-Register eingetragen, daher wird MwSt. berechnet."
 
-#: digicommerce.php:1001
+#: digicommerce.php:1005
 msgid "The EU register did not answer, so VAT is charged. Type the number again in a moment to retry."
 msgstr "Das EU-Register hat nicht geantwortet, daher wird MwSt. berechnet. Geben Sie die Nummer in Kürze noch einmal ein, um es erneut zu versuchen."
 
-#: digicommerce.php:1002
+#: digicommerce.php:1006
 msgid "Your VAT number was just checked and the total changed. Look at the new total, then pay again."
 msgstr "Ihre USt-IdNr. wurde gerade geprüft und der Gesamtbetrag hat sich geändert. Sehen Sie sich den neuen Betrag an und bezahlen Sie dann erneut."
 
-#: digicommerce.php:1003
+#: digicommerce.php:1007
 msgid "Downloading"
 msgstr "Wird heruntergeladen"
 
-#: digicommerce.php:1004
+#: digicommerce.php:1008
 msgid "The download failed. Try again in a moment."
 msgstr "Der Download ist fehlgeschlagen. Versuchen Sie es in Kürze erneut."
 
-#: digicommerce.php:1005
+#: digicommerce.php:1009
 msgid "Select an option"
 msgstr "Option auswählen"
 
-#: digicommerce.php:1006
+#: digicommerce.php:1010
 msgid "Purchase for"
 msgstr "Kaufen für"
 
-#: digicommerce.php:1009
+#: digicommerce.php:1013
 msgid "The PayPal payment did not go through."
 msgstr "Die PayPal-Zahlung wurde nicht durchgeführt."
 
-#: digicommerce.php:1010
+#: digicommerce.php:1014
 msgid "The payment was cancelled in PayPal."
 msgstr "Die Zahlung wurde bei PayPal abgebrochen."
 
-#: digicommerce.php:1011
+#: digicommerce.php:1015
 msgid "PayPal could not process the payment."
 msgstr "PayPal konnte die Zahlung nicht verarbeiten."
 
-#: digicommerce.php:1012
+#: digicommerce.php:1016
 msgid "PayPal could not start the subscription."
 msgstr "PayPal konnte das Abonnement nicht starten."
 
-#: digicommerce.php:1013
+#: digicommerce.php:1017
 msgid "PayPal could not create the plan of this subscription."
 msgstr "PayPal konnte den Tarif für dieses Abonnement nicht erstellen."
 
-#: digicommerce.php:1014
+#: digicommerce.php:1018
 msgid "PayPal could not create the order."
 msgstr "PayPal konnte die Bestellung nicht erstellen."
 
-#: digicommerce.php:1015
+#: digicommerce.php:1019
 msgid "The checkout form is missing from this page."
 msgstr "Das Bezahlformular fehlt auf dieser Seite."
 
-#: digicommerce.php:1016
+#: digicommerce.php:1020
 msgid "The total of this order is not valid."
 msgstr "Der Gesamtbetrag dieser Bestellung ist ungültig."
 
-#: digicommerce.php:1017
+#: digicommerce.php:1021
 msgid "PayPal takes one subscription per payment. Buy each subscription on its own."
 msgstr "PayPal erlaubt nur ein Abonnement pro Zahlung. Kaufen Sie jedes Abonnement einzeln."
 
-#: digicommerce.php:1018
+#: digicommerce.php:1022
 msgid "PayPal cannot pay a subscription and other products together. Buy them in two payments."
 msgstr "Mit PayPal lassen sich ein Abonnement und andere Produkte nicht zusammen bezahlen. Kaufen Sie sie mit zwei getrennten Zahlungen."
 
-#: digicommerce.php:1321 includes/admin/class-digicommerce-import-export.php:481
+#: digicommerce.php:1325 includes/admin/class-digicommerce-import-export.php:481
 msgid "My Account"
 msgstr "Mein Konto"
 
-#: digicommerce.php:1326 includes/admin/class-digicommerce-import-export.php:493
+#: digicommerce.php:1330 includes/admin/class-digicommerce-import-export.php:493
 msgid "Reset Password"
 msgstr "Passwort zurücksetzen"
 
-#: digicommerce.php:1336 includes/admin/class-digicommerce-import-export.php:489 includes/class-digicommerce-theme-compatibility.php:286
+#: digicommerce.php:1340 includes/admin/class-digicommerce-import-export.php:489 includes/class-digicommerce-theme-compatibility.php:286
 msgid "Payment Success"
 msgstr "Zahlung erfolgreich"
 
-#: digicommerce.php:1352
+#: digicommerce.php:1356
 msgid "Account Page"
 msgstr "Kontoseite"
 
-#: digicommerce.php:1353
+#: digicommerce.php:1357
 msgid "Password Reset Page"
 msgstr "Seite zum Zurücksetzen des Passworts"
 
-#: digicommerce.php:1354
+#: digicommerce.php:1358
 msgid "Checkout Page"
 msgstr "Kassenseite"
 
-#: digicommerce.php:1355
+#: digicommerce.php:1359
 msgid "Success Page"
 msgstr "Erfolgsseite"
 
@@ -3235,24 +3235,24 @@ msgstr "pro Monat"
 msgid "a year"
 msgstr "pro Jahr"
 
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:266 includes/class-digicommerce-checkout.php:902 templates/account/sections/view-order.php:87 resources/js/blocks/sidebar.js:116
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:266 includes/class-digicommerce-checkout.php:905 templates/account/sections/view-order.php:87 resources/js/blocks/sidebar.js:116
 msgid "every day"
 msgstr "jeden Tag"
 
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:267 includes/class-digicommerce-checkout.php:903 templates/account/sections/view-order.php:88 resources/js/blocks/sidebar.js:117
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:267 includes/class-digicommerce-checkout.php:906 templates/account/sections/view-order.php:88 resources/js/blocks/sidebar.js:117
 msgid "every week"
 msgstr "jede Woche"
 
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:268 includes/class-digicommerce-checkout.php:904 templates/account/sections/view-order.php:89 resources/js/blocks/sidebar.js:118 resources/js/blocks/sidebar.js:120
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:268 includes/class-digicommerce-checkout.php:907 templates/account/sections/view-order.php:89 resources/js/blocks/sidebar.js:118 resources/js/blocks/sidebar.js:120
 msgid "every month"
 msgstr "jeden Monat"
 
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:269 includes/class-digicommerce-checkout.php:905 templates/account/sections/view-order.php:90 resources/js/blocks/sidebar.js:119
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:269 includes/class-digicommerce-checkout.php:908 templates/account/sections/view-order.php:90 resources/js/blocks/sidebar.js:119
 msgid "every year"
 msgstr "jedes Jahr"
 
 #. translators: %d: number of weeks
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:284 includes/class-digicommerce-checkout.php:987
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:284 includes/class-digicommerce-checkout.php:990
 #, php-format
 msgid "%d week"
 msgid_plural "%d weeks"
@@ -3260,7 +3260,7 @@ msgstr[0] "%d Woche"
 msgstr[1] "%d Wochen"
 
 #. translators: %d: number of months
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:288 includes/class-digicommerce-checkout.php:989
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:288 includes/class-digicommerce-checkout.php:992
 #, php-format
 msgid "%d month"
 msgid_plural "%d months"
@@ -3268,7 +3268,7 @@ msgstr[0] "%d Monat"
 msgstr[1] "%d Monate"
 
 #. translators: %d: number of days
-#: includes/blocks/class-digicommerce-add-to-cart-block.php:291 includes/class-digicommerce-checkout.php:994
+#: includes/blocks/class-digicommerce-add-to-cart-block.php:291 includes/class-digicommerce-checkout.php:997
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -3561,86 +3561,86 @@ msgstr "Melden Sie sich in Ihrem Konto an, um Ihre Bestellungen zu sehen und der
 msgid "Go to your account"
 msgstr "Zu Ihrem Konto"
 
-#: includes/class-digicommerce-checkout.php:425 includes/class-digicommerce-checkout.php:594 includes/class-digicommerce-checkout.php:731 includes/class-digicommerce-checkout.php:1070 includes/class-digicommerce-orders.php:925 includes/class-digicommerce-orders.php:957 includes/class-digicommerce-orders.php:1046 includes/class-digicommerce-orders.php:1441 includes/front/class-digicommerce-account.php:70 includes/front/class-digicommerce-account.php:166 includes/front/class-digicommerce-account.php:268 includes/front/class-digicommerce-account.php:342 includes/front/class-digicommerce-account.php:436 includes/front/class-digicommerce-account.php:492
+#: includes/class-digicommerce-checkout.php:428 includes/class-digicommerce-checkout.php:597 includes/class-digicommerce-checkout.php:734 includes/class-digicommerce-checkout.php:1073 includes/class-digicommerce-orders.php:925 includes/class-digicommerce-orders.php:957 includes/class-digicommerce-orders.php:1046 includes/class-digicommerce-orders.php:1441 includes/front/class-digicommerce-account.php:70 includes/front/class-digicommerce-account.php:166 includes/front/class-digicommerce-account.php:268 includes/front/class-digicommerce-account.php:342 includes/front/class-digicommerce-account.php:436 includes/front/class-digicommerce-account.php:492
 msgid "Security check failed."
 msgstr "Die Sicherheitsüberprüfung ist fehlgeschlagen."
 
-#: includes/class-digicommerce-checkout.php:441
+#: includes/class-digicommerce-checkout.php:444
 msgid "Invalid product."
 msgstr "Ungültiges Produkt."
 
 #. translators: %s: minimum price
-#: includes/class-digicommerce-checkout.php:449
+#: includes/class-digicommerce-checkout.php:452
 #, php-format
 msgid "The price of this product is at least %s."
 msgstr "Der Preis dieses Produkts beträgt mindestens %s."
 
 #. translators: %s: smallest amount
-#: includes/class-digicommerce-checkout.php:454
+#: includes/class-digicommerce-checkout.php:457
 #, php-format
 msgid "Choose 0 or at least %s, the smallest amount a card can pay."
 msgstr "Wählen Sie 0 oder mindestens %s, den kleinsten Betrag, der mit einer Karte bezahlt werden kann."
 
-#: includes/class-digicommerce-checkout.php:458
+#: includes/class-digicommerce-checkout.php:461
 msgid "Choose one of the options of this product."
 msgstr "Wählen Sie eine der Optionen dieses Produkts aus."
 
-#: includes/class-digicommerce-checkout.php:489
+#: includes/class-digicommerce-checkout.php:492
 msgid "Product already in cart."
 msgstr "Das Produkt ist bereits im Warenkorb."
 
-#: includes/class-digicommerce-checkout.php:565
+#: includes/class-digicommerce-checkout.php:568
 msgid "Product variation updated in cart."
 msgstr "Produktvariante im Warenkorb aktualisiert."
 
-#: includes/class-digicommerce-checkout.php:566
+#: includes/class-digicommerce-checkout.php:569
 msgid "Product added to cart."
 msgstr "Produkt in den Warenkorb gelegt."
 
-#: includes/class-digicommerce-checkout.php:603 includes/front/class-digicommerce-account.php:76
+#: includes/class-digicommerce-checkout.php:606 includes/front/class-digicommerce-account.php:76
 msgid "Too many login attempts. Please try again later."
 msgstr "Zu viele Anmeldeversuche. Bitte versuchen Sie es später erneut."
 
-#: includes/class-digicommerce-checkout.php:611 includes/front/class-digicommerce-account.php:84 includes/front/class-digicommerce-account.php:173 includes/front/class-digicommerce-account.php:281
+#: includes/class-digicommerce-checkout.php:614 includes/front/class-digicommerce-account.php:84 includes/front/class-digicommerce-account.php:173 includes/front/class-digicommerce-account.php:281
 msgid "reCAPTCHA verification failed."
 msgstr "Die reCAPTCHA-Prüfung ist fehlgeschlagen."
 
-#: includes/class-digicommerce-checkout.php:620 includes/front/class-digicommerce-account.php:98
+#: includes/class-digicommerce-checkout.php:623 includes/front/class-digicommerce-account.php:98
 msgid "Please enter both username and password."
 msgstr "Bitte geben Sie Benutzername und Passwort ein."
 
-#: includes/class-digicommerce-checkout.php:631 includes/class-digicommerce-security.php:302 includes/front/class-digicommerce-account.php:105
+#: includes/class-digicommerce-checkout.php:634 includes/class-digicommerce-security.php:302 includes/front/class-digicommerce-account.php:105
 msgid "Username or password invalid."
 msgstr "Benutzername oder Passwort ungültig."
 
-#: includes/class-digicommerce-checkout.php:671 includes/front/class-digicommerce-account.php:137 includes/front/class-digicommerce-account.php:605
+#: includes/class-digicommerce-checkout.php:674 includes/front/class-digicommerce-account.php:137 includes/front/class-digicommerce-account.php:605
 msgid "Login successful. Redirecting..."
 msgstr "Anmeldung erfolgreich. Weiterleitung …"
 
-#: includes/class-digicommerce-checkout.php:745
+#: includes/class-digicommerce-checkout.php:748
 msgid "Cart not initialized or session expired."
 msgstr "Der Warenkorb wurde nicht initialisiert oder die Sitzung ist abgelaufen."
 
-#: includes/class-digicommerce-checkout.php:756
+#: includes/class-digicommerce-checkout.php:759
 msgid "Invalid cart item."
 msgstr "Ungültiger Artikel im Warenkorb."
 
-#: includes/class-digicommerce-checkout.php:882
+#: includes/class-digicommerce-checkout.php:885
 msgid "An error occurred while processing your request."
 msgstr "Beim Verarbeiten Ihrer Anfrage ist ein Fehler aufgetreten."
 
 #. translators: %s: signup fee
-#: includes/class-digicommerce-checkout.php:929
+#: includes/class-digicommerce-checkout.php:932
 #, php-format
 msgid "signup fee of %s included"
 msgstr "Anmeldegebühr von %s inbegriffen"
 
-#: includes/class-digicommerce-checkout.php:942
+#: includes/class-digicommerce-checkout.php:945
 msgid "includes"
 msgstr "enthält"
 
 #. translators: %d: number of years
-#: includes/class-digicommerce-checkout.php:991
+#: includes/class-digicommerce-checkout.php:994
 #, php-format
 msgid "%d year"
 msgid_plural "%d years"
@@ -3648,140 +3648,140 @@ msgstr[0] "%d Jahr"
 msgstr[1] "%d Jahre"
 
 #. translators: %s: length of the trial, like 14 days
-#: includes/class-digicommerce-checkout.php:996
+#: includes/class-digicommerce-checkout.php:999
 #, php-format
 msgid "Free trial, %s"
 msgstr "Kostenlose Testphase, %s"
 
-#: includes/class-digicommerce-checkout.php:998
+#: includes/class-digicommerce-checkout.php:1001
 msgid "Free trials"
 msgstr "Kostenlose Testphasen"
 
-#: includes/class-digicommerce-checkout.php:1070
+#: includes/class-digicommerce-checkout.php:1073
 msgid "Security error"
 msgstr "Sicherheitsfehler"
 
-#: includes/class-digicommerce-checkout.php:1086
+#: includes/class-digicommerce-checkout.php:1089
 msgid "Invalid license"
 msgstr "Ungültige Lizenz"
 
-#: includes/class-digicommerce-checkout.php:1587
+#: includes/class-digicommerce-checkout.php:1590
 msgid "Billing email is required."
 msgstr "Die Rechnungs-E-Mail-Adresse ist erforderlich."
 
-#: includes/class-digicommerce-checkout.php:1608 includes/gateways/class-digicommerce-paypal.php:474 includes/gateways/class-digicommerce-stripe.php:108
+#: includes/class-digicommerce-checkout.php:1611 includes/gateways/class-digicommerce-paypal.php:474 includes/gateways/class-digicommerce-stripe.php:108
 msgid "Your cart is empty."
 msgstr "Ihr Warenkorb ist leer."
 
-#: includes/class-digicommerce-checkout.php:1630
+#: includes/class-digicommerce-checkout.php:1633
 msgid "Could not create or find the user."
 msgstr "Der Benutzer konnte nicht erstellt oder gefunden werden."
 
-#: includes/class-digicommerce-checkout.php:1677
+#: includes/class-digicommerce-checkout.php:1680
 msgid "Error updating billing details."
 msgstr "Fehler beim Aktualisieren der Rechnungsdaten."
 
-#: includes/class-digicommerce-checkout.php:1720
+#: includes/class-digicommerce-checkout.php:1723
 msgid "Failed to retrieve order token."
 msgstr "Das Bestell-Token konnte nicht abgerufen werden."
 
-#: includes/class-digicommerce-checkout.php:1736
+#: includes/class-digicommerce-checkout.php:1739
 msgid "Payment data not found"
 msgstr "Zahlungsdaten nicht gefunden"
 
-#: includes/class-digicommerce-checkout.php:1810
+#: includes/class-digicommerce-checkout.php:1813
 msgid "Subscription ID required for subscription"
 msgstr "Für ein Abonnement ist eine Abonnement-ID erforderlich"
 
-#: includes/class-digicommerce-checkout.php:1823
+#: includes/class-digicommerce-checkout.php:1826
 msgid "Payment ID required for one-time payment"
 msgstr "Für eine einmalige Zahlung ist eine Zahlungs-ID erforderlich"
 
-#: includes/class-digicommerce-checkout.php:1832
+#: includes/class-digicommerce-checkout.php:1835
 msgid "PayPal payment processing failed."
 msgstr "Die PayPal-Zahlung konnte nicht verarbeitet werden."
 
-#: includes/class-digicommerce-checkout.php:1850 includes/class-digicommerce-checkout.php:2054
+#: includes/class-digicommerce-checkout.php:1853 includes/class-digicommerce-checkout.php:2057
 msgid "Invalid payment method selected."
 msgstr "Ungültige Zahlungsart ausgewählt."
 
-#: includes/class-digicommerce-checkout.php:1874
+#: includes/class-digicommerce-checkout.php:1877
 msgid "Failed to update order status"
 msgstr "Der Bestellstatus konnte nicht aktualisiert werden"
 
 #. translators: %s: payment method
-#: includes/class-digicommerce-checkout.php:1881
+#: includes/class-digicommerce-checkout.php:1884
 #, php-format
 msgid "Payment completed via %s"
 msgstr "Zahlung über %s abgeschlossen"
 
-#: includes/class-digicommerce-checkout.php:1906
+#: includes/class-digicommerce-checkout.php:1909
 msgid "Success page URL not configured."
 msgstr "Die URL der Erfolgsseite ist nicht konfiguriert."
 
-#: includes/class-digicommerce-checkout.php:1927
+#: includes/class-digicommerce-checkout.php:1930
 msgid "An error occurred during checkout. Please try again."
 msgstr "Beim Bezahlvorgang ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
 
-#: includes/class-digicommerce-checkout.php:2065
+#: includes/class-digicommerce-checkout.php:2068
 msgid "This payment is being processed, try again in a moment."
 msgstr "Diese Zahlung wird gerade verarbeitet. Versuchen Sie es in Kürze erneut."
 
-#: includes/class-digicommerce-checkout.php:2082
+#: includes/class-digicommerce-checkout.php:2085
 msgid "This payment already paid another order."
 msgstr "Mit dieser Zahlung wurde bereits eine andere Bestellung bezahlt."
 
 #. translators: 1: date and time, 2: Stripe or PayPal, 3: payment IDs, 4: buyer email, 5: total, 6: products
-#: includes/class-digicommerce-checkout.php:2153
+#: includes/class-digicommerce-checkout.php:2156
 #, php-format
 msgid "DigiCommerce refused a checkout on %1$s because %2$s did not confirm the payment (%3$s, %4$s, %5$s for %6$s). If this buyer was charged, find the payment in your %2$s account, then refund it or create the order by hand."
 msgstr "DigiCommerce hat am %1$s einen Bezahlvorgang abgelehnt, weil %2$s die Zahlung nicht bestätigt hat (%3$s, %4$s, %5$s für %6$s). Falls diesem Käufer Geld abgebucht wurde, suchen Sie die Zahlung in Ihrem %2$s-Konto und erstatten Sie sie dann oder erstellen Sie die Bestellung von Hand."
 
-#: includes/class-digicommerce-checkout.php:2228
+#: includes/class-digicommerce-checkout.php:2231
 msgid "PayPal does not support multiple subscription products in one transaction."
 msgstr "PayPal unterstützt nicht mehrere Abonnementprodukte in einer Transaktion."
 
-#: includes/class-digicommerce-checkout.php:2233
+#: includes/class-digicommerce-checkout.php:2236
 msgid "PayPal subscriptions cannot be combined with one-time products. Please checkout subscription and one-time products separately."
 msgstr "PayPal-Abonnements und Produkte mit einmaliger Zahlung können nicht kombiniert werden. Bitte bezahlen Sie sie getrennt."
 
-#: includes/class-digicommerce-checkout.php:2677
+#: includes/class-digicommerce-checkout.php:2680
 msgid "Reload the page and try again."
 msgstr "Laden Sie die Seite neu und versuchen Sie es erneut."
 
-#: includes/class-digicommerce-checkout.php:2684
+#: includes/class-digicommerce-checkout.php:2687
 msgid "Check your inbox: the download link is on its way."
 msgstr "Sehen Sie in Ihrem Posteingang nach: Der Download-Link ist unterwegs."
 
-#: includes/class-digicommerce-checkout.php:2687
+#: includes/class-digicommerce-checkout.php:2690
 msgid "This product is not given for an email."
 msgstr "Dieses Produkt gibt es nicht gegen eine E-Mail-Adresse."
 
-#: includes/class-digicommerce-checkout.php:2690 includes/front/class-digicommerce-magic-link.php:68
+#: includes/class-digicommerce-checkout.php:2693 includes/front/class-digicommerce-magic-link.php:68
 msgid "Enter a valid email address."
 msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
 
-#: includes/class-digicommerce-checkout.php:2700 includes/front/class-digicommerce-magic-link.php:75
+#: includes/class-digicommerce-checkout.php:2703 includes/front/class-digicommerce-magic-link.php:75
 msgid "Too many requests. Try again later."
 msgstr "Zu viele Anfragen. Versuchen Sie es später erneut."
 
-#: includes/class-digicommerce-checkout.php:2739
+#: includes/class-digicommerce-checkout.php:2742
 msgid "The product could not be sent. Try again in a moment."
 msgstr "Das Produkt konnte nicht gesendet werden. Versuchen Sie es in Kürze erneut."
 
-#: includes/class-digicommerce-checkout.php:2742
+#: includes/class-digicommerce-checkout.php:2745
 msgid "Given for an email."
 msgstr "Gegen eine E-Mail-Adresse abgegeben."
 
-#: includes/class-digicommerce-checkout.php:2950
+#: includes/class-digicommerce-checkout.php:2953
 msgid "Terms and conditions"
 msgstr "Allgemeine Geschäftsbedingungen"
 
-#: includes/class-digicommerce-checkout.php:2951
+#: includes/class-digicommerce-checkout.php:2954
 msgid "Close"
 msgstr "Schließen"
 
-#: includes/class-digicommerce-checkout.php:2957
+#: includes/class-digicommerce-checkout.php:2960
 msgid "Back to the checkout"
 msgstr "Zurück zur Kasse"
 
@@ -6045,7 +6045,7 @@ msgstr "Geben Sie Ihren Code ein"
 
 #: templates/account/form-code.php:51
 msgid "Type the 6 digit code from your authenticator app or your email, or one of your backup codes."
-msgstr "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App oder Ihrer E-Mail oder einen Ihrer Notfallcodes ein."
+msgstr "Geben Sie den 6-stelligen Code aus Ihrer Authentifizierungs-App oder Ihrer E-Mail ein, oder einen Ihrer Backup-Codes."
 
 #: templates/account/form-code.php:62
 msgid "Authentication code"
