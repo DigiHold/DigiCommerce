@@ -230,13 +230,16 @@ class DigiCommerce_Checkout {
 	}
 
 	/**
-	 * Set cart cookie if necessary
+	 * Ends the session of a cart that is empty. Most requests never read the cart, so its session says what it holds. A
+	 * coupon taken before the first product waits there too.
 	 */
 	public function maybe_set_cart_cookies() {
-		if ( ! headers_sent() && did_action( 'wp_loaded' ) ) {
-			if ( empty( $this->cart_items ) && isset( $_COOKIE[ $this->_cookie ] ) ) {
-				$this->clear_session_cookie();
-			}
+		if ( headers_sent() || ! did_action( 'wp_loaded' ) || ! empty( $this->cart_items ) || ! isset( $_COOKIE[ $this->_cookie ] ) ) {
+			return;
+		}
+		$session = $this->get_session( sanitize_text_field( wp_unslash( $_COOKIE[ $this->_cookie ] ) ) );
+		if ( empty( $session['cart'] ) && empty( $session['discount'] ) ) {
+			$this->clear_session_cookie();
 		}
 	}
 
