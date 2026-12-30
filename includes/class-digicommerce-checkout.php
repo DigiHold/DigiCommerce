@@ -2951,7 +2951,7 @@ class DigiCommerce_Checkout {
 					<button type="button" class="close-modal dc-link-button"><?php esc_html_e( 'Close', 'digicommerce' ); ?></button>
 				</div>
 				<div class="dc-modal-body">
-					<?php echo wp_kses_post( DigiCommerce()->get_option( 'modal_terms', '' ) ); ?>
+					<?php echo wp_kses_post( wpautop( DigiCommerce()->get_option( 'modal_terms', '' ) ) ); ?>
 				</div>
 				<div class="dc-modal-foot">
 					<button type="button" class="close-modal dc-button is-block"><?php esc_html_e( 'Back to the checkout', 'digicommerce' ); ?></button>
