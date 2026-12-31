@@ -502,8 +502,8 @@ msgid "For shops that sell subscriptions, licenses or courses."
 msgstr "Per i negozi che vendono abbonamenti, licenze o corsi."
 
 #: admin/views/settings.php:53
-msgid "In DigiBundle with 17 other Pro products, from $129 a year, with a full refund within 30 days."
-msgstr "In DigiBundle con altri 17 prodotti Pro, da 129 $ all'anno, con rimborso completo entro 30 giorni."
+msgid "In DigiBundle with 17 other Pro products, from $129 a year, with a full refund within 90 days."
+msgstr "In DigiBundle con altri 17 prodotti Pro, da 129 $ all'anno, con rimborso completo entro 90 giorni."
 
 #: admin/views/settings.php:54
 msgid "See DigiBundle"
