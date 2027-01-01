@@ -26,11 +26,11 @@ To get started with DigiCommerce:
 
 ## Documentation
 
-For full documentation on how to use DigiCommerce, please visit our [official documentation](https://docs.digicommerce.me/).
+For full documentation on how to use DigiCommerce, please visit our [official documentation](https://digihold.me/docs/digicommerce/).
 
 ## Premium Features
 
-Upgrade to [DigiCommerce Pro](https://digicommerce.me/pricing) to unlock powerful features:
+Upgrade to [DigiCommerce Pro](https://digihold.me/pricing/) to unlock powerful features:
 
 - **Subscriptions:** Generate steady revenue with automated billing solutions
 - **Booking:** Offer an intuitive scheduling system for service businesses
@@ -48,7 +48,7 @@ Upgrade to [DigiCommerce Pro](https://digicommerce.me/pricing) to unlock powerfu
 
 This repository is for development purposes. For support, please use the appropriate channels:
 
-- [Documentation](https://docs.digicommerce.me/)
+- [Documentation](https://digihold.me/docs/digicommerce/)
 - [Premium Support Portal](https://digihold.me/my-account/?section=support) (for Pro customers)
 - [WordPress.org Community Forum](https://wordpress.org/support/plugin/digicommerce)
 - [Official DigiCommerce Facebook Group](https://www.facebook.com/groups/digihold)
@@ -71,6 +71,6 @@ DigiCommerce is licensed under the [GPLv2 or later](https://www.gnu.org/licenses
 
 ## Connect With Us
 
-- [Official Website](https://digicommerce.me)
+- [Official Website](https://digihold.me/wordpress-ecommerce-plugin/)
 - [Facebook](https://www.facebook.com/DigiCommerceWP)
 - [YouTube](https://www.youtube.com/@DigiHoldWP)
