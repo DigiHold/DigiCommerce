@@ -4,7 +4,7 @@ Tags: digital products, digital downloads, sell digital products, sell online, e
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,9 @@ The admin screens use the Inter typeface, shipped in `assets/fonts/` under the S
 9. Reports with the revenue and the number of orders, day by day.
 
 == Changelog ==
+
+= 1.4.5 - January 1, 2027 =
+* Fixed: On a Spanish site, the newest texts of DigiCommerce stayed in English, because the language pack of WordPress.org doesn't have them yet. They now show in Spanish, and the same goes for every language whose pack is behind.
 
 = 1.4.4 - December 30, 2026 =
 * Fixed: The window with your terms and conditions, on the checkout, shows your text in paragraphs. Before, it came out as one block, with each bold word alone on its line.

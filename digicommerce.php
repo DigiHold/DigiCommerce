@@ -3,7 +3,7 @@
  * Plugin Name: DigiCommerce: Sell Digital Downloads, Digital Products and Ebooks
  * Plugin URI: https://digihold.me/wordpress-ecommerce-plugin/
  * Description: Sell digital products and downloads from your WordPress site, with card and PayPal payments, EU VAT and PDF invoices.
- * Version: 1.4.4
+ * Version: 1.4.5
  * Author: DigiHold
  * Author URI: https://digihold.me?utm_source=wordpress.org&utm_medium=referral&utm_campaign=plugin_directory&utm_content=digicommerce
  * Text Domain: digicommerce
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Define constants first.
 if ( ! defined( 'DIGICOMMERCE_VERSION' ) ) {
-	define( 'DIGICOMMERCE_VERSION', '1.4.4' );
+	define( 'DIGICOMMERCE_VERSION', '1.4.5' );
 }
 if ( ! defined( 'DIGICOMMERCE_PLUGIN_DIR' ) ) {
 	define( 'DIGICOMMERCE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -42,6 +42,21 @@ add_action(
 	},
 	0
 );
+
+/**
+ * Gives the texts that the language pack of WordPress.org doesn't have yet. WordPress loads the pack in place of the
+ * file shipped with the plugin, so a text newer than the pack would show in English.
+ */
+function digicommerce_complete_language_pack() {
+	$locale = determine_locale();
+	$pack   = WP_LANG_DIR . '/plugins/digicommerce-' . $locale . '.mo';
+	if ( is_readable( $pack ) ) {
+		load_textdomain( 'digicommerce', $pack );
+		load_textdomain( 'digicommerce', DIGICOMMERCE_PLUGIN_DIR . 'languages/digicommerce-' . $locale . '.mo' );
+	}
+}
+add_action( 'init', 'digicommerce_complete_language_pack', 0 );
+add_action( 'change_locale', 'digicommerce_complete_language_pack', 0 );
 
 if ( ! class_exists( 'DigiCommerce' ) ) {
 	/**
