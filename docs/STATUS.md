@@ -2,6 +2,8 @@
 
 > For an agent that executes this plan: use `superpowers:executing-plans`, one task at a time, in order. Tick a step when it is done. When a whole task is finished, delete it from this file and add one line under "Done".
 
+**Released on 2027-01-01:** DigiCommerce 1.4.5 on WordPress.org (SVN r3907073, tag 1.4.5) and on digihold.me, only the fix of the language packs: WordPress loads the pack of WordPress.org in place of the file of `languages/`, so 269 texts out of 1,777 showed in English on a Spanish site, and `digicommerce_complete_language_pack()` now loads the file of the plugin after the pack. Pro doesn't have the problem, since it has no pack, and stays at 1.5.2.
+
 **Released on 2026-12-30:** DigiCommerce 1.4.4 on WordPress.org (SVN r3904186, trunk and tag 1.4.4, Plugin Check without errors, PHP 7.4 lint clean) and on digihold.me, and Pro 1.5.2 in the shop (product 18) and on digihold.me. The checkout terms and the affiliate terms go through `wpautop()`, so they show as paragraphs. `maybe_set_cart_cookies()` reads the session before it ends one, so a coupon taken with an empty cart stays: on a page held in an output buffer, as with a page cache, 1.4.3 dropped it. The news box of the dashboard had reached WordPress.org under 1.4.3 and is now in the changelog. The server backup, both plugins and the 1.5.1 zip, is in `/root/backups/2026-12-30-digicommerce-1.4.4`. The branch `sale-end-date` is not in this version.
 
 **Readme on 2026-12-28:** new title, short description and tags on WordPress.org, still 1.4.3 (SVN r3896567, then r3896571 for the tags, trunk and tag 1.4.3), with the same name and description in the plugin header and in the five languages.
